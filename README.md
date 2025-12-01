@@ -229,27 +229,25 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 
 ### 📋 TODO
 
-- make this a git repository
-
-- User profiles
+- Share list by link
+- People page - find and add friends
+- User profile page - edit information - cancel account
+- Make feedback modal - somewhere visible - probably footer? 
+- add some generic GDPR ask at the beggining? - doesn't do anything 
 - List item link inforamtion gathering (photo, price, etc.)
-- Following system UI
+- Investigate how refferal link works 
+- Make UI more beautifull 
 - Rework Authentication mechanism - change to JWT. 
 - Google OAuth integration
 - Language selection
 - Mobile version
+- Contribution feature (users can contribute to the wishlist item)
+- add tests
 
  
 ## Database Schema
 
 See `ER-diagram.dbml` for complete schema.
-
-**Key Models:**
-- **User**: UUID primary key, email, profile settings
-- **List**: Title, description, visibility, owner
-- **ListItem**: Content, position, completion status, taken_by
-- **ListCollaborator**: User roles (owner/editor/viewer)
-- **Follow**: User following relationships
 
 ## Development
 

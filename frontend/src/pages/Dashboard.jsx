@@ -58,8 +58,8 @@ const ListGrid = ({ lists, title, emptyMessage, isPreviewMode }) => {
                                     {list.title}
                                 </h3>
                                 <span className={`px-2 py-1 rounded-full text-xs font-medium ${list.visibility === 'public' ? 'bg-green-100 text-green-800' :
-                                        list.visibility === 'private' ? 'bg-gray-100 text-gray-800' :
-                                            'bg-blue-100 text-blue-800'
+                                    list.visibility === 'private' ? 'bg-gray-100 text-gray-800' :
+                                        'bg-blue-100 text-blue-800'
                                     }`}>
                                     {list.visibility}
                                 </span>
@@ -136,7 +136,6 @@ const Dashboard = () => {
     // Filter lists
     const myLists = isAuthenticated ? lists.filter(l => l.created_by?.id === user?.id) : [];
     const sharedLists = isAuthenticated ? lists.filter(l => l.created_by?.id !== user?.id && l.collaborators?.some(c => c.user?.id === user?.id)) : [];
-    const publicLists = isAuthenticated ? lists.filter(l => l.created_by?.id !== user?.id && !l.collaborators?.some(c => c.user?.id === user?.id)) : [];
 
     if (loading) {
         return (
@@ -208,21 +207,13 @@ const Dashboard = () => {
                             emptyMessage="You haven't created any wishlists yet."
                         />
 
-                        {(sharedLists.length > 0 || publicLists.length > 0) && <hr className="my-8 border-gray-200" />}
+                        {(sharedLists.length > 0) && <hr className="my-8 border-gray-200" />}
 
                         {sharedLists.length > 0 && (
                             <ListGrid
                                 lists={sharedLists}
                                 title="Shared with Me"
                                 emptyMessage="No lists have been shared with you."
-                            />
-                        )}
-
-                        {publicLists.length > 0 && (
-                            <ListGrid
-                                lists={publicLists}
-                                title="Public Wishlists"
-                                emptyMessage="No public lists available."
                             />
                         )}
                     </>
