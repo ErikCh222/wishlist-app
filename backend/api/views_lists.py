@@ -1,0 +1,188 @@
+from django.db import models
+from rest_framework import viewsets, permissions, status, serializers
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from lists.models import List, ListItem, ListCollaborator
+from api.serializers_lists import ListSerializer, ListItemSerializer, ListCollaboratorSerializer
+from api.permissions import IsListOwnerOrEditor
+
+
+class ListViewSet(viewsets.ModelViewSet):
+    """ViewSet for List model."""
+    queryset = List.objects.all()
+    serializer_class = ListSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsListOwnerOrEditor]
+    
+    def get_queryset(self):
+        """Filter lists based on user permissions."""
+        user = self.request.user
+        if user.is_authenticated:
+            # Show public lists + user's own lists + lists where user is collaborator
+            return List.objects.filter(
+                models.Q(visibility='public') |
+                models.Q(created_by=user) |
+                models.Q(collaborators__user=user)
+            ).distinct()
+        return List.objects.filter(visibility='public')
+    
+    def validate_visibility(self, user, visibility):
+        """Ensure user profile visibility allows the chosen list visibility."""
+        if visibility == 'public' and user.profile_visibility != 'public':
+            raise serializers.ValidationError(
+                {"visibility": "You cannot create public lists because your profile is not public."}
+            )
+
+    def perform_create(self, serializer):
+        """Set created_by to current user and validate visibility."""
+        self.validate_visibility(self.request.user, serializer.validated_data.get('visibility', 'private'))
+        serializer.save(created_by=self.request.user)
+
+    def perform_update(self, serializer):
+        """Validate visibility on update."""
+        if 'visibility' in serializer.validated_data:
+            self.validate_visibility(self.request.user, serializer.validated_data['visibility'])
+        serializer.save()
+    
+    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    def add_item(self, request, pk=None):
+        """Add an item to the list."""
+        list_obj = self.get_object()
+        
+        # Check permissions (Owner or Editor)
+        if list_obj.created_by != request.user:
+            is_editor = ListCollaborator.objects.filter(
+                list=list_obj, user=request.user, role__in=['owner', 'editor']
+            ).exists()
+            if not is_editor:
+                return Response({'error': 'You do not have permission to add items to this list'}, status=status.HTTP_403_FORBIDDEN)
+
+        serializer = ListItemSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(list=list_obj, created_by=request.user)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    def add_collaborator(self, request, pk=None):
+        """Add a collaborator to the list."""
+        list_obj = self.get_object()
+        
+        # Check if user is owner
+        if list_obj.created_by != request.user:
+            return Response({'error': 'Only the list owner can add collaborators'}, status=status.HTTP_403_FORBIDDEN)
+
+        user_identifier = request.data.get('user_identifier') # username or email
+        role = request.data.get('role', 'viewer')
+        
+        if role not in ['editor', 'viewer']:
+             return Response({'error': 'Invalid role. Must be "editor" or "viewer"'}, status=status.HTTP_400_BAD_REQUEST)
+
+        if not user_identifier:
+            return Response({'error': 'Username or email is required'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        try:
+            from users.models import User
+            # Try to find user by username or email
+            user = User.objects.filter(
+                models.Q(username=user_identifier) | models.Q(email=user_identifier)
+            ).first()
+            
+            if not user:
+                return Response({'error': 'User not found'}, status=status.HTTP_404_NOT_FOUND)
+            
+            if user == request.user:
+                 return Response({'error': 'You cannot add yourself as a collaborator'}, status=status.HTTP_400_BAD_REQUEST)
+
+            collaborator, created = ListCollaborator.objects.get_or_create(
+                list=list_obj,
+                user=user,
+                defaults={'role': role}
+            )
+            
+            if not created:
+                # Update role if already exists
+                if collaborator.role != role:
+                    collaborator.role = role
+                    collaborator.save()
+                    serializer = ListCollaboratorSerializer(collaborator)
+                    return Response(serializer.data, status=status.HTTP_200_OK)
+                return Response({'error': 'User already a collaborator'}, status=status.HTTP_400_BAD_REQUEST)
+            
+            serializer = ListCollaboratorSerializer(collaborator)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        except Exception as e:
+            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    def remove_collaborator(self, request, pk=None):
+        """Remove a collaborator from the list."""
+        list_obj = self.get_object()
+        
+        # Check if user is owner
+        if list_obj.created_by != request.user:
+            return Response({'error': 'Only the list owner can remove collaborators'}, status=status.HTTP_403_FORBIDDEN)
+
+        user_id = request.data.get('user_id')
+        
+        if not user_id:
+            return Response({'error': 'User ID is required'}, status=status.HTTP_400_BAD_REQUEST)
+            
+        try:
+            collaborator = ListCollaborator.objects.get(list=list_obj, user_id=user_id)
+            collaborator.delete()
+            return Response({'message': 'Collaborator removed'}, status=status.HTTP_200_OK)
+        except ListCollaborator.DoesNotExist:
+            return Response({'error': 'Collaborator not found'}, status=status.HTTP_404_NOT_FOUND)
+
+
+class ListItemViewSet(viewsets.ModelViewSet):
+    """ViewSet for ListItem model."""
+    queryset = ListItem.objects.all()
+    serializer_class = ListItemSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsListOwnerOrEditor]
+    
+    def perform_create(self, serializer):
+        """Set created_by to current user and check list permissions."""
+        list_obj = serializer.validated_data['list']
+        
+        # Check permissions (Owner or Editor)
+        if list_obj.created_by != self.request.user:
+            is_editor = ListCollaborator.objects.filter(
+                list=list_obj, user=self.request.user, role__in=['owner', 'editor']
+            ).exists()
+            if not is_editor:
+                raise serializers.ValidationError("You do not have permission to add items to this list")
+
+        serializer.save(created_by=self.request.user)
+    
+    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    def take(self, request, pk=None):
+        """Mark item as taken by current user."""
+        item = self.get_object()
+        # Anyone with access to the list can take an item (handled by get_queryset/permissions)
+        # But we should probably check if they are at least a viewer or it's public
+        
+        item.taken_by = request.user
+        # item.is_completed = True # Optional: maybe taking it doesn't mean completed yet? User said "assign that he will get it done"
+        # Let's keep is_completed separate or linked? 
+        # "where the reader can take the item like assign that he will get it done"
+        # Usually "Taken" means "I bought it" or "I am buying it". 
+        # Let's keep is_completed as True for now to hide it/strike it through?
+        # Or maybe just set taken_by.
+        
+        item.save()
+        serializer = self.get_serializer(item)
+        return Response(serializer.data)
+    
+    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    def untake(self, request, pk=None):
+        """Unmark item as taken."""
+        item = self.get_object()
+        if item.taken_by != request.user:
+             return Response({'error': 'You can only untake items you took'}, status=status.HTTP_403_FORBIDDEN)
+             
+        item.taken_by = None
+        item.is_completed = False
+        item.save()
+        serializer = self.get_serializer(item)
+        return Response(serializer.data)

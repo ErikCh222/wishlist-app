@@ -1,0 +1,138 @@
+// Use DBML to define your database structure
+// Docs: https://dbml.dbdiagram.io/docs
+
+Table follows {
+  following_user_id integer
+  followed_user_id integer
+  created_at timestamp
+}
+
+Table users {
+  id uuid [primary key, default: 'gen_random_uuid()']
+  first_name varchar
+  last_name varchar
+  email varchar [unique]
+  date_of_birth date
+  profile_visibilty varchar
+  is_active boolean
+  created_at timestamp [default: `now()`]
+}
+
+
+
+Table lists {
+  id integer [primary key, increment]
+  title varchar
+  description text [note: 'Content of the post']
+  created_by integer [ref: > users.id]
+  visibility varchar
+  item_taken_visibility boolean
+  created_at timestamp [default: `now()`]
+}
+
+
+
+Table list_collaborators {
+  list_id integer [ref: > lists.id]
+  user_id integer [ref: > users.id]
+  role varchar(50) [note: 'owner, editor, viewer']
+  added_at timestamp [default: `now()`]
+
+  indexes {
+    (list_id, user_id) [unique]
+  }
+
+  Note: "Junction table for many-to-many relationship between users and lists."
+}
+
+
+Ref: users.id < follows.following_user_id
+
+Ref: users.id < follows.followed_user_id
+
+
+Table auth_methods {
+  id uuid [pk, default: 'gen_random_uuid()']
+  user_id uuid [not null, ref: > users.id]
+  provider varchar(50) [not null, note: 'e.g., local, google, microsoft, github, saml']
+  provider_user_id varchar(255) [not null]
+  created_at timestamp [default: 'now()']
+
+  Indexes {
+    (provider, provider_user_id) [unique]
+    (user_id)
+  }
+}
+
+Table auth_local {
+  method_id uuid [pk, ref: > auth_methods.id]
+  password_hash varchar(255) [not null]
+  password_salt varchar(255)
+}
+
+Table auth_oauth {
+  method_id uuid [pk, ref: > auth_methods.id]
+  access_token text [note: 'Encrypted if stored']
+  refresh_token text [note: 'Encrypted if stored']
+  expires_at timestamp
+  scopes text
+}
+
+Table user_sessions {
+  id uuid [pk, default: 'gen_random_uuid()']
+  user_id uuid [not null, ref: > users.id]
+  session_token varchar(255) [unique, not null]
+  expires_at timestamp
+  ip_address varchar(50)
+  user_agent varchar(255)
+  created_at timestamp [default: 'now()']
+}
+
+
+Table list_items {
+  id integer [pk, increment]
+  list_id integer [ref: > lists.id]
+  content text
+  is_completed boolean [default: false]
+  position integer
+  created_by integer [ref: > users.id]
+  taken_by integer [ref: > users.id]
+  created_at timestamp [default: `now()`]
+  last_modified timestamp
+
+  indexes {
+    list_id
+  }
+
+  Note: "Active items belonging to lists."
+}
+
+
+Table archived_lists {
+  id integer [pk]
+  original_list_id integer [ref: > lists.id, note: "Original ID before archiving"]
+  title varchar(255)
+  description text
+  created_by integer [ref: > users.id]
+  created_at timestamp
+  deleted_at timestamp [default: `now()`]
+  deleted_by integer [ref: > users.id, note: "Who deleted the list"]
+
+  Note: "Stores deleted lists for analytics and recovery."
+}
+
+Table archived_list_items {
+  id integer [pk]
+  original_item_id integer [ref: > list_items.id, note: "Original ID before archiving"]
+  list_id integer [ref: > archived_lists.id]
+  content text
+  is_completed boolean
+  position integer
+  created_by integer [ref: > users.id]
+  taken_by integer [ref: > users.id]
+  created_at timestamp
+  last_modified timestamp
+  deleted_at timestamp [default: `now()`]
+
+  Note: "Stores deleted list items for analytics."
+}
