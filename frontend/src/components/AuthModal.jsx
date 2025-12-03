@@ -49,10 +49,14 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
         setError('');
         setLoading(true);
         try {
-            await login(loginData.email, loginData.password);
-            onClose();
+            const result = await login(loginData.email, loginData.password);
+            if (result.success) {
+                onClose();
+            } else {
+                setError(result.error);
+            }
         } catch (err) {
-            setError(err.response?.data?.detail || 'Invalid credentials');
+            setError('An unexpected error occurred');
         } finally {
             setLoading(false);
         }
@@ -69,18 +73,22 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
 
         setLoading(true);
         try {
-            await register(signupData);
-            onClose();
-        } catch (err) {
-            const errorData = err.response?.data;
-            if (errorData) {
-                const errorMessages = Object.entries(errorData)
-                    .map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(', ') : value}`)
-                    .join('\n');
-                setError(errorMessages);
+            const result = await register(signupData);
+            if (result.success) {
+                onClose();
             } else {
-                setError('Signup failed. Please try again.');
+                // If the error is an object (from backend validation), format it
+                if (typeof result.error === 'object') {
+                    const errorMessages = Object.entries(result.error)
+                        .map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(', ') : value}`)
+                        .join('\n');
+                    setError(errorMessages);
+                } else {
+                    setError(result.error || 'Signup failed. Please try again.');
+                }
             }
+        } catch (err) {
+            setError('An unexpected error occurred');
         } finally {
             setLoading(false);
         }
