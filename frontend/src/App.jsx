@@ -5,6 +5,7 @@ import LandingPage from './pages/LandingPage';
 import Dashboard from './pages/Dashboard';
 import ListDetail from './pages/ListDetail';
 import Profile from './pages/Profile';
+import JoinList from './pages/JoinList';
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/list/:id" element={<ListDetail />} />
+          <Route path="/join/:token" element={<JoinList />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/login" element={<Navigate to="/dashboard" replace />} />
           <Route path="/signup" element={<Navigate to="/dashboard" replace />} />

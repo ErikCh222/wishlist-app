@@ -134,6 +134,11 @@ export const listsAPI = {
         const response = await api.post(`/lists/${listId}/remove_collaborator/`, { user_id: userId });
         return response.data;
     },
+
+    joinViaLink: async (token) => {
+        const response = await api.post('/lists/join_via_link/', { token });
+        return response.data;
+    },
 };
 
 // Items API

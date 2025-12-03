@@ -25,6 +25,23 @@ class ListViewSet(viewsets.ModelViewSet):
             ).distinct()
         return List.objects.filter(visibility='public')
     
+    def retrieve(self, request, *args, **kwargs):
+        """Allow retrieval of lists with share_link_enabled for anyone."""
+        try:
+            list_obj = List.objects.get(pk=kwargs['pk'])
+            # Allow access if: public, owned by user, user is collaborator, OR share link enabled
+            if (list_obj.visibility == 'public' or 
+                (request.user.is_authenticated and 
+                 (list_obj.created_by == request.user or 
+                  list_obj.collaborators.filter(user=request.user).exists())) or
+                list_obj.share_link_enabled):
+                serializer = self.get_serializer(list_obj)
+                return Response(serializer.data)
+            else:
+                return Response({'error': 'Not found'}, status=status.HTTP_404_NOT_FOUND)
+        except List.DoesNotExist:
+            return Response({'error': 'Not found'}, status=status.HTTP_404_NOT_FOUND)
+    
     def validate_visibility(self, user, visibility):
         """Ensure user profile visibility allows the chosen list visibility."""
         if visibility == 'public' and user.profile_visibility != 'public':
@@ -38,10 +55,38 @@ class ListViewSet(viewsets.ModelViewSet):
         serializer.save(created_by=self.request.user)
 
     def perform_update(self, serializer):
-        """Validate visibility on update."""
+        """Validate visibility on update and generate share token if needed."""
         if 'visibility' in serializer.validated_data:
             self.validate_visibility(self.request.user, serializer.validated_data['visibility'])
-        serializer.save()
+        
+        # Generate share_token if enabling link sharing
+        if serializer.validated_data.get('share_link_enabled') and not serializer.instance.share_token:
+            import uuid
+            serializer.save(share_token=uuid.uuid4())
+        else:
+            serializer.save()
+
+    @action(detail=False, methods=['post'], permission_classes=[permissions.AllowAny])
+    def join_via_link(self, request):
+        """Join or view a list via share token."""
+        token = request.data.get('token')
+        if not token:
+            return Response({'error': 'Token is required'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        try:
+            list_obj = List.objects.get(share_token=token, share_link_enabled=True)
+        except List.DoesNotExist:
+            return Response({'error': 'Invalid or expired link'}, status=status.HTTP_404_NOT_FOUND)
+            
+        # If user is authenticated, add as collaborator if not already
+        if request.user.is_authenticated:
+            if list_obj.created_by != request.user:
+                # Check if already a collaborator
+                if not ListCollaborator.objects.filter(list=list_obj, user=request.user).exists():
+                    ListCollaborator.objects.create(list=list_obj, user=request.user, role='viewer')
+        
+        serializer = self.get_serializer(list_obj)
+        return Response(serializer.data)
     
     @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
     def add_item(self, request, pk=None):

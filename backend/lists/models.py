@@ -26,6 +26,17 @@ class List(models.Model):
         default=True,
         help_text='Whether to show who took items'
     )
+    share_token = models.UUIDField(
+        null=True,
+        blank=True,
+        unique=True,
+        editable=False,
+        help_text='Unique token for sharing via link'
+    )
+    share_link_enabled = models.BooleanField(
+        default=False,
+        help_text='Whether sharing via link is enabled'
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     
     class Meta:

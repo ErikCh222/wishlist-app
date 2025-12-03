@@ -35,8 +35,9 @@ class ListSerializer(serializers.ModelSerializer):
     class Meta:
         model = List
         fields = ('id', 'title', 'description', 'created_by', 'visibility', 
-                  'item_taken_visibility', 'created_at', 'items', 'items_count', 'collaborators')
-        read_only_fields = ('id', 'created_at')
+                  'item_taken_visibility', 'share_token', 'share_link_enabled', 
+                  'created_at', 'items', 'items_count', 'collaborators')
+        read_only_fields = ('id', 'created_at', 'share_token')
     
     def get_items_count(self, obj):
         return obj.items.count()

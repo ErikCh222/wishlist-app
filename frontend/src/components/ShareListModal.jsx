@@ -92,10 +92,26 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
     };
 
     const copyLink = () => {
-        const url = `${window.location.origin}/list/${list.id}`;
+        const url = `${window.location.origin}/join/${list.share_token}`;
         navigator.clipboard.writeText(url);
         setSuccess('Link copied to clipboard!');
         setTimeout(() => setSuccess(''), 3000);
+    };
+
+    const handleToggleShareLink = async (enabled) => {
+        setLoading(true);
+        setError('');
+        setSuccess('');
+
+        try {
+            const updatedList = await listsAPI.updateList(list.id, { share_link_enabled: enabled });
+            onUpdate(updatedList);
+            setSuccess(enabled ? 'Share link enabled' : 'Share link disabled');
+        } catch (err) {
+            setError('Failed to update share link settings');
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -119,23 +135,41 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
                     </select>
                 </div>
 
-                {/* Public Link Section */}
-                {visibility === 'public' && (
-                    <div>
-                        <h4 className="text-lg font-semibold mb-2 text-gray-800">Public Link</h4>
-                        <div className="flex gap-2">
+                <hr className="border-gray-200" />
+
+                {/* Share via Link Section */}
+                <div>
+                    <div className="flex items-center justify-between mb-3">
+                        <div>
+                            <h4 className="text-lg font-semibold text-gray-800">Share via Link</h4>
+                            <p className="text-sm text-gray-600">Allow anyone with the link to view this list</p>
+                        </div>
+                        <label className="relative inline-flex items-center cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={list?.share_link_enabled || false}
+                                onChange={(e) => handleToggleShareLink(e.target.checked)}
+                                className="sr-only peer"
+                                disabled={loading}
+                            />
+                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                        </label>
+                    </div>
+
+                    {list?.share_link_enabled && list?.share_token && (
+                        <div className="flex gap-2 mt-3">
                             <input
                                 type="text"
                                 readOnly
-                                value={`${window.location.origin}/list/${list?.id}`}
-                                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-600"
+                                value={`${window.location.origin}/join/${list.share_token}`}
+                                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-600 text-sm"
                             />
                             <Button variant="outline" onClick={copyLink}>
                                 Copy
                             </Button>
                         </div>
-                    </div>
-                )}
+                    )}
+                </div>
 
                 <hr className="border-gray-200" />
 
