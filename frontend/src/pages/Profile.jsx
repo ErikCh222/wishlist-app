@@ -1,10 +1,357 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { usersAPI, listsAPI, itemsAPI } from '../services/api';
+import { Button, Input, Alert } from '../components/ui';
+import ProfileDropdown from '../components/ProfileDropdown';
+import Modal from '../components/Modal';
 
 const Profile = () => {
+    const { user, setUser, logout } = useAuth();
+    const navigate = useNavigate();
+
+    // Profile form state
+    const [formData, setFormData] = useState({
+        email: '',
+        first_name: '',
+        last_name: '',
+        profile_visibility: 'public'
+    });
+
+    // Password change state
+    const [passwordData, setPasswordData] = useState({
+        old_password: '',
+        new_password: '',
+        confirm_password: ''
+    });
+
+    // Delete account state
+    const [deletePassword, setDeletePassword] = useState('');
+
+    // UI state - separate for each section
+    const [profileLoading, setProfileLoading] = useState(false);
+    const [profileError, setProfileError] = useState('');
+    const [profileSuccess, setProfileSuccess] = useState('');
+
+    const [passwordLoading, setPasswordLoading] = useState(false);
+    const [passwordError, setPasswordError] = useState('');
+    const [passwordSuccess, setPasswordSuccess] = useState('');
+
+    const [deleteLoading, setDeleteLoading] = useState(false);
+    const [deleteError, setDeleteError] = useState('');
+    const [stats, setStats] = useState({ listsCreated: 0, itemsTaken: 0, collaborations: 0 });
+
+    // Confirmation modal
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+
+    useEffect(() => {
+        if (user) {
+            setFormData({
+                email: user.email || '',
+                first_name: user.first_name || '',
+                last_name: user.last_name || '',
+                profile_visibility: user.profile_visibility || 'public'
+            });
+            fetchStats();
+        }
+    }, [user]);
+
+    const fetchStats = async () => {
+        try {
+            const lists = await listsAPI.getLists();
+            const items = await itemsAPI.getItems();
+
+            const myLists = lists.filter(l => l.created_by?.id === user.id);
+            const takenItems = items.filter(i => i.taken_by?.id === user.id);
+            const collaborations = lists.filter(l =>
+                l.created_by?.id !== user.id &&
+                l.collaborators?.some(c => c.user?.id === user.id)
+            );
+
+            setStats({
+                listsCreated: myLists.length,
+                itemsTaken: takenItems.length,
+                collaborations: collaborations.length
+            });
+        } catch (err) {
+            console.error('Failed to fetch stats:', err);
+        }
+    };
+
+    const handleProfileUpdate = async (e) => {
+        e.preventDefault();
+        setProfileLoading(true);
+        setProfileError('');
+        setProfileSuccess('');
+
+        try {
+            // Exclude email from update since it's read-only
+            const { email, ...updateData } = formData;
+            const updatedUser = await usersAPI.updateProfile(updateData);
+            //setUser(updatedUser);
+            setProfileSuccess('Profile updated successfully!');
+            setTimeout(() => setProfileSuccess(''), 5000);
+        } catch (err) {
+            setProfileError(err.response?.data?.error || 'Failed to update profile');
+        } finally {
+            setProfileLoading(false);
+        }
+    };
+
+    const handlePasswordChange = async (e) => {
+        e.preventDefault();
+        setPasswordError('');
+        setPasswordSuccess('');
+
+        // Validate all fields before API call
+        if (!passwordData.old_password) {
+            setPasswordError('Current password is required');
+            return;
+        }
+
+        if (!passwordData.new_password) {
+            setPasswordError('New password is required');
+            return;
+        }
+
+        if (!passwordData.confirm_password) {
+            setPasswordError('Please confirm your new password');
+            return;
+        }
+
+        if (passwordData.new_password !== passwordData.confirm_password) {
+            setPasswordError('New passwords do not match');
+            return;
+        }
+
+        if (passwordData.new_password.length < 8) {
+            setPasswordError('Password must be at least 8 characters');
+            return;
+        }
+
+        setPasswordLoading(true);
+        try {
+            await usersAPI.changePassword(passwordData.old_password, passwordData.new_password);
+            setPasswordSuccess('Password changed successfully!');
+            setPasswordData({ old_password: '', new_password: '', confirm_password: '' });
+            setTimeout(() => setPasswordSuccess(''), 5000);
+        } catch (err) {
+            setPasswordError(err.response?.data?.error || 'Failed to change password');
+        } finally {
+            setPasswordLoading(false);
+        }
+    };
+
+    const handleDeleteAccount = async () => {
+        setDeleteLoading(true);
+        setDeleteError('');
+
+        try {
+            await usersAPI.deleteAccount(deletePassword);
+            await logout();
+            navigate('/');
+        } catch (err) {
+            setDeleteError(err.response?.data?.error || 'Failed to delete account');
+            setShowDeleteModal(false);
+            setDeleteLoading(false);
+        }
+    };
+
+    if (!user) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+                <div className="text-center">
+                    <p className="text-gray-600">Please log in to view your profile</p>
+                </div>
+            </div>
+        );
+    }
+
     return (
-        <div className="p-4">
-            <h1 className="text-2xl font-bold">User Profile</h1>
-            <p>User details will go here.</p>
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+            {/* Header */}
+            <div className="bg-white shadow-md">
+                <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+                    <div className="flex justify-between items-center mb-2">
+                        <Link to="/dashboard" className="text-blue-600 hover:text-blue-800 flex items-center gap-2">
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                            </svg>
+                            Back to Dashboard
+                        </Link>
+                    </div>
+                    <ProfileDropdown />
+                </div>
+            </div>
+
+
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                {/* User Statistics */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <div className="bg-white rounded-lg shadow-md p-6 text-center">
+                        <div className="text-3xl font-bold text-blue-600 mb-2">{stats.listsCreated}</div>
+                        <div className="text-gray-600">Wishlists Created</div>
+                    </div>
+                    <div className="bg-white rounded-lg shadow-md p-6 text-center">
+                        <div className="text-3xl font-bold text-green-600 mb-2">{stats.itemsTaken}</div>
+                        <div className="text-gray-600">Items Taken</div>
+                    </div>
+                    <div className="bg-white rounded-lg shadow-md p-6 text-center">
+                        <div className="text-3xl font-bold text-purple-600 mb-2">{stats.collaborations}</div>
+                        <div className="text-gray-600">Collaborations</div>
+                    </div>
+                </div>
+
+                <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h2 className="text-xl font-semibold text-gray-900 mb-4">Personal Information</h2>
+                    {profileError && <Alert variant="error" className="mb-4">{profileError}</Alert>}
+                    {profileSuccess && <Alert variant="success" className="mb-4">{profileSuccess}</Alert>}
+                    <form onSubmit={handleProfileUpdate} className="space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Username
+                                </label>
+                                <input
+                                    type="text"
+                                    value={user.username}
+                                    disabled
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 cursor-not-allowed"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Email
+                                </label>
+                                <input
+                                    type="email"
+                                    value={formData.email}
+                                    disabled
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 cursor-not-allowed"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    First Name
+                                </label>
+                                <Input
+                                    type="text"
+                                    value={formData.first_name}
+                                    onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Last Name
+                                </label>
+                                <Input
+                                    type="text"
+                                    value={formData.last_name}
+                                    onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Profile Visibility
+                            </label>
+                            <select
+                                value={formData.profile_visibility}
+                                onChange={(e) => setFormData({ ...formData, profile_visibility: e.target.value })}
+                                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+                                <option value="public">Public</option>
+                                <option value="friends">Friends Only</option>
+                                <option value="private">Private</option>
+                            </select>
+                        </div>
+
+                        <div className="text-sm text-gray-500">
+                            Member since: {new Date(user.created_at).toLocaleDateString()}
+                        </div>
+
+                        <Button type="submit" variant="primary" disabled={profileLoading}>
+                            {profileLoading ? 'Saving...' : 'Save Changes'}
+                        </Button>
+                    </form>
+                </div>
+
+                {/* Change Password */}
+                <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h2 className="text-xl font-semibold text-gray-900 mb-4">Change Password</h2>
+                    {passwordError && <Alert variant="error" className="mb-4">{passwordError}</Alert>}
+                    {passwordSuccess && <Alert variant="success" className="mb-4">{passwordSuccess}</Alert>}
+                    <form onSubmit={handlePasswordChange} className="space-y-4">
+                        <Input
+                            type="password"
+                            placeholder="Current Password"
+                            value={passwordData.old_password}
+                            onChange={(e) => setPasswordData({ ...passwordData, old_password: e.target.value })}
+                            required
+                        />
+                        <Input
+                            type="password"
+                            placeholder="New Password (min 8 characters)"
+                            value={passwordData.new_password}
+                            onChange={(e) => setPasswordData({ ...passwordData, new_password: e.target.value })}
+                            required
+                        />
+                        <Input
+                            type="password"
+                            placeholder="Confirm New Password"
+                            value={passwordData.confirm_password}
+                            onChange={(e) => setPasswordData({ ...passwordData, confirm_password: e.target.value })}
+                            required
+                        />
+                        <Button type="submit" variant="secondary" disabled={passwordLoading}>
+                            {passwordLoading ? 'Changing...' : 'Change Password'}
+                        </Button>
+                    </form>
+                </div>
+
+                {/* Delete Account - Danger Zone */}
+                <div className="bg-red-50 border border-red-200 rounded-lg p-6">
+                    <h2 className="text-xl font-semibold text-red-900 mb-2">Danger Zone</h2>
+                    <p className="text-sm text-red-700 mb-4">
+                        Once you delete your account, there is no going back. Please be certain.
+                    </p>
+                    <Button
+                        variant="danger"
+                        onClick={() => setShowDeleteModal(true)}
+                    >
+                        Delete Account
+                    </Button>
+                </div>
+            </div>
+
+            {/* Delete Account Confirmation Modal */}
+
+            <Modal isOpen={showDeleteModal} onClose={() => setShowDeleteModal(false)} title="Delete Account">
+                <div className="space-y-4">
+                    <p className="text-gray-700">
+                        This action cannot be undone. All your wishlists and data will be permanently deleted.
+                    </p>
+                    <Input
+                        type="password"
+                        placeholder="Enter your password to confirm"
+                        value={deletePassword}
+                        onChange={(e) => setDeletePassword(e.target.value)}
+                    />
+                    <div className="flex justify-end gap-3">
+                        <Button variant="secondary" onClick={() => setShowDeleteModal(false)} disabled={deleteLoading}>
+                            Cancel
+                        </Button>
+                        <Button variant="danger" onClick={handleDeleteAccount} disabled={deleteLoading}>
+                            Delete Account
+                        </Button>
+                    </div>
+                </div>
+
+            </Modal>
         </div>
     );
 };

@@ -92,6 +92,24 @@ export const usersAPI = {
         const response = await api.get(`/users/${id}/following/`);
         return response.data;
     },
+
+    updateProfile: async (profileData) => {
+        const response = await api.patch('/users/update_profile/', profileData);
+        return response.data;
+    },
+
+    changePassword: async (oldPassword, newPassword) => {
+        const response = await api.post('/users/change_password/', {
+            old_password: oldPassword,
+            new_password: newPassword
+        });
+        return response.data;
+    },
+
+    deleteAccount: async (password) => {
+        const response = await api.post('/users/delete_account/', { password });
+        return response.data;
+    },
 };
 
 // Lists API

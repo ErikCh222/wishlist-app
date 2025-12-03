@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { listsAPI } from '../services/api';
 import CreateListModal from '../components/CreateListModal';
 import AuthModal from '../components/AuthModal';
+import ProfileDropdown from '../components/ProfileDropdown';
 import { Button, Card, Alert } from '../components/ui';
 
 // Sample data for preview
@@ -125,11 +126,6 @@ const Dashboard = () => {
         setLists([newList, ...lists]);
     };
 
-    const handleLogout = async () => {
-        await logout();
-        setShowAuthModal(true);
-        setAuthMode('login'); // Default to login on logout
-    };
 
     const isPreviewMode = !isAuthenticated;
 
@@ -160,20 +156,7 @@ const Dashboard = () => {
                         <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
                     </div>
                     {isAuthenticated && (
-                        <div className="flex items-center gap-4">
-                            <span className="text-gray-700 hidden sm:inline">
-                                Welcome, <span className="font-semibold">{user?.first_name || user?.username}</span>!
-                            </span>
-                            <Link
-                                to="/profile"
-                                className="text-blue-600 hover:text-blue-800 font-semibold transition"
-                            >
-                                Profile
-                            </Link>
-                            <Button variant="danger" size="sm" onClick={handleLogout}>
-                                Logout
-                            </Button>
-                        </div>
+                        <ProfileDropdown />
                     )}
                 </div>
             </div>

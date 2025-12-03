@@ -63,30 +63,6 @@ whislistApp-AntiGravity/
 - **socialaccount_socialaccount**: OAuth accounts (Google, etc.)
 - **socialaccount_socialtoken**: OAuth access/refresh tokens
 
-## Current Status
-
-### ✅ Completed
-- Django models with UUID User, Follow, List, ListItem, Collaborators
-- PostgreSQL database with all migrations applied
-- Django admin for all models
-- DRF API endpoints: `/api/users/`, `/api/lists/`, `/api/items/`
-- Custom actions: follow/unfollow, take/untake items, add collaborators
-- React frontend with routing and Tailwind CSS
-- Authentication: email/password login and registration working
-- API service layer with axios and token interceptor
-- AuthContext for global authentication state
-- CORS configured for localhost:5173 and :5174
-
-### 🔄 In Progress
-- Google OAuth SSO configuration
-- Dashboard list loading (API permission issue)
-
-### ⏳ Next Steps
-1. Configure Google OAuth (get credentials, add to Django admin)
-2. Fix Dashboard API permissions for list fetching
-3. Implement Create List functionality
-4. Implement List Detail page with items
-5. Add Profile page functionality
 
 ## Key Configuration
 
@@ -163,9 +139,3 @@ npm run dev  # http://localhost:5173 or 5174
 3. Run migrations if needed
 4. Add Social Application in Django Admin
 5. Add Google login button to frontend
-
-## Notes
-- Signup/Login working with token authentication
-- Dashboard needs permission fix for list loading
-- Google OAuth ready to configure (allauth provider installed)
-- All serializers and ViewSets implemented

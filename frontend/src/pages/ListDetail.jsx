@@ -6,6 +6,7 @@ import AddItemModal from '../components/AddItemModal';
 import ShareListModal from '../components/ShareListModal';
 import ConfirmationModal from '../components/ConfirmationModal';
 import AuthModal from '../components/AuthModal';
+import ProfileDropdown from '../components/ProfileDropdown';
 import { Button, Alert, Input } from '../components/ui';
 
 const ListDetail = () => {
@@ -213,12 +214,15 @@ const ListDetail = () => {
             {/* Header */}
             <div className="bg-white shadow-md">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-                    <Link to="/dashboard" className="text-blue-600 hover:text-blue-800 flex items-center gap-2 mb-2">
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                        </svg>
-                        Back to Dashboard
-                    </Link>
+                    <div className="flex justify-between items-center mb-2">
+                        <Link to="/dashboard" className="text-blue-600 hover:text-blue-800 flex items-center gap-2">
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                            </svg>
+                            Back to Dashboard
+                        </Link>
+                        {isAuthenticated && <ProfileDropdown />}
+                    </div>
                     <div className="flex justify-between items-start">
                         <div>
                             <h1 className="text-3xl font-bold text-gray-900">{list.title}</h1>

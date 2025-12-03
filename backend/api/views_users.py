@@ -67,3 +67,59 @@ class UserViewSet(viewsets.ModelViewSet):
         following = Follow.objects.filter(following_user=user)
         serializer = FollowSerializer(following, many=True)
         return Response(serializer.data)
+    
+    @action(detail=False, methods=['patch'], permission_classes=[permissions.IsAuthenticated])
+    def update_profile(self, request):
+        """Update current user's profile information."""
+        user = request.user
+        allowed_fields = ['first_name', 'last_name', 'profile_visibility']
+        
+        # Only update allowed fields
+        for field in allowed_fields:
+            if field in request.data:
+                setattr(user, field, request.data[field])
+        
+        try:
+            user.save()
+            serializer = self.get_serializer(user)
+            return Response(serializer.data)
+        except Exception as e:
+            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+    
+    @action(detail=False, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    def change_password(self, request):
+        """Change current user's password."""
+        user = request.user
+        old_password = request.data.get('old_password')
+        new_password = request.data.get('new_password')
+        
+        if not old_password or not new_password:
+            return Response({'error': 'Both old and new passwords are required'}, 
+                          status=status.HTTP_400_BAD_REQUEST)
+        
+        if not user.check_password(old_password):
+            return Response({'error': 'Incorrect old password'}, 
+                          status=status.HTTP_400_BAD_REQUEST)
+        
+        user.set_password(new_password)
+        user.save()
+        return Response({'message': 'Password changed successfully'})
+    
+    @action(detail=False, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    def delete_account(self, request):
+        """Soft delete user account."""
+        user = request.user
+        password = request.data.get('password')
+        
+        if not password:
+            return Response({'error': 'Password confirmation required'}, 
+                          status=status.HTTP_400_BAD_REQUEST)
+        
+        if not user.check_password(password):
+            return Response({'error': 'Incorrect password'}, 
+                          status=status.HTTP_400_BAD_REQUEST)
+        
+        # Soft delete - set inactive
+        user.is_active = False
+        user.save()
+        return Response({'message': 'Account deleted successfully'})
