@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import Modal from './Modal';
 import { Button, Input, Alert } from './ui';
 
 const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
+    const { t } = useTranslation();
     const [mode, setMode] = useState(initialMode);
     const { login, register } = useAuth();
     const [loading, setLoading] = useState(false);
@@ -56,7 +58,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
                 setError(result.error);
             }
         } catch (err) {
-            setError('An unexpected error occurred');
+            setError(t('modals.auth.unexpected_error'));
         } finally {
             setLoading(false);
         }
@@ -67,7 +69,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
         setError('');
 
         if (signupData.password !== signupData.password2) {
-            setError('Passwords do not match');
+            setError(t('modals.auth.passwords_mismatch'));
             return;
         }
 
@@ -84,11 +86,11 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
                         .join('\n');
                     setError(errorMessages);
                 } else {
-                    setError(result.error || 'Signup failed. Please try again.');
+                    setError(result.error || t('modals.auth.signup_failed'));
                 }
             }
         } catch (err) {
-            setError('An unexpected error occurred');
+            setError(t('modals.auth.unexpected_error'));
         } finally {
             setLoading(false);
         }
@@ -108,7 +110,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
                         setError('');
                     }}
                 >
-                    Login
+                    {t('modals.auth.login_tab')}
                 </button>
                 <button
                     className={`flex-1 pb-3 text-lg font-semibold transition-colors ${mode === 'signup'
@@ -120,7 +122,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
                         setError('');
                     }}
                 >
-                    Sign Up
+                    {t('modals.auth.signup_tab')}
                 </button>
             </div>
 
@@ -129,27 +131,27 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
             {mode === 'login' ? (
                 <form onSubmit={handleLoginSubmit} className="space-y-4">
                     <Input
-                        label="Email"
+                        label={t('modals.auth.email_label')}
                         type="text"
                         name="email"
                         value={loginData.email}
                         onChange={handleLoginChange}
-                        placeholder="Enter your email"
+                        placeholder={t('modals.auth.email_placeholder')}
                         required
                         autoFocus
                     />
                     <Input
-                        label="Password"
+                        label={t('modals.auth.password_label')}
                         type="password"
                         name="password"
                         value={loginData.password}
                         onChange={handleLoginChange}
-                        placeholder="Enter your password"
+                        placeholder={t('modals.auth.password_placeholder')}
                         required
                     />
                     <div className="pt-2">
                         <Button type="submit" variant="primary" disabled={loading} className="w-full">
-                            {loading ? 'Signing in...' : 'Login'}
+                            {loading ? t('modals.auth.logging_in') : t('modals.auth.login_button')}
                         </Button>
                     </div>
                 </form>
@@ -157,63 +159,63 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
                 <form onSubmit={handleSignupSubmit} className="space-y-3">
                     <div className="grid grid-cols-2 gap-3">
                         <Input
-                            label="First Name"
+                            label={t('modals.auth.first_name_label')}
                             type="text"
                             name="first_name"
                             value={signupData.first_name}
                             onChange={handleSignupChange}
-                            placeholder="John"
+                            placeholder={t('modals.auth.first_name_placeholder')}
                             required
                         />
                         <Input
-                            label="Last Name"
+                            label={t('modals.auth.last_name_label')}
                             type="text"
                             name="last_name"
                             value={signupData.last_name}
                             onChange={handleSignupChange}
-                            placeholder="Doe"
+                            placeholder={t('modals.auth.last_name_placeholder')}
                             required
                         />
                     </div>
                     <Input
-                        label="Username"
+                        label={t('modals.auth.username_label')}
                         type="text"
                         name="username"
                         value={signupData.username}
                         onChange={handleSignupChange}
-                        placeholder="johndoe"
+                        placeholder={t('modals.auth.username_placeholder')}
                         required
                     />
                     <Input
-                        label="Email"
+                        label={t('modals.auth.email_label')}
                         type="email"
                         name="email"
                         value={signupData.email}
                         onChange={handleSignupChange}
-                        placeholder="john@example.com"
+                        placeholder={t('modals.auth.email_placeholder')}
                         required
                     />
                     <Input
-                        label="Password"
+                        label={t('modals.auth.password_label')}
                         type="password"
                         name="password"
                         value={signupData.password}
                         onChange={handleSignupChange}
-                        placeholder="Create a strong password"
+                        placeholder={t('modals.auth.create_password_placeholder')}
                         required
                     />
                     <Input
-                        label="Confirm Password"
+                        label={t('modals.auth.confirm_password_label')}
                         type="password"
                         name="password2"
                         value={signupData.password2}
                         onChange={handleSignupChange}
-                        placeholder="Re-enter password"
+                        placeholder={t('modals.auth.confirm_password_placeholder')}
                         required
                     />
                     <div className="pt-2">
                         <Button type="submit" variant="primary" disabled={loading} className="w-full">
-                            {loading ? 'Creating account...' : 'Create Account'}
+                            {loading ? t('modals.auth.signing_up') : t('modals.auth.signup_button')}
                         </Button>
                     </div>
                 </form>

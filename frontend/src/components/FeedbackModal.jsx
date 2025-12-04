@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Modal from './Modal';
 import { Button, Input, Alert } from './ui';
 import { coreAPI } from '../services/api';
 
 const FeedbackModal = ({ isOpen, onClose }) => {
+    const { t } = useTranslation();
     const [message, setMessage] = useState('');
     const [type, setType] = useState('general');
     const [loading, setLoading] = useState(false);
@@ -28,14 +30,14 @@ const FeedbackModal = ({ isOpen, onClose }) => {
                 onClose();
             }, 2000);
         } catch (err) {
-            setError('Failed to submit feedback. Please try again.');
+            setError(t('feedback.error'));
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} title="Send Feedback">
+        <Modal isOpen={isOpen} onClose={onClose} title={t('feedback.title')}>
             {success ? (
                 <div className="text-center py-8">
                     <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -43,8 +45,8 @@ const FeedbackModal = ({ isOpen, onClose }) => {
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                         </svg>
                     </div>
-                    <h3 className="text-lg font-medium text-gray-900">Thank you!</h3>
-                    <p className="text-gray-500 mt-2">Your feedback helps us improve.</p>
+                    <h3 className="text-lg font-medium text-gray-900">{t('feedback.success_title')}</h3>
+                    <p className="text-gray-500 mt-2">{t('feedback.success_desc')}</p>
                 </div>
             ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -52,39 +54,39 @@ const FeedbackModal = ({ isOpen, onClose }) => {
 
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Feedback Type
+                            {t('feedback.type_label')}
                         </label>
                         <select
                             value={type}
                             onChange={(e) => setType(e.target.value)}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                         >
-                            <option value="general">General Feedback</option>
-                            <option value="bug">Bug Report</option>
-                            <option value="feature">Feature Request</option>
+                            <option value="general">{t('feedback.types.general')}</option>
+                            <option value="bug">{t('feedback.types.bug')}</option>
+                            <option value="feature">{t('feedback.types.feature')}</option>
                         </select>
                     </div>
 
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Message
+                            {t('feedback.message_label')}
                         </label>
                         <textarea
                             value={message}
                             onChange={(e) => setMessage(e.target.value)}
                             rows={4}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                            placeholder="Tell us what you think..."
+                            placeholder={t('feedback.message_placeholder')}
                             required
                         />
                     </div>
 
                     <div className="flex justify-end gap-2 pt-2">
                         <Button variant="secondary" onClick={onClose} type="button">
-                            Cancel
+                            {t('feedback.cancel')}
                         </Button>
                         <Button variant="primary" type="submit" disabled={loading}>
-                            {loading ? 'Sending...' : 'Send Feedback'}
+                            {loading ? t('feedback.submitting') : t('feedback.submit')}
                         </Button>
                     </div>
                 </form>

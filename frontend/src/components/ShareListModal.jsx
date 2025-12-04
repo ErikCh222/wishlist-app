@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { listsAPI } from '../services/api';
 import Modal from './Modal';
 import { Button, Input, Alert } from './ui';
 
 const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
+    const { t } = useTranslation();
     const [visibility, setVisibility] = useState(list?.visibility || 'private');
     const [collaboratorInput, setCollaboratorInput] = useState('');
     const [roleInput, setRoleInput] = useState('viewer');
@@ -115,23 +117,23 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} title="Share List">
+        <Modal isOpen={isOpen} onClose={onClose} title={t('modals.share_list.title')}>
             <div className="space-y-6">
                 {error && <Alert variant="error">{error}</Alert>}
                 {success && <Alert variant="success">{success}</Alert>}
 
                 {/* Visibility Section */}
                 <div>
-                    <h4 className="text-lg font-semibold mb-2 text-gray-800">Visibility</h4>
+                    <h4 className="text-lg font-semibold mb-2 text-gray-800">{t('modals.share_list.visibility_section')}</h4>
                     <select
                         value={visibility}
                         onChange={handleVisibilityChange}
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
                         disabled={loading}
                     >
-                        <option value="private">Private - Only me</option>
-                        <option value="friends">Friends Only - Friends can view</option>
-                        <option value="public">Public - Anyone with link can view</option>
+                        <option value="private">{t('modals.common.private')}</option>
+                        <option value="friends">{t('modals.common.friends')}</option>
+                        <option value="public">{t('modals.common.public')}</option>
                     </select>
                 </div>
 
@@ -141,8 +143,8 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
                 <div>
                     <div className="flex items-center justify-between mb-3">
                         <div>
-                            <h4 className="text-lg font-semibold text-gray-800">Share via Link</h4>
-                            <p className="text-sm text-gray-600">Allow anyone with the link to view this list</p>
+                            <h4 className="text-lg font-semibold text-gray-800">{t('modals.share_list.share_link_section')}</h4>
+                            <p className="text-sm text-gray-600">{t('modals.share_list.share_link_desc')}</p>
                         </div>
                         <label className="relative inline-flex items-center cursor-pointer">
                             <input
@@ -165,7 +167,7 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
                                 className="flex-1 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-600 text-sm"
                             />
                             <Button variant="outline" onClick={copyLink}>
-                                Copy
+                                {t('modals.share_list.copy')}
                             </Button>
                         </div>
                     )}
@@ -175,16 +177,16 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
 
                 {/* Collaborators Section */}
                 <div>
-                    <h4 className="text-lg font-semibold mb-2 text-gray-800">Collaborators</h4>
+                    <h4 className="text-lg font-semibold mb-2 text-gray-800">{t('modals.share_list.collaborators_section')}</h4>
                     <p className="text-sm text-gray-600 mb-4">
-                        Collaborators can view and edit items in this list.
+                        {t('modals.share_list.collaborators_desc')}
                     </p>
 
                     {/* Add Collaborator Form */}
                     <form onSubmit={handleAddCollaborator} className="flex gap-2 mb-4 items-start">
                         <div className="flex-1 space-y-2">
                             <Input
-                                placeholder="Enter username or email"
+                                placeholder={t('modals.share_list.add_placeholder')}
                                 value={collaboratorInput}
                                 onChange={(e) => setCollaboratorInput(e.target.value)}
                                 className="mb-0"
@@ -196,19 +198,19 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
                                 onChange={(e) => setRoleInput(e.target.value)}
                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white h-[42px]"
                             >
-                                <option value="viewer">Viewer</option>
-                                <option value="editor">Editor</option>
+                                <option value="viewer">{t('modals.common.viewer')}</option>
+                                <option value="editor">{t('modals.common.editor')}</option>
                             </select>
                         </div>
                         <Button type="submit" variant="primary" disabled={loading || !collaboratorInput.trim()} className="h-[42px]">
-                            Add
+                            {t('modals.share_list.add_button')}
                         </Button>
                     </form>
 
                     {/* Collaborators List */}
                     <div className="space-y-2">
                         {collaborators.length === 0 ? (
-                            <p className="text-gray-500 text-sm italic">No collaborators yet.</p>
+                            <p className="text-gray-500 text-sm italic">{t('modals.share_list.no_collaborators')}</p>
                         ) : (
                             collaborators.map((collaborator) => (
                                 <div key={collaborator.id} className="flex justify-between items-center bg-gray-50 p-3 rounded-lg">
@@ -218,7 +220,7 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
                                         </div>
                                         <div>
                                             <div className="font-medium text-gray-900">{collaborator.user.username}</div>
-                                            <div className="text-xs text-gray-500 capitalize">{collaborator.role}</div>
+                                            <div className="text-xs text-gray-500 capitalize">{t(`modals.common.${collaborator.role}`)}</div>
                                         </div>
                                     </div>
                                     <button
@@ -226,7 +228,7 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
                                         className="text-red-500 hover:text-red-700 text-sm font-medium"
                                         disabled={loading}
                                     >
-                                        Remove
+                                        {t('modals.share_list.remove')}
                                     </button>
                                 </div>
                             ))

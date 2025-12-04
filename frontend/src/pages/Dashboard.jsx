@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { listsAPI } from '../services/api';
 import CreateListModal from '../components/CreateListModal';
 import AuthModal from '../components/AuthModal';
 import ProfileDropdown from '../components/ProfileDropdown';
+import LanguageSwitcher from '../components/LanguageSwitcher';
 import { Button, Card, Alert } from '../components/ui';
 
 // Sample data for preview
@@ -98,6 +100,7 @@ const Dashboard = () => {
     const [authMode, setAuthMode] = useState('signup'); // 'signup' or 'login'
     const { user, logout, isAuthenticated } = useAuth();
     const navigate = useNavigate();
+    const { t } = useTranslation();
 
     useEffect(() => {
         if (isAuthenticated) {
@@ -138,7 +141,7 @@ const Dashboard = () => {
             <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
                 <div className="text-center">
                     <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-4"></div>
-                    <div className="text-xl text-gray-600">Loading your wishlists...</div>
+                    <div className="text-xl text-gray-600">{t('dashboard.loading')}</div>
                 </div>
             </div>
         );
@@ -153,11 +156,14 @@ const Dashboard = () => {
                         <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
                         </svg>
-                        <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
+                        <h1 className="text-2xl font-bold text-gray-900">{t('dashboard.title')}</h1>
                     </div>
-                    {isAuthenticated && (
-                        <ProfileDropdown />
-                    )}
+                    <div className="flex items-center gap-4">
+                        <LanguageSwitcher />
+                        {isAuthenticated && (
+                            <ProfileDropdown />
+                        )}
+                    </div>
                 </div>
             </div>
 
@@ -177,7 +183,7 @@ const Dashboard = () => {
                                 </svg>
                             }
                         >
-                            Create New Wishlist
+                            {t('dashboard.create_button')}
                         </Button>
                     </div>
                 )}
@@ -186,8 +192,8 @@ const Dashboard = () => {
                     <>
                         <ListGrid
                             lists={myLists}
-                            title="My Wishlists"
-                            emptyMessage="You haven't created any wishlists yet."
+                            title={t('dashboard.my_lists')}
+                            emptyMessage={t('dashboard.empty_my_lists')}
                         />
 
                         {(sharedLists.length > 0) && <hr className="my-8 border-gray-200" />}
@@ -195,16 +201,16 @@ const Dashboard = () => {
                         {sharedLists.length > 0 && (
                             <ListGrid
                                 lists={sharedLists}
-                                title="Shared with Me"
-                                emptyMessage="No lists have been shared with you."
+                                title={t('dashboard.shared_lists')}
+                                emptyMessage={t('dashboard.empty_shared_lists')}
                             />
                         )}
                     </>
                 ) : (
                     <ListGrid
                         lists={sampleLists}
-                        title="Featured Wishlists"
-                        emptyMessage="No lists available."
+                        title={t('dashboard.featured_lists')}
+                        emptyMessage={t('dashboard.empty_featured')}
                         isPreviewMode={true}
                     />
                 )}

@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { listsAPI } from '../services/api';
 import Modal from '../components/Modal';
 import { Button, Input, Alert } from './ui';
 import { useAuth } from '../context/AuthContext';
 
 const CreateListModal = ({ isOpen, onClose, onListCreated }) => {
+    const { t } = useTranslation();
     const { user } = useAuth();
     const [formData, setFormData] = useState({
         title: '',
@@ -46,24 +48,24 @@ const CreateListModal = ({ isOpen, onClose, onListCreated }) => {
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} title="Create New Wishlist">
+        <Modal isOpen={isOpen} onClose={onClose} title={t('modals.create_list.title')}>
             <form onSubmit={handleSubmit}>
                 {error && <Alert variant="error" className="mb-4">{error}</Alert>}
 
                 <Input
-                    label="Title"
+                    label={t('modals.create_list.title_label')}
                     type="text"
                     id="title"
                     name="title"
                     value={formData.title}
                     onChange={handleChange}
-                    placeholder="e.g., Birthday Wishlist"
+                    placeholder={t('modals.create_list.title_placeholder')}
                     required
                 />
 
                 <div className="mb-4">
                     <label className="block text-gray-700 font-semibold mb-2" htmlFor="description">
-                        Description
+                        {t('modals.create_list.desc_label')}
                     </label>
                     <textarea
                         id="description"
@@ -71,14 +73,14 @@ const CreateListModal = ({ isOpen, onClose, onListCreated }) => {
                         value={formData.description}
                         onChange={handleChange}
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        placeholder="Optional description..."
+                        placeholder={t('modals.create_list.desc_placeholder')}
                         rows="3"
                     />
                 </div>
 
                 <div className="mb-6">
                     <label className="block text-gray-700 font-semibold mb-2" htmlFor="visibility">
-                        Visibility
+                        {t('modals.create_list.visibility_label')}
                     </label>
                     <select
                         id="visibility"
@@ -87,10 +89,10 @@ const CreateListModal = ({ isOpen, onClose, onListCreated }) => {
                         onChange={handleChange}
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
-                        <option value="private">Private - Only me</option>
-                        <option value="friends">Friends Only</option>
+                        <option value="private">{t('modals.common.private')}</option>
+                        <option value="friends">{t('modals.common.friends')}</option>
                         <option value="public" disabled={!canCreatePublic}>
-                            Public - Everyone {!canCreatePublic && '(Requires Public Profile)'}
+                            {t('modals.common.public')} {!canCreatePublic && '(Requires Public Profile)'}
                         </option>
                     </select>
                     {!canCreatePublic && (
@@ -108,7 +110,7 @@ const CreateListModal = ({ isOpen, onClose, onListCreated }) => {
                         disabled={loading}
                         className="flex-1"
                     >
-                        Cancel
+                        {t('modals.common.cancel')}
                     </Button>
                     <Button
                         type="submit"
@@ -116,7 +118,7 @@ const CreateListModal = ({ isOpen, onClose, onListCreated }) => {
                         disabled={loading}
                         className="flex-1"
                     >
-                        {loading ? 'Creating...' : 'Create List'}
+                        {loading ? t('modals.create_list.submitting') : t('modals.create_list.submit')}
                     </Button>
                 </div>
             </form>

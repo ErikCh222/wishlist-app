@@ -1,28 +1,23 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import Modal from './Modal';
 import { Button } from './ui';
 
-const ConfirmationModal = ({
-    isOpen,
-    onClose,
-    onConfirm,
-    title = 'Confirm Action',
-    message = 'Are you sure you want to proceed?',
-    confirmText = 'Confirm',
-    cancelText = 'Cancel',
-    variant = 'danger',
-    loading = false
-}) => {
+const ConfirmationModal = ({ isOpen, onClose, onConfirm, title, message, loading }) => {
+    const { t } = useTranslation();
+
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={title}>
-            <p className="text-gray-600 mb-6">{message}</p>
-            <div className="flex justify-end gap-3">
-                <Button variant="secondary" onClick={onClose} disabled={loading}>
-                    {cancelText}
-                </Button>
-                <Button variant={variant} onClick={onConfirm} disabled={loading}>
-                    {loading ? 'Processing...' : confirmText}
-                </Button>
+            <div className="space-y-4">
+                <p className="text-gray-700">{message}</p>
+                <div className="flex justify-end gap-3">
+                    <Button variant="secondary" onClick={onClose} disabled={loading}>
+                        {t('modals.common.cancel')}
+                    </Button>
+                    <Button variant="danger" onClick={onConfirm} disabled={loading}>
+                        {loading ? '...' : t('modals.common.delete')}
+                    </Button>
+                </div>
             </div>
         </Modal>
     );

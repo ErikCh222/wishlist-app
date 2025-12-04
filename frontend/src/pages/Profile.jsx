@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { usersAPI, listsAPI, itemsAPI } from '../services/api';
 import { Button, Input, Alert } from '../components/ui';
@@ -9,6 +10,7 @@ import Modal from '../components/Modal';
 const Profile = () => {
     const { user, setUser, logout } = useAuth();
     const navigate = useNavigate();
+    const { t } = useTranslation();
 
     // Profile form state
     const [formData, setFormData] = useState({
@@ -173,12 +175,12 @@ const Profile = () => {
             <div className="bg-white shadow-md">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
                     <div className="flex justify-between items-center mb-2">
-                        <Link to="/dashboard" className="text-blue-600 hover:text-blue-800 flex items-center gap-2">
+                        <Button variant="ghost" onClick={() => navigate('/dashboard')} className="flex items-center gap-2 text-blue-600 hover:text-blue-800">
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                             </svg>
-                            Back to Dashboard
-                        </Link>
+                            {t('list_detail.back_to_dashboard')}
+                        </Button>
                     </div>
                     <ProfileDropdown />
                 </div>
@@ -190,27 +192,27 @@ const Profile = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
                     <div className="bg-white rounded-lg shadow-md p-6 text-center">
                         <div className="text-3xl font-bold text-blue-600 mb-2">{stats.listsCreated}</div>
-                        <div className="text-gray-600">Wishlists Created</div>
+                        <div className="text-gray-600">{t('profile.stats.created')}</div>
                     </div>
                     <div className="bg-white rounded-lg shadow-md p-6 text-center">
                         <div className="text-3xl font-bold text-green-600 mb-2">{stats.itemsTaken}</div>
-                        <div className="text-gray-600">Items Taken</div>
+                        <div className="text-gray-600">{t('profile.stats.taken')}</div>
                     </div>
                     <div className="bg-white rounded-lg shadow-md p-6 text-center">
                         <div className="text-3xl font-bold text-purple-600 mb-2">{stats.collaborations}</div>
-                        <div className="text-gray-600">Collaborations</div>
+                        <div className="text-gray-600">{t('profile.stats.collaborations')}</div>
                     </div>
                 </div>
 
                 <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-                    <h2 className="text-xl font-semibold text-gray-900 mb-4">Personal Information</h2>
+                    <h2 className="text-xl font-semibold text-gray-900 mb-4">{t('profile.personal_info')}</h2>
                     {profileError && <Alert variant="error" className="mb-4">{profileError}</Alert>}
                     {profileSuccess && <Alert variant="success" className="mb-4">{profileSuccess}</Alert>}
                     <form onSubmit={handleProfileUpdate} className="space-y-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Username
+                                    {t('profile.username')}
                                 </label>
                                 <input
                                     type="text"
@@ -221,7 +223,7 @@ const Profile = () => {
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Email
+                                    {t('profile.email')}
                                 </label>
                                 <input
                                     type="email"
@@ -235,7 +237,7 @@ const Profile = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    First Name
+                                    {t('profile.first_name')}
                                 </label>
                                 <Input
                                     type="text"
@@ -245,7 +247,7 @@ const Profile = () => {
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Last Name
+                                    {t('profile.last_name')}
                                 </label>
                                 <Input
                                     type="text"
@@ -257,83 +259,83 @@ const Profile = () => {
 
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Profile Visibility
+                                {t('profile.visibility')}
                             </label>
                             <select
                                 value={formData.profile_visibility}
                                 onChange={(e) => setFormData({ ...formData, profile_visibility: e.target.value })}
                                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                             >
-                                <option value="public">Public</option>
-                                <option value="friends">Friends Only</option>
-                                <option value="private">Private</option>
+                                <option value="public">{t('modals.common.public')}</option>
+                                <option value="friends">{t('modals.common.friends')}</option>
+                                <option value="private">{t('modals.common.private')}</option>
                             </select>
                         </div>
 
                         <div className="text-sm text-gray-500">
-                            Member since: {new Date(user.created_at).toLocaleDateString()}
+                            {t('profile.member_since')} {new Date(user.created_at).toLocaleDateString()}
                         </div>
 
                         <Button type="submit" variant="primary" disabled={profileLoading}>
-                            {profileLoading ? 'Saving...' : 'Save Changes'}
+                            {profileLoading ? t('profile.saving') : t('profile.save_changes')}
                         </Button>
                     </form>
                 </div>
 
                 {/* Change Password */}
                 <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-                    <h2 className="text-xl font-semibold text-gray-900 mb-4">Change Password</h2>
+                    <h2 className="text-xl font-semibold text-gray-900 mb-4">{t('profile.change_password')}</h2>
                     {passwordError && <Alert variant="error" className="mb-4">{passwordError}</Alert>}
                     {passwordSuccess && <Alert variant="success" className="mb-4">{passwordSuccess}</Alert>}
                     <form onSubmit={handlePasswordChange} className="space-y-4">
                         <Input
                             type="password"
-                            placeholder="Current Password"
+                            placeholder={t('profile.current_password')}
                             value={passwordData.old_password}
                             onChange={(e) => setPasswordData({ ...passwordData, old_password: e.target.value })}
                             required
                         />
                         <Input
                             type="password"
-                            placeholder="New Password (min 8 characters)"
+                            placeholder={t('profile.new_password')}
                             value={passwordData.new_password}
                             onChange={(e) => setPasswordData({ ...passwordData, new_password: e.target.value })}
                             required
                         />
                         <Input
                             type="password"
-                            placeholder="Confirm New Password"
+                            placeholder={t('profile.confirm_password')}
                             value={passwordData.confirm_password}
                             onChange={(e) => setPasswordData({ ...passwordData, confirm_password: e.target.value })}
                             required
                         />
                         <Button type="submit" variant="secondary" disabled={passwordLoading}>
-                            {passwordLoading ? 'Changing...' : 'Change Password'}
+                            {passwordLoading ? t('profile.saving') : t('profile.change_password')}
                         </Button>
                     </form>
                 </div>
 
                 {/* Delete Account - Danger Zone */}
                 <div className="bg-red-50 border border-red-200 rounded-lg p-6">
-                    <h2 className="text-xl font-semibold text-red-900 mb-2">Danger Zone</h2>
+                    <h2 className="text-xl font-semibold text-red-900 mb-2">{t('profile.danger_zone')}</h2>
                     <p className="text-sm text-red-700 mb-4">
-                        Once you delete your account, there is no going back. Please be certain.
+                        {t('profile.delete_account_warning')}
                     </p>
                     <Button
                         variant="danger"
                         onClick={() => setShowDeleteModal(true)}
                     >
-                        Delete Account
+                        {t('profile.delete_account')}
                     </Button>
                 </div>
             </div>
 
             {/* Delete Account Confirmation Modal */}
 
-            <Modal isOpen={showDeleteModal} onClose={() => setShowDeleteModal(false)} title="Delete Account">
+            <Modal isOpen={showDeleteModal} onClose={() => setShowDeleteModal(false)} title={t('profile.delete_account')}>
                 <div className="space-y-4">
                     <p className="text-gray-700">
-                        This action cannot be undone. All your wishlists and data will be permanently deleted.
+                        {t('profile.delete_account_confirm_msg')}
                     </p>
                     <Input
                         type="password"
@@ -343,10 +345,10 @@ const Profile = () => {
                     />
                     <div className="flex justify-end gap-3">
                         <Button variant="secondary" onClick={() => setShowDeleteModal(false)} disabled={deleteLoading}>
-                            Cancel
+                            {t('modals.common.cancel')}
                         </Button>
                         <Button variant="danger" onClick={handleDeleteAccount} disabled={deleteLoading}>
-                            Delete Account
+                            {t('profile.delete_account')}
                         </Button>
                     </div>
                 </div>

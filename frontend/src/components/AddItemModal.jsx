@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Modal from './Modal';
 import EmojiPicker from './EmojiPicker';
 import { Button, Input, Alert } from './ui';
 
 const AddItemModal = ({ isOpen, onClose, onItemAdded, listId, listsAPI }) => {
+    const { t } = useTranslation();
     const [formData, setFormData] = useState({
         content: '',
         link: '',
@@ -58,19 +60,19 @@ const AddItemModal = ({ isOpen, onClose, onItemAdded, listId, listsAPI }) => {
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={handleClose} title="Add New Item">
+        <Modal isOpen={isOpen} onClose={handleClose} title={t('modals.add_item.title')}>
             <form onSubmit={handleSubmit}>
                 {error && <Alert variant="error" className="mb-4">{error}</Alert>}
 
                 <div className="relative mb-4">
                     <Input
-                        label="Item Description"
+                        label={t('modals.add_item.content_label')}
                         type="text"
                         id="content"
                         name="content"
                         value={formData.content}
                         onChange={handleChange}
-                        placeholder="e.g., Wireless Headphones"
+                        placeholder={t('modals.add_item.content_placeholder')}
                         required
                         autoFocus
                         className="pr-10"
@@ -82,16 +84,16 @@ const AddItemModal = ({ isOpen, onClose, onItemAdded, listId, listsAPI }) => {
 
                 <div className="mb-6">
                     <Input
-                        label="Link (optional)"
+                        label={t('modals.add_item.link_label')}
                         type="url"
                         id="link"
                         name="link"
                         value={formData.link}
                         onChange={handleChange}
-                        placeholder="https://example.com/product"
+                        placeholder={t('modals.add_item.link_placeholder')}
                     />
                     <p className="text-sm text-gray-500 mt-1">
-                        Add a link to the product page, image, or any relevant URL
+                        {t('modals.add_item.link_help')}
                     </p>
                 </div>
 
@@ -103,7 +105,7 @@ const AddItemModal = ({ isOpen, onClose, onItemAdded, listId, listsAPI }) => {
                         disabled={loading}
                         className="flex-1"
                     >
-                        Cancel
+                        {t('modals.common.cancel')}
                     </Button>
                     <Button
                         type="submit"
@@ -111,7 +113,7 @@ const AddItemModal = ({ isOpen, onClose, onItemAdded, listId, listsAPI }) => {
                         disabled={loading || !formData.content.trim()}
                         className="flex-1"
                     >
-                        {loading ? 'Adding...' : 'Add Item'}
+                        {loading ? t('modals.add_item.submitting') : t('modals.add_item.submit')}
                     </Button>
                 </div>
             </form>

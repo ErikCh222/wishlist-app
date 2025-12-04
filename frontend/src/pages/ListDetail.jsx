@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { listsAPI, itemsAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import AddItemModal from '../components/AddItemModal';
@@ -13,6 +14,7 @@ import { Button, Alert, Input } from '../components/ui';
 const ListDetail = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const { t } = useTranslation();
     const { isAuthenticated, loading: authLoading, user } = useAuth();
     const [list, setList] = useState(null);
     const [items, setItems] = useState([]);
@@ -51,10 +53,8 @@ const ListDetail = () => {
     const canTake = !isOwner; // Everyone except owner can take (guests trigger login)
 
     useEffect(() => {
-        // If not authenticated, we still try to fetch if it's a public list (handled by API)
-        // But if it fails (404 or 403), we redirect.
         fetchListDetails();
-    }, [id, isAuthenticated, navigate]); // Removed authLoading dependency to allow immediate fetch attempt
+    }, [id, isAuthenticated, navigate]);
 
     const fetchListDetails = async () => {
         try {
@@ -63,10 +63,7 @@ const ListDetail = () => {
             setItems(listData.items || []);
             setError('');
         } catch (err) {
-            // If 404 or 403 and not authenticated, maybe redirect to login?
-            // But for now, just show error or redirect to dashboard
             if (!isAuthenticated && (err.response?.status === 401 || err.response?.status === 403)) {
-                // Private list accessed by guest -> redirect to login/dashboard
                 navigate('/dashboard');
             } else {
                 setError('Failed to load list details');
@@ -102,8 +99,8 @@ const ListDetail = () => {
     const confirmDeleteItem = (itemId) => {
         setConfirmModal({
             isOpen: true,
-            title: 'Delete Item',
-            message: 'Are you sure you want to delete this item?',
+            title: t('list_detail.delete_item_confirm_title'),
+            message: t('list_detail.delete_item_confirm_msg'),
             onConfirm: () => handleDeleteItem(itemId)
         });
     };
@@ -122,7 +119,7 @@ const ListDetail = () => {
     };
 
     const handleToggleComplete = async (item) => {
-        if (!isEditor) return; // Only editors can toggle completion (if that's what this does)
+        if (!isEditor) return;
         try {
             const updatedItem = await itemsAPI.updateItem(item.id, {
                 is_completed: !item.is_completed
@@ -205,8 +202,8 @@ const ListDetail = () => {
     const confirmDeleteList = () => {
         setConfirmModal({
             isOpen: true,
-            title: 'Delete Wishlist',
-            message: 'Are you sure you want to delete this wishlist? This action cannot be undone.',
+            title: t('list_detail.delete_list_confirm_title'),
+            message: t('list_detail.delete_list_confirm_msg'),
             onConfirm: handleDeleteList
         });
     };
@@ -228,7 +225,7 @@ const ListDetail = () => {
             <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
                 <div className="text-center">
                     <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-4"></div>
-                    <div className="text-xl text-gray-600">Loading...</div>
+                    <div className="text-xl text-gray-600">{t('dashboard.loading')}</div>
                 </div>
             </div>
         );
@@ -239,9 +236,9 @@ const ListDetail = () => {
             <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
                 <div className="text-center">
                     <h2 className="text-2xl font-bold text-gray-700 mb-4">List not found</h2>
-                    <Link to="/dashboard" className="text-blue-600 hover:text-blue-800">
-                        Back to Dashboard
-                    </Link>
+                    <Button variant="primary" onClick={() => navigate('/dashboard')}>
+                        {t('list_detail.back_to_dashboard')}
+                    </Button>
                 </div>
             </div>
         );
@@ -253,12 +250,12 @@ const ListDetail = () => {
             <div className="bg-white shadow-md">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
                     <div className="flex justify-between items-center mb-2">
-                        <Link to="/dashboard" className="text-blue-600 hover:text-blue-800 flex items-center gap-2">
+                        <Button variant="ghost" onClick={() => navigate('/dashboard')} className="flex items-center gap-2 text-blue-600 hover:text-blue-800">
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                             </svg>
-                            Back to Dashboard
-                        </Link>
+                            {t('list_detail.back_to_dashboard')}
+                        </Button>
                         {isAuthenticated && <ProfileDropdown />}
                     </div>
                     <div className="flex justify-between items-start">
@@ -269,7 +266,7 @@ const ListDetail = () => {
                                         <Input
                                             value={editListTitle}
                                             onChange={(e) => setEditListTitle(e.target.value)}
-                                            placeholder="List Title"
+                                            placeholder={t('modals.create_list.title_placeholder')}
                                             className="text-lg font-bold pr-10"
                                         />
                                         <div className="absolute top-1/2 -translate-y-1/2 right-2">
@@ -280,7 +277,7 @@ const ListDetail = () => {
                                         <textarea
                                             value={editListDescription}
                                             onChange={(e) => setEditListDescription(e.target.value)}
-                                            placeholder="Description (optional)"
+                                            placeholder={t('modals.create_list.desc_placeholder')}
                                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[80px]"
                                         />
                                         <div className="absolute bottom-2 right-2">
@@ -289,10 +286,10 @@ const ListDetail = () => {
                                     </div>
                                     <div className="flex gap-2">
                                         <Button variant="primary" size="sm" onClick={handleUpdateList}>
-                                            Save
+                                            {t('modals.common.save')}
                                         </Button>
                                         <Button variant="secondary" size="sm" onClick={cancelEditList}>
-                                            Cancel
+                                            {t('modals.common.cancel')}
                                         </Button>
                                     </div>
                                 </div>
@@ -306,12 +303,11 @@ const ListDetail = () => {
                                                 size="sm"
                                                 onClick={startEditList}
                                                 className="text-gray-500 hover:text-blue-600"
-                                                title="Edit List Details"
+                                                title={t('list_detail.edit')}
                                             >
                                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                                                 </svg>
-                                                <span className="ml-1">Edit</span>
                                             </Button>
                                         )}
                                     </div>
@@ -324,13 +320,13 @@ const ListDetail = () => {
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                             </svg>
-                                            <span className="capitalize">{list.visibility}</span>
+                                            <span className="capitalize">{t(`modals.common.${list.visibility}`)}</span>
                                         </span>
                                         <span className="flex items-center gap-1">
                                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                                             </svg>
-                                            {items.length} items
+                                            {items.length} {t('list_detail.items_count')}
                                         </span>
                                     </div>
                                 </>
@@ -348,7 +344,7 @@ const ListDetail = () => {
                                             </svg>
                                         }
                                     >
-                                        Share
+                                        {t('list_detail.share')}
                                     </Button>
                                     <Button
                                         variant="danger"
@@ -359,7 +355,7 @@ const ListDetail = () => {
                                             </svg>
                                         }
                                     >
-                                        Delete
+                                        {t('list_detail.delete')}
                                     </Button>
                                 </>
                             )}
@@ -384,7 +380,7 @@ const ListDetail = () => {
                                 </svg>
                             }
                         >
-                            Add Item
+                            {t('list_detail.add_item')}
                         </Button>
                     </div>
                 )}
@@ -396,11 +392,11 @@ const ListDetail = () => {
                             <svg className="w-24 h-24 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
-                            <h3 className="text-xl font-semibold text-gray-700 mb-2">No items yet</h3>
-                            <p className="text-gray-500 mb-6">Add your first item to this wishlist!</p>
+                            <h3 className="text-xl font-semibold text-gray-700 mb-2">{t('list_detail.no_items_title')}</h3>
+                            <p className="text-gray-500 mb-6">{t('list_detail.no_items_desc')}</p>
                             {isEditor && (
                                 <Button variant="primary" onClick={() => setShowAddModal(true)}>
-                                    Add Your First Item
+                                    {t('list_detail.add_first_item')}
                                 </Button>
                             )}
                         </div>
@@ -419,7 +415,7 @@ const ListDetail = () => {
                                                 value={editContent}
                                                 onChange={(e) => setEditContent(e.target.value)}
                                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10"
-                                                placeholder="Item content"
+                                                placeholder={t('modals.add_item.content_placeholder')}
                                                 autoFocus
                                             />
                                             <div className="absolute top-1/2 -translate-y-1/2 right-2">
@@ -431,14 +427,14 @@ const ListDetail = () => {
                                             value={editLink}
                                             onChange={(e) => setEditLink(e.target.value)}
                                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                            placeholder="Link (optional)"
+                                            placeholder={t('modals.add_item.link_placeholder')}
                                         />
                                         <div className="flex gap-2">
                                             <Button variant="success" onClick={() => handleEditItem(item.id)}>
-                                                Save
+                                                {t('modals.common.save')}
                                             </Button>
                                             <Button variant="secondary" onClick={cancelEdit}>
-                                                Cancel
+                                                {t('modals.common.cancel')}
                                             </Button>
                                         </div>
                                     </div>
@@ -450,6 +446,7 @@ const ListDetail = () => {
                                             <button
                                                 onClick={() => handleToggleComplete(item)}
                                                 className="flex-shrink-0"
+                                                disabled={!isEditor}
                                             >
                                                 {item.is_completed ? (
                                                     <svg className="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 20 20">
@@ -492,13 +489,13 @@ const ListDetail = () => {
                                                                 variant="secondary"
                                                                 size="sm"
                                                                 onClick={() => handleUntakeItem(item.id)}
-                                                                title="Release this item"
+                                                                title={t('list_detail.release_item')}
                                                             >
-                                                                Untake
+                                                                {t('list_detail.untake')}
                                                             </Button>
                                                         ) : (
                                                             <span className="text-sm text-gray-500 italic bg-gray-100 px-2 py-1 rounded">
-                                                                Taken by {item.taken_by.username}
+                                                                {t('list_detail.taken_by')} {item.taken_by.username}
                                                             </span>
                                                         )
                                                     ) : (
@@ -507,7 +504,7 @@ const ListDetail = () => {
                                                             size="sm"
                                                             onClick={() => handleTakeItem(item.id)}
                                                         >
-                                                            Take
+                                                            {t('list_detail.take')}
                                                         </Button>
                                                     )
                                                 )}
@@ -515,7 +512,7 @@ const ListDetail = () => {
                                                 {/* Owner View of Taken Status */}
                                                 {isOwner && item.taken_by && (
                                                     <span className="text-sm text-blue-600 bg-blue-50 px-2 py-1 rounded mr-2" title="This item has been taken">
-                                                        Taken by {item.taken_by.username}
+                                                        {t('list_detail.taken_by')} {item.taken_by.username}
                                                     </span>
                                                 )}
 
@@ -525,7 +522,7 @@ const ListDetail = () => {
                                                         <button
                                                             onClick={() => startEdit(item)}
                                                             className="p-2 text-blue-600 hover:bg-blue-50 rounded transition"
-                                                            title="Edit"
+                                                            title={t('list_detail.edit')}
                                                         >
                                                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -534,7 +531,7 @@ const ListDetail = () => {
                                                         <button
                                                             onClick={() => confirmDeleteItem(item.id)}
                                                             className="p-2 text-red-600 hover:bg-red-50 rounded transition"
-                                                            title="Delete"
+                                                            title={t('list_detail.delete')}
                                                         >
                                                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />

@@ -1,0 +1,173 @@
+{
+    "landing": {
+        "title": "Vaše zoznamy želaní,",
+        "subtitle": "Krásne zorganizované",
+        "description": "Vytvárajte, zdieľajte a spravujte svoje zoznamy želaní bez námahy. Ideálne na narodeniny, sviatky alebo akúkoľvek príležitosť. Sledujte, čo chcete, a zdieľajte to s priateľmi a rodinou.",
+        "cta": "Vytvorte si zoznam želaní",
+        "features": {
+            "organization": {
+                "title": "Jednoduchá organizácia",
+                "description": "Vytvorte viacero zoznamov pre rôzne príležitosti a majte všetko zorganizované na jednom mieste."
+            },
+            "share": {
+                "title": "Jednoduché zdieľanie",
+                "description": "Zdieľajte svoje zoznamy želaní s priateľmi a rodinou alebo si ich nechajte pre seba. Vy máte kontrolu."
+            },
+            "fast": {
+                "title": "Bleskovo rýchle",
+                "description": "Pridávajte položky, odkazy a organizujte svoj zoznam želaní v priebehu niekoľkých sekúnd. Jednoduché, rýchle a krásne."
+            }
+        },
+        "footer": {
+            "text": "Už máte účet?",
+            "signin": "Prihlásiť sa"
+        }
+    },
+    "dashboard": {
+        "loading": "Načítavam vaše zoznamy želaní...",
+        "title": "Nástenka",
+        "create_button": "Vytvoriť nový zoznam želaní",
+        "my_lists": "Moje zoznamy želaní",
+        "empty_my_lists": "Zatiaľ ste nevytvorili žiadne zoznamy želaní.",
+        "shared_lists": "Zdieľané so mnou",
+        "empty_shared_lists": "Neboli s vami zdieľané žiadne zoznamy.",
+        "featured_lists": "Odporúčané zoznamy želaní",
+        "empty_featured": "Žiadne zoznamy nie sú k dispozícii."
+    },
+    "list_detail": {
+        "back_to_dashboard": "Späť na nástenku",
+        "edit": "Upraviť",
+        "share": "Zdieľať",
+        "delete": "Vymazať",
+        "items_count": "položiek",
+        "add_item": "Pridať položku",
+        "add_first_item": "Pridajte svoju prvú položku",
+        "no_items_title": "Zatiaľ žiadne položky",
+        "no_items_desc": "Pridajte svoju prvú položku do tohto zoznamu!",
+        "taken_by": "Rezervoval",
+        "untake": "Zrušiť rezerváciu",
+        "take": "Rezervovať",
+        "release_item": "Uvoľniť túto položku",
+        "delete_item_confirm_title": "Vymazať položku",
+        "delete_item_confirm_msg": "Ste si istí, že chcete vymazať túto položku?",
+        "delete_list_confirm_title": "Vymazať zoznam",
+        "delete_list_confirm_msg": "Ste si istí, že chcete vymazať tento zoznam? Táto akcia je nevratná."
+    },
+    "profile": {
+        "title": "Profil",
+        "stats": {
+            "created": "Vytvorené zoznamy",
+            "taken": "Rezervované položky",
+            "collaborations": "Spolupráce"
+        },
+        "personal_info": "Osobné údaje",
+        "username": "Používateľské meno",
+        "email": "Email",
+        "first_name": "Meno",
+        "last_name": "Priezvisko",
+        "visibility": "Viditeľnosť profilu",
+        "member_since": "Členom od:",
+        "save_changes": "Uložiť zmeny",
+        "saving": "Ukladám...",
+        "change_password": "Zmeniť heslo",
+        "current_password": "Aktuálne heslo",
+        "new_password": "Nové heslo (min 8 znakov)",
+        "confirm_password": "Potvrdiť nové heslo",
+        "danger_zone": "Nebezpečná zóna",
+        "delete_account": "Vymazať účet",
+        "delete_account_warning": "Po vymazaní účtu nie je cesty späť. Prosím, buďte si istí.",
+        "delete_account_confirm_msg": "Táto akcia je nevratná. Všetky vaše zoznamy a údaje budú natrvalo vymazané."
+    },
+    "modals": {
+        "add_item": {
+            "title": "Pridať novú položku",
+            "content_label": "Popis položky",
+            "content_placeholder": "napr. Bezdrôtové slúchadlá",
+            "link_label": "Odkaz (voliteľné)",
+            "link_placeholder": "https://priklad.sk/produkt",
+            "link_help": "Pridajte odkaz na stránku produktu, obrázok alebo akúkoľvek relevantnú URL",
+            "submit": "Pridať položku",
+            "submitting": "Pridávam..."
+        },
+        "create_list": {
+            "title": "Vytvoriť nový zoznam",
+            "title_label": "Názov",
+            "title_placeholder": "napr. Narodeninový zoznam",
+            "desc_label": "Popis",
+            "desc_placeholder": "Voliteľný popis...",
+            "visibility_label": "Viditeľnosť",
+            "submit": "Vytvoriť zoznam",
+            "submitting": "Vytváram..."
+        },
+        "share_list": {
+            "title": "Zdieľať zoznam",
+            "visibility_section": "Viditeľnosť",
+            "share_link_section": "Zdieľať cez odkaz",
+            "share_link_desc": "Povoliť komukoľvek s odkazom zobraziť tento zoznam",
+            "copy": "Kopírovať",
+            "collaborators_section": "Spolupracovníci",
+            "collaborators_desc": "Spolupracovníci môžu prezerať a upravovať položky v tomto zozname.",
+            "add_placeholder": "Zadajte meno alebo email",
+            "add_button": "Pridať",
+            "no_collaborators": "Zatiaľ žiadni spolupracovníci.",
+            "remove": "Odstrániť"
+        },
+        "common": {
+            "cancel": "Zrušiť",
+            "save": "Uložiť",
+            "delete": "Vymazať",
+            "public": "Verejný",
+            "friends": "Len priatelia",
+            "private": "Súkromný",
+            "viewer": "Divák",
+            "editor": "Editor"
+        },
+        "auth": {
+            "login_tab": "Prihlásenie",
+            "signup_tab": "Registrácia",
+            "email_label": "Email",
+            "email_placeholder": "Zadajte váš email",
+            "password_label": "Heslo",
+            "password_placeholder": "Zadajte vaše heslo",
+            "login_button": "Prihlásiť sa",
+            "logging_in": "Prihlasujem...",
+            "first_name_label": "Meno",
+            "first_name_placeholder": "Ján",
+            "last_name_label": "Priezvisko",
+            "last_name_placeholder": "Novák",
+            "username_label": "Používateľské meno",
+            "username_placeholder": "jannovak",
+            "create_password_placeholder": "Vytvorte silné heslo",
+            "confirm_password_label": "Potvrdenie hesla",
+            "confirm_password_placeholder": "Znova zadajte heslo",
+            "signup_button": "Vytvoriť účet",
+            "signing_up": "Vytváram účet...",
+            "passwords_mismatch": "Heslá sa nezhodujú",
+            "unexpected_error": "Vyskytla sa neočakávaná chyba",
+            "signup_failed": "Registrácia zlyhala. Skúste to prosím znova."
+        }
+    },
+    "join_list": {
+        "joining": "Pripájam sa k zoznamu...",
+        "go_dashboard": "Prejsť na nástenku",
+        "invalid_link": "Neplatný alebo expirovaný odkaz"
+    },
+    "feedback": {
+        "button": "Spätná väzba",
+        "title": "Odoslať spätnú väzbu",
+        "success_title": "Ďakujeme!",
+        "success_desc": "Vaša spätná väzba nám pomáha zlepšovať sa.",
+        "type_label": "Typ spätnej väzby",
+        "types": {
+            "general": "Všeobecná spätná väzba",
+            "bug": "Nahlásenie chyby",
+            "feature": "Žiadosť o funkciu"
+        },
+        "message_label": "Správa",
+        "message_placeholder": "Povedzte nám, čo si myslíte...",
+        "cancel": "Zrušiť",
+        "submit": "Odoslať spätnú väzbu",
+        "submitting": "Odosielam...",
+        "error": "Nepodarilo sa odoslať spätnú väzbu. Skúste to prosím znova."
+    }
+}
