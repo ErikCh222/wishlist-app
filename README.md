@@ -228,19 +228,24 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 
 ### 📋 TODO
 
-- User profile page - edit information - cancel account
-- Make feedback modal - somewhere visible - probably footer? 
-
-- List item link inforamtion gathering (photo, price, etc.)
-- Investigate how refferal link works 
+- List description editing
 - Make UI more beautifull 
+  - Emoji support
+- Language selection
+- build - deploy 
+
+
+
+- Investigate how refferal link works 
+
 - Legal shit? 
 -- add some generic GDPR ask at the beggining? - doesn't do anything 
-- People page - find and add friends (import from somewhere) 
-- Rework Authentication mechanism - change to JWT. 
 - Google OAuth integration
-- Language selection
+
+- Rework Authentication mechanism - change to JWT. - or just use session expiration
+- People page - find and add friends (import from somewhere) 
 - Contribution feature (users can contribute to the wishlist item)
+- List item link inforamtion gathering (photo, price, etc.) (MAYBE later now it is quite shit)
 - add tests
 
  
@@ -257,7 +262,7 @@ python manage.py test
 ```
 
 **Access Django Admin:**
-- URL: http://localhost:8000/admin/
+- URL: http://localhost:8000/admin
 - User: admin / admin123
 
 **API Browsable Interface:**

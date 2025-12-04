@@ -10,4 +10,5 @@ router.register(r'items', ListItemViewSet, basename='listitem')
 
 urlpatterns = [
     path('', include(router.urls)),
+    path('core/', include('core.urls')),
 ]

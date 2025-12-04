@@ -77,7 +77,6 @@ export const usersAPI = {
         const response = await api.post(`/users/${id}/follow/`);
         return response.data;
     },
-
     unfollowUser: async (id) => {
         const response = await api.post(`/users/${id}/unfollow/`);
         return response.data;
@@ -108,6 +107,14 @@ export const usersAPI = {
 
     deleteAccount: async (password) => {
         const response = await api.post('/users/delete_account/', { password });
+        return response.data;
+    },
+};
+
+// Core API
+export const coreAPI = {
+    submitFeedback: async (feedbackData) => {
+        const response = await api.post(`/core/feedback/`, feedbackData);
         return response.data;
     },
 };

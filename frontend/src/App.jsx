@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard';
 import ListDetail from './pages/ListDetail';
 import Profile from './pages/Profile';
 import JoinList from './pages/JoinList';
+import FeedbackButton from './components/FeedbackButton';
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
           <Route path="/login" element={<Navigate to="/dashboard" replace />} />
           <Route path="/signup" element={<Navigate to="/dashboard" replace />} />
         </Routes>
+        <FeedbackButton />
       </Router>
     </AuthProvider>
   );
