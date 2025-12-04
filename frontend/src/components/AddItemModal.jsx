@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import Modal from './Modal';
+import EmojiPicker from './EmojiPicker';
 import { Button, Input, Alert } from './ui';
 
 const AddItemModal = ({ isOpen, onClose, onItemAdded, listId, listsAPI }) => {
@@ -15,6 +16,13 @@ const AddItemModal = ({ isOpen, onClose, onItemAdded, listId, listsAPI }) => {
             ...formData,
             [e.target.name]: e.target.value,
         });
+    };
+
+    const handleEmojiSelect = (emoji) => {
+        setFormData(prev => ({
+            ...prev,
+            content: prev.content + emoji
+        }));
     };
 
     const handleSubmit = async (e) => {
@@ -54,17 +62,23 @@ const AddItemModal = ({ isOpen, onClose, onItemAdded, listId, listsAPI }) => {
             <form onSubmit={handleSubmit}>
                 {error && <Alert variant="error" className="mb-4">{error}</Alert>}
 
-                <Input
-                    label="Item Description"
-                    type="text"
-                    id="content"
-                    name="content"
-                    value={formData.content}
-                    onChange={handleChange}
-                    placeholder="e.g., Wireless Headphones"
-                    required
-                    autoFocus
-                />
+                <div className="relative mb-4">
+                    <Input
+                        label="Item Description"
+                        type="text"
+                        id="content"
+                        name="content"
+                        value={formData.content}
+                        onChange={handleChange}
+                        placeholder="e.g., Wireless Headphones"
+                        required
+                        autoFocus
+                        className="pr-10"
+                    />
+                    <div className="absolute bottom-2 right-2">
+                        <EmojiPicker onEmojiClick={handleEmojiSelect} />
+                    </div>
+                </div>
 
                 <div className="mb-6">
                     <Input
