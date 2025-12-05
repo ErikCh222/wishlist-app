@@ -11,7 +11,12 @@
   <script>
     (function () {
       const darkMode = localStorage.getItem('darkMode');
-      if (darkMode === 'true' || (darkMode === null && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      // Default to dark mode if no preference is saved
+      if (darkMode === 'false') {
+        // Only remove dark class if user explicitly chose light mode
+        document.documentElement.classList.remove('dark');
+      } else {
+        // Apply dark mode by default or if user chose it
         document.documentElement.classList.add('dark');
       }
     })();

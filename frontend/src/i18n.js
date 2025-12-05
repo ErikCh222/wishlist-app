@@ -3,14 +3,31 @@ import { initReactI18next } from 'react-i18next';
 import Backend from 'i18next-http-backend';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
+const languageDetector = new LanguageDetector();
+
+languageDetector.addDetector({
+    name: 'domain',
+    lookup(options) {
+        const hostname = window.location.hostname;
+        if (hostname.endsWith('.sk')) return 'sk';
+        if (hostname.includes('localhost')) return 'sk';
+        if (hostname.endsWith('.cz')) return 'cz';
+        return undefined;
+    },
+});
+
 i18n
     .use(Backend)
-    .use(LanguageDetector)
+    .use(languageDetector)
     .use(initReactI18next)
     .init({
         fallbackLng: 'en',
         debug: true,
         supportedLngs: ['en', 'sk', 'cz'],
+        detection: {
+            order: ['querystring', 'localStorage', 'domain', 'navigator', 'htmlTag'],
+            caches: ['localStorage', 'cookie'],
+        },
         interpolation: {
             escapeValue: false, // not needed for react as it escapes by default
         },

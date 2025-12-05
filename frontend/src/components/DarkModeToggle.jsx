@@ -2,12 +2,13 @@ import React, { useEffect, useState } from 'react';
 
 const DarkModeToggle = () => {
     const [isDark, setIsDark] = useState(() => {
-        // Check localStorage or system preference
+        // Check localStorage, default to dark mode
         const saved = localStorage.getItem('darkMode');
         if (saved !== null) {
             return saved === 'true';
         }
-        return window.matchMedia('(prefers-color-scheme: dark)').matches;
+        // Default to dark mode
+        return true;
     });
 
     useEffect(() => {
