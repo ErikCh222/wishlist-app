@@ -3,9 +3,19 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/EFLI_1.png" />
+  <link rel="icon" type="image/svg+xml" href="/efli_small_logo.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>frontend</title>
+
+  <!-- Dark mode script - runs before React to prevent flash -->
+  <script>
+    (function () {
+      const darkMode = localStorage.getItem('darkMode');
+      if (darkMode === 'true' || (darkMode === null && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
 </head>
 
 <body>

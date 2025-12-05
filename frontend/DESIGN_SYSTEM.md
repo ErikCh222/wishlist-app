@@ -84,7 +84,7 @@ import { Input } from '../components/ui';
 
 **Before:**
 ```javascript
-<div className="bg-white rounded-lg shadow-md hover:shadow-xl transition transform hover:-translate-y-1">
+<div className="bg-neutral-200 rounded-lg shadow-md hover:shadow-xl transition transform hover:-translate-y-1">
   Content
 </div>
 ```

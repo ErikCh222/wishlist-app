@@ -222,10 +222,10 @@ const ListDetail = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800">
                 <div className="text-center">
-                    <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-4"></div>
-                    <div className="text-xl text-gray-600">{t('dashboard.loading')}</div>
+                    <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-primary-500 mx-auto mb-4"></div>
+                    <div className="text-xl text-neutral-600 dark:text-neutral-400">{t('dashboard.loading')}</div>
                 </div>
             </div>
         );
@@ -233,9 +233,9 @@ const ListDetail = () => {
 
     if (!list) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800">
                 <div className="text-center">
-                    <h2 className="text-2xl font-bold text-gray-700 mb-4">List not found</h2>
+                    <h2 className="text-2xl font-bold text-neutral-700 dark:text-neutral-300 mb-4">List not found</h2>
                     <Button variant="primary" onClick={() => navigate('/dashboard')}>
                         {t('list_detail.back_to_dashboard')}
                     </Button>
@@ -245,17 +245,24 @@ const ListDetail = () => {
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+        <div className="min-h-screen bg-gradient-to-br from-primary-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800">
             {/* Header */}
-            <div className="bg-white shadow-md">
+            <div className="bg-neutral-200 dark:bg-neutral-800 shadow-md">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
                     <div className="flex justify-between items-center mb-2">
-                        <Button variant="ghost" onClick={() => navigate('/dashboard')} className="flex items-center gap-2 text-blue-600 hover:text-blue-800">
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                            </svg>
-                            {t('list_detail.back_to_dashboard')}
-                        </Button>
+                        <div className="flex items-center gap-3">
+                            <img
+                                src="/efli_small_logo.png"
+                                alt="EFLI"
+                                className="h-8 w-8 object-contain"
+                            />
+                            <Button variant="ghost" onClick={() => navigate('/dashboard')} className="flex items-center gap-2 text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300">
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                                </svg>
+                                {t('list_detail.back_to_dashboard')}
+                            </Button>
+                        </div>
                         {isAuthenticated && <ProfileDropdown />}
                     </div>
                     <div className="flex justify-between items-start">
@@ -296,13 +303,13 @@ const ListDetail = () => {
                             ) : (
                                 <>
                                     <div className="flex items-center gap-2 group">
-                                        <h1 className="text-3xl font-bold text-gray-900">{list.title}</h1>
+                                        <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-neutral-50 break-words">{list.title}</h1>
                                         {isEditor && (
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
                                                 onClick={startEditList}
-                                                className="text-gray-500 hover:text-blue-600"
+                                                className="text-neutral-500 dark:text-neutral-400 hover:text-primary-600 dark:text-primary-400 flex-shrink-0"
                                                 title={t('list_detail.edit')}
                                             >
                                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -312,9 +319,9 @@ const ListDetail = () => {
                                         )}
                                     </div>
                                     {list.description && (
-                                        <p className="text-gray-600 mt-2 whitespace-pre-wrap">{list.description}</p>
+                                        <p className="text-neutral-600 dark:text-neutral-400 mt-2 whitespace-pre-wrap">{list.description}</p>
                                     )}
-                                    <div className="flex gap-4 mt-3 text-sm text-gray-500">
+                                    <div className="flex gap-4 mt-3 text-sm text-neutral-500 dark:text-neutral-400">
                                         <span className="flex items-center gap-1">
                                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -332,34 +339,36 @@ const ListDetail = () => {
                                 </>
                             )}
                         </div>
-                        <div className="flex gap-2">
-                            {isOwner && (
-                                <>
-                                    <Button
-                                        variant="outline"
-                                        onClick={() => setShowShareModal(true)}
-                                        icon={
-                                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                                            </svg>
-                                        }
-                                    >
-                                        {t('list_detail.share')}
-                                    </Button>
-                                    <Button
-                                        variant="danger"
-                                        onClick={confirmDeleteList}
-                                        icon={
-                                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                            </svg>
-                                        }
-                                    >
-                                        {t('list_detail.delete')}
-                                    </Button>
-                                </>
-                            )}
-                        </div>
+                        {isOwner && (
+                            <div className="flex gap-2 flex-shrink-0">
+                                {/* Share button - icon only on mobile, text on desktop */}
+                                <Button
+                                    variant="outline"
+                                    onClick={() => setShowShareModal(true)}
+                                    className="sm:flex-row"
+                                    icon={
+                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                                        </svg>
+                                    }
+                                >
+                                    <span className="hidden sm:inline">{t('list_detail.share')}</span>
+                                </Button>
+                                {/* Delete button - icon only on mobile, text on desktop */}
+                                <Button
+                                    variant="danger"
+                                    onClick={confirmDeleteList}
+                                    className="sm:flex-row"
+                                    icon={
+                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                        </svg>
+                                    }
+                                >
+                                    <span className="hidden sm:inline">{t('list_detail.delete')}</span>
+                                </Button>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
@@ -388,12 +397,12 @@ const ListDetail = () => {
                 {/* Items List */}
                 <div className="space-y-3">
                     {items.length === 0 ? (
-                        <div className="bg-white rounded-lg shadow-md p-12 text-center">
-                            <svg className="w-24 h-24 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div className="bg-neutral-200 dark:bg-neutral-800 rounded-lg shadow-md p-12 text-center">
+                            <svg className="w-24 h-24 text-neutral-300 dark:text-neutral-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
-                            <h3 className="text-xl font-semibold text-gray-700 mb-2">{t('list_detail.no_items_title')}</h3>
-                            <p className="text-gray-500 mb-6">{t('list_detail.no_items_desc')}</p>
+                            <h3 className="text-xl font-semibold text-neutral-700 dark:text-neutral-300 mb-2">{t('list_detail.no_items_title')}</h3>
+                            <p className="text-neutral-500 dark:text-neutral-400 mb-6">{t('list_detail.no_items_desc')}</p>
                             {isEditor && (
                                 <Button variant="primary" onClick={() => setShowAddModal(true)}>
                                     {t('list_detail.add_first_item')}
@@ -404,7 +413,7 @@ const ListDetail = () => {
                         items.map((item) => (
                             <div
                                 key={item.id}
-                                className="bg-white rounded-lg shadow-md p-4 hover:shadow-lg transition"
+                                className="bg-neutral-200 dark:bg-neutral-800 rounded-lg shadow-md p-4 hover:shadow-lg transition"
                             >
                                 {editingItem === item.id ? (
                                     /* Edit Mode */
@@ -449,11 +458,11 @@ const ListDetail = () => {
                                                 disabled={!isEditor}
                                             >
                                                 {item.is_completed ? (
-                                                    <svg className="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                                                    <svg className="w-6 h-6 text-success-600 dark:text-success-400" fill="currentColor" viewBox="0 0 20 20">
                                                         <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                                                     </svg>
                                                 ) : (
-                                                    <svg className="w-6 h-6 text-gray-400 hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <svg className="w-6 h-6 text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <circle cx="12" cy="12" r="10" strokeWidth={2} />
                                                     </svg>
                                                 )}
@@ -461,7 +470,7 @@ const ListDetail = () => {
 
                                             {/* Content */}
                                             <div className="flex-1 min-w-0">
-                                                <span className={`block ${item.is_completed ? 'line-through text-gray-500' : 'text-gray-900'}`}>
+                                                <span className={`block ${item.is_completed ? 'line-through text-neutral-500 dark:text-neutral-400' : 'text-neutral-900 dark:text-neutral-50'}`}>
                                                     {item.content}
                                                 </span>
                                                 {item.link && (
@@ -469,7 +478,7 @@ const ListDetail = () => {
                                                         href={item.link}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="text-sm text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1 mt-1"
+                                                        className="text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 hover:underline flex items-center gap-1 mt-1"
                                                     >
                                                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -494,7 +503,7 @@ const ListDetail = () => {
                                                                 {t('list_detail.untake')}
                                                             </Button>
                                                         ) : (
-                                                            <span className="text-sm text-gray-500 italic bg-gray-100 px-2 py-1 rounded">
+                                                            <span className="text-sm text-neutral-500 dark:text-neutral-400 italic bg-neutral-100 dark:bg-neutral-700 px-2 py-1 rounded">
                                                                 {t('list_detail.taken_by')} {item.taken_by.username}
                                                             </span>
                                                         )
@@ -511,7 +520,7 @@ const ListDetail = () => {
 
                                                 {/* Owner View of Taken Status */}
                                                 {isOwner && item.taken_by && (
-                                                    <span className="text-sm text-blue-600 bg-blue-50 px-2 py-1 rounded mr-2" title="This item has been taken">
+                                                    <span className="text-sm text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/30 px-2 py-1 rounded mr-2" title="This item has been taken">
                                                         {t('list_detail.taken_by')} {item.taken_by.username}
                                                     </span>
                                                 )}
@@ -521,7 +530,7 @@ const ListDetail = () => {
                                                     <>
                                                         <button
                                                             onClick={() => startEdit(item)}
-                                                            className="p-2 text-blue-600 hover:bg-blue-50 rounded transition"
+                                                            className="p-2 text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:bg-primary-900/30 rounded transition"
                                                             title={t('list_detail.edit')}
                                                         >
                                                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -530,7 +539,7 @@ const ListDetail = () => {
                                                         </button>
                                                         <button
                                                             onClick={() => confirmDeleteItem(item.id)}
-                                                            className="p-2 text-red-600 hover:bg-red-50 rounded transition"
+                                                            className="p-2 text-error-600 dark:text-error-400 hover:bg-error-50 dark:hover:bg-error-900/30 rounded transition"
                                                             title={t('list_detail.delete')}
                                                         >
                                                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

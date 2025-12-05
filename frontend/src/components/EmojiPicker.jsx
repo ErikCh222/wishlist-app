@@ -28,7 +28,7 @@ const EmojiPicker = ({ onEmojiClick }) => {
             <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="p-2 text-gray-500 hover:text-yellow-500 transition-colors rounded-full hover:bg-gray-100"
+                className="p-2 text-neutral-500 dark:text-neutral-400 hover:text-primary-500 dark:hover:text-primary-400 transition-colors rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-700"
                 title="Add Emoji"
             >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -64,7 +64,7 @@ const CreateListModal = ({ isOpen, onClose, onListCreated }) => {
                 />
 
                 <div className="mb-4">
-                    <label className="block text-gray-700 font-semibold mb-2" htmlFor="description">
+                    <label className="block text-neutral-700 dark:text-neutral-200 font-semibold mb-2" htmlFor="description">
                         {t('modals.create_list.desc_label')}
                     </label>
                     <textarea
@@ -72,14 +72,14 @@ const CreateListModal = ({ isOpen, onClose, onListCreated }) => {
                         name="description"
                         value={formData.description}
                         onChange={handleChange}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-4 py-2 border border-neutral-300 dark:border-neutral-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 bg-neutral-200 dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
                         placeholder={t('modals.create_list.desc_placeholder')}
                         rows="3"
                     />
                 </div>
 
                 <div className="mb-6">
-                    <label className="block text-gray-700 font-semibold mb-2" htmlFor="visibility">
+                    <label className="block text-neutral-700 dark:text-neutral-200 font-semibold mb-2" htmlFor="visibility">
                         {t('modals.create_list.visibility_label')}
                     </label>
                     <select
@@ -87,7 +87,7 @@ const CreateListModal = ({ isOpen, onClose, onListCreated }) => {
                         name="visibility"
                         value={formData.visibility}
                         onChange={handleChange}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-4 py-2 border border-neutral-300 dark:border-neutral-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
                     >
                         <option value="private">{t('modals.common.private')}</option>
                         <option value="friends">{t('modals.common.friends')}</option>
@@ -96,7 +96,7 @@ const CreateListModal = ({ isOpen, onClose, onListCreated }) => {
                         </option>
                     </select>
                     {!canCreatePublic && (
-                        <p className="text-xs text-gray-500 mt-1">
+                        <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
                             * To create public lists, your profile visibility must be set to Public.
                         </p>
                     )}

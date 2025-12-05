@@ -37,12 +37,12 @@ const LanguageSwitcher = () => {
         <div className="relative" ref={dropdownRef}>
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="flex items-center gap-2 py-1 rounded-lg bg-white border border-gray-200 hover:bg-gray-50 transition-colors text-gray-700 font-medium text-sm shadow-sm"
+                className="flex items-center gap-2 py-1 rounded-lg border transition-colors hover:bg-neutral-200 dark:hover:bg-neutral-700"
             >
                 <span className="text-lg">{currentLanguage.flag}</span>
                 <span>{currentLanguage.code.toUpperCase()}</span>
                 <svg
-                    className={`w-4 h-4 text-gray-500 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                    className={`w-4 h-4 text-neutral-500 dark:text-neutral-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -52,12 +52,12 @@ const LanguageSwitcher = () => {
             </button>
 
             {isOpen && (
-                <div className="absolute right-0 mt-2 w-40 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50 animate-fadeIn">
+                <div className="absolute right-0 mt-2 w-40 bg-neutral-200 dark:bg-neutral-800 rounded-lg shadow-lg border border-neutral-100 dark:border-neutral-400 py-1 z-50 animate-fadeIn">
                     {languages.map((lang) => (
                         <button
                             key={lang.code}
                             onClick={() => changeLanguage(lang.code)}
-                            className={`w-full text-left px-4 py-2 text-sm flex items-center gap-3 hover:bg-gray-50 transition-colors ${i18n.language === lang.code ? 'bg-blue-50 text-blue-600' : 'text-gray-700'
+                            className={`w-full text-left text-neutral-500 dark:text-neutral-400 px-4 py-2 text-sm flex items-center gap-3 hover:bg-gray-50 transition-colors ${i18n.language === lang.code ? 'bg-blue-50 text-blue-600' : 'text-gray-700'
                                 }`}
                         >
                             <span className="text-lg">{lang.flag}</span>

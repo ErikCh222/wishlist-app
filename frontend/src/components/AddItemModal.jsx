@@ -92,7 +92,7 @@ const AddItemModal = ({ isOpen, onClose, onItemAdded, listId, listsAPI }) => {
                         onChange={handleChange}
                         placeholder={t('modals.add_item.link_placeholder')}
                     />
-                    <p className="text-sm text-gray-500 mt-1">
+                    <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
                         {t('modals.add_item.link_help')}
                     </p>
                 </div>

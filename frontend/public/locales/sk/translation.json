@@ -1,9 +1,9 @@
 {
     "landing": {
-        "title": "Vaše zoznamy želaní,",
+        "title": "Vaše zoznamy",
         "subtitle": "Krásne zorganizované",
-        "description": "Vytvárajte, zdieľajte a spravujte svoje zoznamy želaní bez námahy. Ideálne na narodeniny, sviatky alebo akúkoľvek príležitosť. Sledujte, čo chcete, a zdieľajte to s priateľmi a rodinou.",
-        "cta": "Vytvorte si zoznam želaní",
+        "description": "Vytvárajte, zdieľajte a upravujte zoznamy bez námahy. Ideálne na darčeky, nákupy, dovolenky či každodenné úlohy. Vytvárajte čo potrebujete a zdieľajte to s rodinou alebo priateľmi.",
+        "cta": "Vytvorte si zoznam",
         "features": {
             "organization": {
                 "title": "Jednoduchá organizácia",
@@ -11,11 +11,11 @@
             },
             "share": {
                 "title": "Jednoduché zdieľanie",
-                "description": "Zdieľajte svoje zoznamy želaní s priateľmi a rodinou alebo si ich nechajte pre seba. Vy máte kontrolu."
+                "description": "Zdieľajte svoje zoznamy s priateľmi a rodinou alebo si ich nechajte pre seba. Je to na Vás."
             },
             "fast": {
-                "title": "Bleskovo rýchle",
-                "description": "Pridávajte položky, odkazy a organizujte svoj zoznam želaní v priebehu niekoľkých sekúnd. Jednoduché, rýchle a krásne."
+                "title": "Rýchle a minimalistické",
+                "description": "Pridávajte položky, odkazy a upravujte svoje zoznamy v priebehu pár sekúnd."
             }
         },
         "footer": {
@@ -24,14 +24,14 @@
         }
     },
     "dashboard": {
-        "loading": "Načítavam vaše zoznamy želaní...",
+        "loading": "Načítavam vaše zoznamy...",
         "title": "Nástenka",
-        "create_button": "Vytvoriť nový zoznam želaní",
-        "my_lists": "Moje zoznamy želaní",
-        "empty_my_lists": "Zatiaľ ste nevytvorili žiadne zoznamy želaní.",
+        "create_button": "Vytvoriť nový zoznam",
+        "my_lists": "Moje zoznamy",
+        "empty_my_lists": "Zatiaľ ste nevytvorili žiadne zoznamy.",
         "shared_lists": "Zdieľané so mnou",
         "empty_shared_lists": "Neboli s vami zdieľané žiadne zoznamy.",
-        "featured_lists": "Odporúčané zoznamy želaní",
+        "featured_lists": "Odporúčané zoznamy",
         "empty_featured": "Žiadne zoznamy nie sú k dispozícii."
     },
     "list_detail": {

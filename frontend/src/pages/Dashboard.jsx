@@ -7,6 +7,7 @@ import CreateListModal from '../components/CreateListModal';
 import AuthModal from '../components/AuthModal';
 import ProfileDropdown from '../components/ProfileDropdown';
 import LanguageSwitcher from '../components/LanguageSwitcher';
+import DarkModeToggle from '../components/DarkModeToggle';
 import { Button, Card, Alert } from '../components/ui';
 
 // Sample data for preview
@@ -41,9 +42,9 @@ const ListGrid = ({ lists, title, emptyMessage, isPreviewMode }) => {
     if (lists.length === 0) {
         return (
             <div className="mb-12">
-                <h2 className="text-xl font-bold text-gray-800 mb-4">{title}</h2>
-                <div className="bg-white rounded-lg shadow-sm p-8 text-center border border-gray-100">
-                    <p className="text-gray-500">{emptyMessage}</p>
+                <h2 className="text-xl font-bold text-neutral-800 dark:text-neutral-100 mb-4">{title}</h2>
+                <div className="bg-neutral-200 dark:bg-neutral-800 rounded-lg shadow-sm p-8 text-center border border-neutral-100 dark:border-neutral-400">
+                    <p className="text-neutral-500 dark:text-neutral-400">{emptyMessage}</p>
                 </div>
             </div>
         );
@@ -51,26 +52,26 @@ const ListGrid = ({ lists, title, emptyMessage, isPreviewMode }) => {
 
     return (
         <div className="mb-12">
-            <h2 className="text-xl font-bold text-gray-800 mb-4">{title}</h2>
+            <h2 className="text-xl font-bold text-neutral-800 dark:text-neutral-100 mb-4">{title}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {lists.map((list) => (
                     <Link key={list.id} to={isPreviewMode ? '#' : `/list/${list.id}`}>
                         <Card variant="hover" className="p-6 h-full flex flex-col">
                             <div className="flex justify-between items-start mb-2">
-                                <h3 className="text-xl font-bold text-gray-900 line-clamp-1" title={list.title}>
+                                <h3 className="text-xl font-bold text-neutral-900 dark:text-neutral-50 line-clamp-1" title={list.title}>
                                     {list.title}
                                 </h3>
-                                <span className={`px-2 py-1 rounded-full text-xs font-medium ${list.visibility === 'public' ? 'bg-green-100 text-green-800' :
-                                    list.visibility === 'private' ? 'bg-gray-100 text-gray-800' :
-                                        'bg-blue-100 text-blue-800'
+                                <span className={`px-2 py-1 rounded-full text-xs font-medium ${list.visibility === 'public' ? 'bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-400' :
+                                    list.visibility === 'private' ? 'bg-neutral-200 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-300' :
+                                        'bg-primary-100 text-primary-800 dark:bg-primary-900/30 dark:text-primary-400'
                                     }`}>
                                     {list.visibility}
                                 </span>
                             </div>
-                            <p className="text-gray-600 mb-4 line-clamp-2 flex-grow">
+                            <p className="text-neutral-600 dark:text-neutral-400 mb-4 line-clamp-2 flex-grow">
                                 {list.description || 'No description'}
                             </p>
-                            <div className="flex justify-between items-center text-sm text-gray-500 mt-auto pt-4 border-t border-gray-100">
+                            <div className="flex justify-between items-center text-sm text-neutral-500 dark:text-neutral-400 mt-auto pt-4 border-t border-neutral-100 dark:border-neutral-400">
                                 <span className="flex items-center gap-1">
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -78,7 +79,7 @@ const ListGrid = ({ lists, title, emptyMessage, isPreviewMode }) => {
                                     {list.items_count || 0} items
                                 </span>
                                 {list.created_by && (
-                                    <span className="text-xs text-gray-400" title={`Created by ${list.created_by.username || 'Unknown'}`}>
+                                    <span className="text-xs text-neutral-400 dark:text-neutral-500" title={`Created by ${list.created_by.username || 'Unknown'}`}>
                                         By {list.created_by.username || 'Unknown'}
                                     </span>
                                 )}
@@ -138,27 +139,30 @@ const Dashboard = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800">
                 <div className="text-center">
-                    <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto mb-4"></div>
-                    <div className="text-xl text-gray-600">{t('dashboard.loading')}</div>
+                    <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-primary-500 mx-auto mb-4"></div>
+                    <div className="text-xl text-neutral-600 dark:text-neutral-300">{t('dashboard.loading')}</div>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 relative">
+        <div className="min-h-screen bg-gradient-to-br from-primary-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800 relative">
             {/* Header */}
-            <div className={`bg-white shadow-md ${isPreviewMode ? 'blur-[1px] pointer-events-none' : ''}`}>
+            <div className={`bg-neutral-200 dark:bg-neutral-800 shadow-md ${isPreviewMode ? 'blur-[1px] pointer-events-none' : ''}`}>
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
                     <div className="flex items-center gap-3">
-                        <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                        </svg>
-                        <h1 className="text-2xl font-bold text-gray-900">{t('dashboard.title')}</h1>
+                        <img
+                            src="/efli_small_logo.png"
+                            alt="EFLI"
+                            className="h-8 w-8 object-contain"
+                        />
+                        <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-50">{t('dashboard.title')}</h1>
                     </div>
                     <div className="flex items-center gap-4">
+                        <DarkModeToggle />
                         <LanguageSwitcher />
                         {isAuthenticated && (
                             <ProfileDropdown />
@@ -196,7 +200,7 @@ const Dashboard = () => {
                             emptyMessage={t('dashboard.empty_my_lists')}
                         />
 
-                        {(sharedLists.length > 0) && <hr className="my-8 border-gray-200" />}
+                        {(sharedLists.length > 0) && <hr className="my-8 border-neutral-200 dark:border-neutral-400" />}
 
                         {sharedLists.length > 0 && (
                             <ListGrid

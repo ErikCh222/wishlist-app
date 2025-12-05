@@ -14,8 +14,8 @@ const Input = ({
     return (
         <div className="mb-4">
             {label && (
-                <label className="block text-gray-700 font-semibold mb-2">
-                    {label} {required && <span className="text-red-600">*</span>}
+                <label className="block text-neutral-700 dark:text-neutral-300 font-semibold mb-2">
+                    {label} {required && <span className="text-error-600 dark:text-error-400">*</span>}
                 </label>
             )}
             <input
@@ -25,7 +25,7 @@ const Input = ({
                 {...props}
             />
             {error && (
-                <p className="text-red-600 text-sm mt-1">{error}</p>
+                <p className="text-error-600 dark:text-error-400 text-sm mt-1">{error}</p>
             )}
         </div>
     );

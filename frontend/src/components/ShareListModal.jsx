@@ -124,11 +124,11 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
 
                 {/* Visibility Section */}
                 <div>
-                    <h4 className="text-lg font-semibold mb-2 text-gray-800">{t('modals.share_list.visibility_section')}</h4>
+                    <h4 className="text-lg font-semibold mb-2 text-neutral-800 dark:text-neutral-100">{t('modals.share_list.visibility_section')}</h4>
                     <select
                         value={visibility}
                         onChange={handleVisibilityChange}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                        className="w-full px-4 py-2 border border-neutral-300 dark:border-neutral-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
                         disabled={loading}
                     >
                         <option value="private">{t('modals.common.private')}</option>
@@ -137,14 +137,14 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
                     </select>
                 </div>
 
-                <hr className="border-gray-200" />
+                <hr className="border-neutral-200 dark:border-neutral-400" />
 
                 {/* Share via Link Section */}
                 <div>
                     <div className="flex items-center justify-between mb-3">
                         <div>
-                            <h4 className="text-lg font-semibold text-gray-800">{t('modals.share_list.share_link_section')}</h4>
-                            <p className="text-sm text-gray-600">{t('modals.share_list.share_link_desc')}</p>
+                            <h4 className="text-lg font-semibold text-neutral-800 dark:text-neutral-100">{t('modals.share_list.share_link_section')}</h4>
+                            <p className="text-sm text-neutral-600 dark:text-neutral-400">{t('modals.share_list.share_link_desc')}</p>
                         </div>
                         <label className="relative inline-flex items-center cursor-pointer">
                             <input
@@ -154,7 +154,7 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
                                 className="sr-only peer"
                                 disabled={loading}
                             />
-                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                            <div className="w-11 h-6 bg-neutral-200 dark:bg-neutral-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 dark:peer-focus:ring-primary-600 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-neutral-200 after:border-neutral-300 dark:after:border-neutral-600 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600 dark:peer-checked:bg-primary-500"></div>
                         </label>
                     </div>
 
@@ -164,7 +164,7 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
                                 type="text"
                                 readOnly
                                 value={`${window.location.origin}/join/${list.share_token}`}
-                                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-600 text-sm"
+                                className="flex-1 px-4 py-2 border border-neutral-300 dark:border-neutral-400 rounded-lg bg-neutral-50 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 text-sm"
                             />
                             <Button variant="outline" onClick={copyLink}>
                                 {t('modals.share_list.copy')}
@@ -173,12 +173,12 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
                     )}
                 </div>
 
-                <hr className="border-gray-200" />
+                <hr className="border-neutral-200 dark:border-neutral-400" />
 
                 {/* Collaborators Section */}
                 <div>
-                    <h4 className="text-lg font-semibold mb-2 text-gray-800">{t('modals.share_list.collaborators_section')}</h4>
-                    <p className="text-sm text-gray-600 mb-4">
+                    <h4 className="text-lg font-semibold mb-2 text-neutral-800 dark:text-neutral-100">{t('modals.share_list.collaborators_section')}</h4>
+                    <p className="text-sm text-neutral-600 dark:text-neutral-400 mb-4">
                         {t('modals.share_list.collaborators_desc')}
                     </p>
 
@@ -196,7 +196,7 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
                             <select
                                 value={roleInput}
                                 onChange={(e) => setRoleInput(e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white h-[42px]"
+                                className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 h-[42px]"
                             >
                                 <option value="viewer">{t('modals.common.viewer')}</option>
                                 <option value="editor">{t('modals.common.editor')}</option>
@@ -210,22 +210,22 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
                     {/* Collaborators List */}
                     <div className="space-y-2">
                         {collaborators.length === 0 ? (
-                            <p className="text-gray-500 text-sm italic">{t('modals.share_list.no_collaborators')}</p>
+                            <p className="text-neutral-500 dark:text-neutral-400 text-sm italic">{t('modals.share_list.no_collaborators')}</p>
                         ) : (
                             collaborators.map((collaborator) => (
-                                <div key={collaborator.id} className="flex justify-between items-center bg-gray-50 p-3 rounded-lg">
+                                <div key={collaborator.id} className="flex justify-between items-center bg-neutral-50 dark:bg-neutral-800 p-3 rounded-lg">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold text-sm">
+                                        <div className="w-8 h-8 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center text-primary-600 dark:text-primary-400 font-bold text-sm">
                                             {collaborator.user.username[0].toUpperCase()}
                                         </div>
                                         <div>
-                                            <div className="font-medium text-gray-900">{collaborator.user.username}</div>
-                                            <div className="text-xs text-gray-500 capitalize">{t(`modals.common.${collaborator.role}`)}</div>
+                                            <div className="font-medium text-neutral-900 dark:text-neutral-50">{collaborator.user.username}</div>
+                                            <div className="text-xs text-neutral-500 dark:text-neutral-400 capitalize">{t(`modals.common.${collaborator.role}`)}</div>
                                         </div>
                                     </div>
                                     <button
                                         onClick={() => handleRemoveCollaborator(collaborator.user.id)}
-                                        className="text-red-500 hover:text-red-700 text-sm font-medium"
+                                        className="text-error-500 dark:text-error-400 hover:text-error-700 dark:hover:text-error-300 text-sm font-medium"
                                         disabled={loading}
                                     >
                                         {t('modals.share_list.remove')}

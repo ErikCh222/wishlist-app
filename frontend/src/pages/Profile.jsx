@@ -161,21 +161,26 @@ const Profile = () => {
 
     if (!user) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800">
                 <div className="text-center">
-                    <p className="text-gray-600">Please log in to view your profile</p>
+                    <p className="text-neutral-600 dark:text-neutral-400">Please log in to view your profile</p>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+        <div className="min-h-screen bg-gradient-to-br from-primary-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800">
             {/* Header */}
-            <div className="bg-white shadow-md">
+            <div className="bg-neutral-200 dark:bg-neutral-800 shadow-md">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-                    <div className="flex justify-between items-center mb-2">
-                        <Button variant="ghost" onClick={() => navigate('/dashboard')} className="flex items-center gap-2 text-blue-600 hover:text-blue-800">
+                    <div className="flex items-center gap-3">
+                        <img
+                            src="/efli_small_logo.png"
+                            alt="EFLI"
+                            className="h-8 w-8 object-contain"
+                        />
+                        <Button variant="ghost" onClick={() => navigate('/dashboard')} className="flex items-center gap-2 text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300">
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                             </svg>
@@ -190,53 +195,53 @@ const Profile = () => {
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 {/* User Statistics */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-                    <div className="bg-white rounded-lg shadow-md p-6 text-center">
-                        <div className="text-3xl font-bold text-blue-600 mb-2">{stats.listsCreated}</div>
-                        <div className="text-gray-600">{t('profile.stats.created')}</div>
+                    <div className="bg-neutral-200 dark:bg-neutral-800 rounded-lg shadow-md p-6 text-center">
+                        <div className="text-3xl font-bold text-primary-600 dark:text-primary-400 mb-2">{stats.listsCreated}</div>
+                        <div className="text-neutral-600 dark:text-neutral-400">{t('profile.stats.created')}</div>
                     </div>
-                    <div className="bg-white rounded-lg shadow-md p-6 text-center">
-                        <div className="text-3xl font-bold text-green-600 mb-2">{stats.itemsTaken}</div>
-                        <div className="text-gray-600">{t('profile.stats.taken')}</div>
+                    <div className="bg-neutral-200 dark:bg-neutral-800 rounded-lg shadow-md p-6 text-center">
+                        <div className="text-3xl font-bold text-success-600 dark:text-success-400 mb-2">{stats.itemsTaken}</div>
+                        <div className="text-neutral-600 dark:text-neutral-400">{t('profile.stats.taken')}</div>
                     </div>
-                    <div className="bg-white rounded-lg shadow-md p-6 text-center">
-                        <div className="text-3xl font-bold text-purple-600 mb-2">{stats.collaborations}</div>
-                        <div className="text-gray-600">{t('profile.stats.collaborations')}</div>
+                    <div className="bg-neutral-200 dark:bg-neutral-800 rounded-lg shadow-md p-6 text-center">
+                        <div className="text-3xl font-bold text-purple-600 dark:text-purple-400 mb-2">{stats.collaborations}</div>
+                        <div className="text-neutral-600 dark:text-neutral-400">{t('profile.stats.collaborations')}</div>
                     </div>
                 </div>
 
-                <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-                    <h2 className="text-xl font-semibold text-gray-900 mb-4">{t('profile.personal_info')}</h2>
+                <div className="bg-neutral-200 dark:bg-neutral-800 rounded-lg shadow-md p-6 mb-6">
+                    <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-50 mb-4">{t('profile.personal_info')}</h2>
                     {profileError && <Alert variant="error" className="mb-4">{profileError}</Alert>}
                     {profileSuccess && <Alert variant="success" className="mb-4">{profileSuccess}</Alert>}
                     <form onSubmit={handleProfileUpdate} className="space-y-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
                                     {t('profile.username')}
                                 </label>
                                 <input
                                     type="text"
                                     value={user.username}
                                     disabled
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 cursor-not-allowed"
+                                    className="w-full px-4 py-2 border border-neutral-300 dark:border-neutral-400 rounded-lg bg-neutral-100 dark:bg-neutral-700 text-neutral-600 dark:text-neutral-400 cursor-not-allowed"
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
                                     {t('profile.email')}
                                 </label>
                                 <input
                                     type="email"
                                     value={formData.email}
                                     disabled
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-600 cursor-not-allowed"
+                                    className="w-full px-4 py-2 border border-neutral-300 dark:border-neutral-400 rounded-lg bg-neutral-100 dark:bg-neutral-700 text-neutral-600 dark:text-neutral-400 cursor-not-allowed"
                                 />
                             </div>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
                                     {t('profile.first_name')}
                                 </label>
                                 <Input
@@ -246,7 +251,7 @@ const Profile = () => {
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
                                     {t('profile.last_name')}
                                 </label>
                                 <Input
@@ -258,13 +263,13 @@ const Profile = () => {
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                            <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
                                 {t('profile.visibility')}
                             </label>
                             <select
                                 value={formData.profile_visibility}
                                 onChange={(e) => setFormData({ ...formData, profile_visibility: e.target.value })}
-                                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full px-4 py-2 border border-neutral-300 dark:border-neutral-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-neutral-200 dark:bg-neutral-800"
                             >
                                 <option value="public">{t('modals.common.public')}</option>
                                 <option value="friends">{t('modals.common.friends')}</option>
@@ -272,7 +277,7 @@ const Profile = () => {
                             </select>
                         </div>
 
-                        <div className="text-sm text-gray-500">
+                        <div className="text-sm text-neutral-500 dark:text-neutral-400">
                             {t('profile.member_since')} {new Date(user.created_at).toLocaleDateString()}
                         </div>
 
@@ -283,8 +288,8 @@ const Profile = () => {
                 </div>
 
                 {/* Change Password */}
-                <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-                    <h2 className="text-xl font-semibold text-gray-900 mb-4">{t('profile.change_password')}</h2>
+                <div className="bg-neutral-200 dark:bg-neutral-800 rounded-lg shadow-md p-6 mb-6">
+                    <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-50 mb-4">{t('profile.change_password')}</h2>
                     {passwordError && <Alert variant="error" className="mb-4">{passwordError}</Alert>}
                     {passwordSuccess && <Alert variant="success" className="mb-4">{passwordSuccess}</Alert>}
                     <form onSubmit={handlePasswordChange} className="space-y-4">
@@ -316,9 +321,9 @@ const Profile = () => {
                 </div>
 
                 {/* Delete Account - Danger Zone */}
-                <div className="bg-red-50 border border-red-200 rounded-lg p-6">
-                    <h2 className="text-xl font-semibold text-red-900 mb-2">{t('profile.danger_zone')}</h2>
-                    <p className="text-sm text-red-700 mb-4">
+                <div className="bg-error-50 border border-error-200 rounded-lg p-6">
+                    <h2 className="text-xl font-semibold text-neutral-700 mb-2">{t('profile.danger_zone')}</h2>
+                    <p className="text-sm text-error-700 dark:text-error-400 mb-4">
                         {t('profile.delete_account_warning')}
                     </p>
                     <Button
@@ -334,7 +339,7 @@ const Profile = () => {
 
             <Modal isOpen={showDeleteModal} onClose={() => setShowDeleteModal(false)} title={t('profile.delete_account')}>
                 <div className="space-y-4">
-                    <p className="text-gray-700">
+                    <p className="text-neutral-700 dark:text-neutral-300">
                         {t('profile.delete_account_confirm_msg')}
                     </p>
                     <Input
