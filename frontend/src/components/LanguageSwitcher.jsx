@@ -1,33 +1,71 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 const LanguageSwitcher = () => {
     const { i18n } = useTranslation();
+    const [isOpen, setIsOpen] = useState(false);
+    const dropdownRef = useRef(null);
+
+    const languages = [
+        { code: 'en', label: 'English' },
+        { code: 'sk', label: 'Slovensky' },
+        { code: 'cz', label: 'Čeština' }
+    ];
+
+    const currentLanguage = languages.find(lang => lang.code === i18n.language) || languages[0];
 
     const changeLanguage = (lng) => {
         i18n.changeLanguage(lng);
+        setIsOpen(false);
     };
 
+    // Close dropdown when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                setIsOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, []);
+
     return (
-        <div className="flex gap-2">
+        <div className="relative" ref={dropdownRef}>
             <button
-                onClick={() => changeLanguage('en')}
-                className={`px-3 py-1 rounded ${i18n.language === 'en' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-800'}`}
+                onClick={() => setIsOpen(!isOpen)}
+                className="flex items-center gap-2 py-1 rounded-lg bg-white border border-gray-200 hover:bg-gray-50 transition-colors text-gray-700 font-medium text-sm shadow-sm"
             >
-                EN
+                <span className="text-lg">{currentLanguage.flag}</span>
+                <span>{currentLanguage.code.toUpperCase()}</span>
+                <svg
+                    className={`w-4 h-4 text-gray-500 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
             </button>
-            <button
-                onClick={() => changeLanguage('sk')}
-                className={`px-3 py-1 rounded ${i18n.language === 'sk' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-800'}`}
-            >
-                SK
-            </button>
-            <button
-                onClick={() => changeLanguage('cz')}
-                className={`px-3 py-1 rounded ${i18n.language === 'cz' ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-800'}`}
-            >
-                CZ
-            </button>
+
+            {isOpen && (
+                <div className="absolute right-0 mt-2 w-40 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50 animate-fadeIn">
+                    {languages.map((lang) => (
+                        <button
+                            key={lang.code}
+                            onClick={() => changeLanguage(lang.code)}
+                            className={`w-full text-left px-4 py-2 text-sm flex items-center gap-3 hover:bg-gray-50 transition-colors ${i18n.language === lang.code ? 'bg-blue-50 text-blue-600' : 'text-gray-700'
+                                }`}
+                        >
+                            <span className="text-lg">{lang.flag}</span>
+                            <span>{lang.label}</span>
+                        </button>
+                    ))}
+                </div>
+            )}
         </div>
     );
 };

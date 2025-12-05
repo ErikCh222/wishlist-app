@@ -218,6 +218,7 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 - Complete database schema with User, Lists, Items, Follows
 - Django admin interface for all models
 - REST API with DRF
+- Emoji support
 - Token-based authentication
 - Email/password login and registration
 - React frontend with routing
@@ -228,15 +229,16 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 
 ### 📋 TODO
 
-- List description editing
+- save user prefered language into db
 - Make UI more beautifull 
-  - Emoji support
-- Language selection
+
 - build - deploy 
+- emailing - account confirmation? todo...
 
 
 
 - Investigate how refferal link works 
+- Contribution feature (users can contribute to the wishlist item) 
 
 - Legal shit? 
 -- add some generic GDPR ask at the beggining? - doesn't do anything 
@@ -244,7 +246,6 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 
 - Rework Authentication mechanism - change to JWT. - or just use session expiration
 - People page - find and add friends (import from somewhere) 
-- Contribution feature (users can contribute to the wishlist item)
 - List item link inforamtion gathering (photo, price, etc.) (MAYBE later now it is quite shit)
 - add tests
 

@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../context/AuthContext';
 import FeedbackModal from './FeedbackModal';
 
 const FeedbackButton = () => {
     const { t } = useTranslation();
+    const { user } = useAuth();
     const [isOpen, setIsOpen] = useState(false);
+
+    if (!user) return null;
 
     return (
         <>
