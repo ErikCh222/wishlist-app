@@ -11,7 +11,7 @@ export default {
                 // Primary - Golden/Amber (from logo)
                 primary: {
                     50: '#FFF9E6',
-                    100: '#FFF0CC',
+                    100: '#f5dea9ff',
                     200: '#FFE199',
                     300: '#FFD166',
                     400: '#FFC233',
@@ -19,7 +19,7 @@ export default {
                     600: '#E09000',
                     700: '#AD7000',
                     800: '#7A5000',
-                    900: '#473000',
+                    900: '#c58805ff',
                 },
                 // Neutral - Warm grays for minimalistic design
                 neutral: {

@@ -172,7 +172,7 @@ const Profile = () => {
     return (
         <div className="min-h-screen bg-gradient-to-br from-primary-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800">
             {/* Header */}
-            <div className="bg-neutral-200 dark:bg-neutral-800 shadow-md">
+            <div className="bg-neutral-100 dark:bg-neutral-800 shadow-md">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
                     <div className="flex items-center gap-3">
                         <img
@@ -195,21 +195,21 @@ const Profile = () => {
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 {/* User Statistics */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-                    <div className="bg-neutral-200 dark:bg-neutral-800 rounded-lg shadow-md p-6 text-center">
+                    <div className="bg-neutral-100 dark:bg-neutral-800 rounded-lg shadow-md p-6 text-center">
                         <div className="text-3xl font-bold text-primary-600 dark:text-primary-400 mb-2">{stats.listsCreated}</div>
                         <div className="text-neutral-600 dark:text-neutral-400">{t('profile.stats.created')}</div>
                     </div>
-                    <div className="bg-neutral-200 dark:bg-neutral-800 rounded-lg shadow-md p-6 text-center">
+                    <div className="bg-neutral-100 dark:bg-neutral-800 rounded-lg shadow-md p-6 text-center">
                         <div className="text-3xl font-bold text-success-600 dark:text-success-400 mb-2">{stats.itemsTaken}</div>
                         <div className="text-neutral-600 dark:text-neutral-400">{t('profile.stats.taken')}</div>
                     </div>
-                    <div className="bg-neutral-200 dark:bg-neutral-800 rounded-lg shadow-md p-6 text-center">
+                    <div className="bg-neutral-100 dark:bg-neutral-800 rounded-lg shadow-md p-6 text-center">
                         <div className="text-3xl font-bold text-purple-600 dark:text-purple-400 mb-2">{stats.collaborations}</div>
                         <div className="text-neutral-600 dark:text-neutral-400">{t('profile.stats.collaborations')}</div>
                     </div>
                 </div>
 
-                <div className="bg-neutral-200 dark:bg-neutral-800 rounded-lg shadow-md p-6 mb-6">
+                <div className="bg-neutral-100 dark:bg-neutral-800 rounded-lg shadow-md p-6 mb-6">
                     <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-50 mb-4">{t('profile.personal_info')}</h2>
                     {profileError && <Alert variant="error" className="mb-4">{profileError}</Alert>}
                     {profileSuccess && <Alert variant="success" className="mb-4">{profileSuccess}</Alert>}
@@ -288,7 +288,7 @@ const Profile = () => {
                 </div>
 
                 {/* Change Password */}
-                <div className="bg-neutral-200 dark:bg-neutral-800 rounded-lg shadow-md p-6 mb-6">
+                <div className="bg-neutral-100 dark:bg-neutral-800 rounded-lg shadow-md p-6 mb-6">
                     <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-50 mb-4">{t('profile.change_password')}</h2>
                     {passwordError && <Alert variant="error" className="mb-4">{passwordError}</Alert>}
                     {passwordSuccess && <Alert variant="success" className="mb-4">{passwordSuccess}</Alert>}
@@ -314,7 +314,7 @@ const Profile = () => {
                             onChange={(e) => setPasswordData({ ...passwordData, confirm_password: e.target.value })}
                             required
                         />
-                        <Button type="submit" variant="secondary" disabled={passwordLoading}>
+                        <Button type="submit" variant="primary" disabled={passwordLoading}>
                             {passwordLoading ? t('profile.saving') : t('profile.change_password')}
                         </Button>
                     </form>

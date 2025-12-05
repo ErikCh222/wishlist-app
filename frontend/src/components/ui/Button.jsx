@@ -18,7 +18,7 @@ const Button = ({
         lg: 'px-8 py-4 text-lg',
     };
 
-    const baseClasses = `${buttonVariants[variant]} ${sizeClasses[size]} rounded-lg inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${className}`;
+    const baseClasses = `${buttonVariants[variant]} ${sizeClasses[size]} rounded-3xl inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${className}`;
 
     return (
         <button
