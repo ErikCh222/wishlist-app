@@ -169,6 +169,8 @@ AUTH_USER_MODEL = 'users.User'
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",  # Vite default
     "http://localhost:5174",  # Vite alternate port
+    "https://www.efli.sk",  # Vercel deployment
+
 ]
 
 # REST Framework
