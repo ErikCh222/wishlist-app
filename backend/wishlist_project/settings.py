@@ -34,6 +34,7 @@ ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
     "www.efli.sk",
+    "whishlist-app-uf1q.onrender.com"
 ]
 
 if not DEBUG:
@@ -178,6 +179,7 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",  # Vite default
     "http://localhost:5174",  # Vite alternate port
     "https://www.efli.sk",  # Frontend deployment
+    "https://whishlist-app-uf1q.onrender.com",  # Frontend deployment
 ]
 
 # REST Framework
