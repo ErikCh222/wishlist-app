@@ -34,7 +34,7 @@ ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
     "www.efli.sk",
-    "whishlist-app-uf1q.onrender.com"
+    "whishlist-app-uf1q.onrender.com",
     "api.efli.sk"
 ]
 
