@@ -122,20 +122,20 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
                 {error && <Alert variant="error">{error}</Alert>}
                 {success && <Alert variant="success">{success}</Alert>}
 
-                {/* Visibility Section */}
-                <div>
-                    <h4 className="text-lg font-semibold mb-2 text-neutral-800 dark:text-neutral-100">{t('modals.share_list.visibility_section')}</h4>
-                    <select
-                        value={visibility}
-                        onChange={handleVisibilityChange}
-                        className="w-full px-4 py-2 border border-neutral-300 dark:border-neutral-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
-                        disabled={loading}
-                    >
-                        <option value="private">{t('modals.common.private')}</option>
-                        <option value="friends">{t('modals.common.friends')}</option>
-                        <option value="public">{t('modals.common.public')}</option>
-                    </select>
-                </div>
+                {/* Visibility Section
+                    <div>
+                        <h4 className="text-lg font-semibold mb-2 text-neutral-800 dark:text-neutral-100">{t('modals.share_list.visibility_section')}</h4>
+                        <select
+                            value={visibility}
+                            onChange={handleVisibilityChange}
+                            className="w-full px-4 py-2 border border-neutral-300 dark:border-neutral-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
+                            disabled={loading}
+                        >
+                            <option value="private">{t('modals.common.private')}</option>
+                            <option value="friends">{t('modals.common.friends')}</option>
+                            <option value="public">{t('modals.common.public')}</option>
+                        </select>
+                    </div> */}
 
                 <hr className="border-neutral-200 dark:border-neutral-400" />
 
@@ -164,7 +164,7 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
                                 type="text"
                                 readOnly
                                 value={`${window.location.origin}/join/${list.share_token}`}
-                                className="flex-1 px-4 py-2 border border-neutral-300 dark:border-neutral-400 rounded-lg bg-neutral-50 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 text-sm"
+                                className="flex-1 px-4 py-2 border border-neutral-300 dark:border-neutral-400 rounded-xl bg-neutral-50 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 text-sm"
                             />
                             <Button variant="outline" onClick={copyLink}>
                                 {t('modals.share_list.copy')}
@@ -196,7 +196,7 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
                             <select
                                 value={roleInput}
                                 onChange={(e) => setRoleInput(e.target.value)}
-                                className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 h-[42px]"
+                                className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 h-[42px]"
                             >
                                 <option value="viewer">{t('modals.common.viewer')}</option>
                                 <option value="editor">{t('modals.common.editor')}</option>
@@ -213,7 +213,7 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
                             <p className="text-neutral-500 dark:text-neutral-400 text-sm italic">{t('modals.share_list.no_collaborators')}</p>
                         ) : (
                             collaborators.map((collaborator) => (
-                                <div key={collaborator.id} className="flex justify-between items-center bg-neutral-50 dark:bg-neutral-800 p-3 rounded-lg">
+                                <div key={collaborator.id} className="flex justify-between items-center bg-neutral-50 dark:bg-neutral-800 p-3 rounded-xl">
                                     <div className="flex items-center gap-3">
                                         <div className="w-8 h-8 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center text-primary-600 dark:text-primary-400 font-bold text-sm">
                                             {collaborator.user.username[0].toUpperCase()}

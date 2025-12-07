@@ -37,7 +37,7 @@ const LanguageSwitcher = () => {
         <div className="relative" ref={dropdownRef}>
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="flex items-center gap-2 py-1 rounded-lg border transition-colors hover:bg-neutral-200 dark:hover:bg-neutral-700"
+                className="flex items-center gap-2 py-1 rounded-xl border transition-colors hover:bg-neutral-200 dark:hover:bg-neutral-700"
             >
                 <span className="text-lg">{currentLanguage.flag}</span>
                 <span>{currentLanguage.code.toUpperCase()}</span>
@@ -52,7 +52,7 @@ const LanguageSwitcher = () => {
             </button>
 
             {isOpen && (
-                <div className="absolute right-0 mt-2 w-40 bg-neutral-200 dark:bg-neutral-800 rounded-lg shadow-lg border border-neutral-100 dark:border-neutral-400 py-1 z-50 animate-fadeIn">
+                <div className="absolute right-0 mt-2 w-40 bg-neutral-200 dark:bg-neutral-800 rounded-xl shadow-lg border border-neutral-100 dark:border-neutral-400 py-1 z-50 animate-fadeIn">
                     {languages.map((lang) => (
                         <button
                             key={lang.code}

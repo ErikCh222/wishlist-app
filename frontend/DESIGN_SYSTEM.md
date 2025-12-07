@@ -38,7 +38,7 @@ import { buttonVariants, inputStyles, cardStyles, alertStyles } from '../styles/
 
 **Before:**
 ```javascript
-<button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition">
+<button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-semibold transition">
   Click Me
 </button>
 ```
@@ -63,7 +63,7 @@ import { Button } from '../components/ui';
   <label className="block text-gray-700 font-semibold mb-2">Email *</label>
   <input 
     type="email" 
-    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+    className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
   />
 </div>
 ```
@@ -84,7 +84,7 @@ import { Input } from '../components/ui';
 
 **Before:**
 ```javascript
-<div className="bg-neutral-200 rounded-lg shadow-md hover:shadow-xl transition transform hover:-translate-y-1">
+<div className="bg-neutral-200 rounded-xl shadow-md hover:shadow-xl transition transform hover:-translate-y-1">
   Content
 </div>
 ```
@@ -102,7 +102,7 @@ import { Card } from '../components/ui';
 **Before:**
 ```javascript
 {error && (
-  <div className="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg flex items-center gap-2">
+  <div className="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded-xl flex items-center gap-2">
     <svg>...</svg>
     {error}
   </div>
@@ -123,7 +123,7 @@ import { Alert } from '../components/ui';
 
 **Before:**
 ```javascript
-<button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition shadow-lg hover:shadow-xl flex items-center gap-2">
+<button className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-semibold transition shadow-lg hover:shadow-xl flex items-center gap-2">
   <svg className="w-5 h-5">...</svg>
   Create New Wishlist
 </button>
@@ -149,7 +149,7 @@ import { Button } from '../components/ui';
   <label className="block text-gray-700 font-semibold mb-2">Item Description *</label>
   <input
     type="text"
-    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+    className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
     required
   />
 </div>

@@ -13,7 +13,7 @@ const Modal = ({ isOpen, onClose, title, children }) => {
 
             {/* Modal */}
             <div className="flex items-center justify-center min-h-screen p-4">
-                <div className="relative bg-neutral-50 dark:bg-neutral-800 rounded-lg shadow-xl max-w-md w-full p-6 z-50">
+                <div className="relative bg-neutral-50 dark:bg-neutral-800 rounded-xl shadow-xl max-w-md w-full p-6 z-50">
                     {/* Header */}
                     <div className="flex justify-between items-center mb-4">
                         <h3 className="text-2xl font-bold text-neutral-900 dark:text-neutral-50">{title}</h3>

@@ -43,7 +43,7 @@ const ListGrid = ({ lists, title, emptyMessage, isPreviewMode }) => {
         return (
             <div className="mb-12">
                 <h2 className="text-xl font-bold text-neutral-800 dark:text-neutral-100 mb-4">{title}</h2>
-                <div className="bg-neutral-200 dark:bg-neutral-800 rounded-lg shadow-sm p-8 text-center border border-neutral-100 dark:border-neutral-400">
+                <div className="bg-neutral-100 dark:bg-neutral-800 rounded-xl shadow-sm p-8 text-center border border-neutral-100 dark:border-neutral-400">
                     <p className="text-neutral-500 dark:text-neutral-400">{emptyMessage}</p>
                 </div>
             </div>
@@ -62,7 +62,7 @@ const ListGrid = ({ lists, title, emptyMessage, isPreviewMode }) => {
                                     {list.title}
                                 </h3>
                                 <span className={`px-2 py-1 rounded-full text-xs font-medium ${list.visibility === 'public' ? 'bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-400' :
-                                    list.visibility === 'private' ? 'bg-neutral-200 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-300' :
+                                    list.visibility === 'private' ? 'bg-neutral-100 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-300' :
                                         'bg-primary-100 text-primary-800 dark:bg-primary-900/30 dark:text-primary-400'
                                     }`}>
                                     {list.visibility}
@@ -151,14 +151,16 @@ const Dashboard = () => {
     return (
         <div className="min-h-screen bg-gradient-to-br from-primary-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800 relative">
             {/* Header */}
-            <div className={`bg-neutral-200 dark:bg-neutral-800 shadow-md ${isPreviewMode ? 'blur-[1px] pointer-events-none' : ''}`}>
+            <div className={`bg-neutral-100 dark:bg-neutral-800 shadow-md ${isPreviewMode ? 'blur-[1px] pointer-events-none' : ''}`}>
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
                     <div className="flex items-center gap-3">
-                        <img
-                            src="/efli_small_logo.png"
-                            alt="EFLI"
-                            className="h-8 w-8 object-contain"
-                        />
+                        <button onClick={() => navigate('/')} className="cursor-pointer hover:opacity-80 transition">
+                            <img
+                                src="/efli_small_logo.png"
+                                alt="EFLI"
+                                className="h-8 w-8 object-contain"
+                            />
+                        </button>
                         <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-50">{t('dashboard.title')}</h1>
                     </div>
                     <div className="flex items-center gap-4">

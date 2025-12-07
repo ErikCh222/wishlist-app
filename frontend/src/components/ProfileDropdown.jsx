@@ -37,7 +37,7 @@ const ProfileDropdown = () => {
             {/* Avatar Button */}
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="flex items-center gap-2 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-lg px-3 py-2 transition"
+                className="flex items-center gap-2 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-xl px-3 py-2 transition"
             >
                 <div className="w-8 h-8 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center text-white font-bold text-sm">
                     {initials}
@@ -55,7 +55,7 @@ const ProfileDropdown = () => {
 
             {/* Dropdown Menu */}
             {isOpen && (
-                <div className="absolute right-0 mt-2 w-56 bg-neutral-200 dark:bg-neutral-800 rounded-lg shadow-lg border border-neutral-200 dark:border-neutral-400 py-1 z-50">
+                <div className="absolute right-0 mt-2 w-56 bg-neutral-200 dark:bg-neutral-800 rounded-xl shadow-lg border border-neutral-200 dark:border-neutral-400 py-1 z-50">
                     {/* User Info Section */}
                     <div className="px-4 py-3 border-b border-neutral-200 dark:border-neutral-400">
                         <p className="text-sm font-medium text-neutral-900 dark:text-neutral-50">{user.username}</p>

@@ -37,7 +37,7 @@ const EmojiPicker = ({ onEmojiClick }) => {
             </button>
 
             {isOpen && (
-                <div className="absolute z-50 mt-2 shadow-xl rounded-lg">
+                <div className="absolute z-50 mt-2 shadow-xl rounded-xl">
                     <EmojiPickerReact
                         onEmojiClick={handleEmojiClick}
                         width={300}

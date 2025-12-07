@@ -25,7 +25,7 @@ const DarkModeToggle = () => {
     return (
         <button
             onClick={() => setIsDark(!isDark)}
-            className="p-2 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors"
+            className="p-2 rounded-xl hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors"
             aria-label="Toggle dark mode"
         >
             {isDark ? (
