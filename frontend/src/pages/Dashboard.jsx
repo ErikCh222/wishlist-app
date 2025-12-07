@@ -98,7 +98,7 @@ const Dashboard = () => {
     const [error, setError] = useState('');
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [showAuthModal, setShowAuthModal] = useState(false);
-    const [authMode, setAuthMode] = useState('signup'); // 'signup' or 'login'
+    const [authMode, setAuthMode] = useState('login'); // 'signup' or 'login'
     const { user, logout, isAuthenticated } = useAuth();
     const navigate = useNavigate();
     const { t } = useTranslation();
