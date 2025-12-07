@@ -72,13 +72,13 @@ const CreateListModal = ({ isOpen, onClose, onListCreated }) => {
                         name="description"
                         value={formData.description}
                         onChange={handleChange}
-                        className="w-full px-4 py-2 border border-neutral-300 dark:border-neutral-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 bg-neutral-200 dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
+                        className="w-full px-4 py-2 border border-neutral-300 dark:border-neutral-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 bg-neutral-200 dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100"
                         placeholder={t('modals.create_list.desc_placeholder')}
                         rows="3"
                     />
                 </div>
 
-                <div className="mb-6">
+                {/* <div className="mb-6">
                     <label className="block text-neutral-700 dark:text-neutral-200 font-semibold mb-2" htmlFor="visibility">
                         {t('modals.create_list.visibility_label')}
                     </label>
@@ -87,7 +87,7 @@ const CreateListModal = ({ isOpen, onClose, onListCreated }) => {
                         name="visibility"
                         value={formData.visibility}
                         onChange={handleChange}
-                        className="w-full px-4 py-2 border border-neutral-300 dark:border-neutral-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
+                        className="w-full px-4 py-2 border border-neutral-300 dark:border-neutral-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
                     >
                         <option value="private">{t('modals.common.private')}</option>
                         <option value="friends">{t('modals.common.friends')}</option>
@@ -100,7 +100,7 @@ const CreateListModal = ({ isOpen, onClose, onListCreated }) => {
                             * To create public lists, your profile visibility must be set to Public.
                         </p>
                     )}
-                </div>
+                </div> */}
 
                 <div className="flex gap-3">
                     <Button

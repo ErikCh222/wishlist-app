@@ -66,8 +66,8 @@ export const spacing = {
 };
 
 export const borderRadius = {
-    sm: 'rounded',
-    md: 'rounded-lg',
+    sm: 'rounded-xl',
+    md: 'rounded-2xl',
     full: 'rounded-full',
 };
 
@@ -82,20 +82,20 @@ export const buttonVariants = {
 
 // Input styles with dark mode support
 export const inputStyles = {
-    base: 'px-4 py-2 border border-neutral-300 dark:border-neutral-400 bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 transition',
-    error: 'px-4 py-2 border border-error-400 dark:border-error-500 bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-error-500 dark:focus:ring-error-400 transition',
+    base: 'px-4 py-2 border border-neutral-300 dark:border-neutral-400 bg-neutral-50 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 transition',
+    error: 'px-4 py-2 border border-error-400 dark:border-error-500 bg-neutral-50 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-error-500 dark:focus:ring-error-400 transition',
 };
 
 // Card styles with dark mode support
 export const cardStyles = {
-    base: 'bg-neutral-200 dark:bg-neutral-800 rounded-lg shadow-md',
-    hover: 'bg-neutral-200 dark:bg-neutral-800 rounded-lg shadow-md hover:shadow-xl transition transform hover:-translate-y-1',
-    interactive: 'bg-neutral-200 dark:bg-neutral-800 rounded-lg shadow-md hover:shadow-lg transition',
+    base: 'bg-neutral-200 dark:bg-neutral-800 rounded-xl shadow-md',
+    hover: 'bg-neutral-200 dark:bg-neutral-800 rounded-xl shadow-md hover:shadow-xl transition transform hover:-translate-y-1',
+    interactive: 'bg-neutral-200 dark:bg-neutral-800 rounded-xl shadow-md hover:shadow-lg transition',
 };
 
 // Alert/Error styles with dark mode support
 export const alertStyles = {
-    error: 'p-4 bg-error-100 dark:bg-error-900/30 border border-error-400 dark:border-error-600 text-error-700 dark:text-error-400 rounded-lg flex items-center gap-2',
-    success: 'p-4 bg-success-100 dark:bg-success-900/30 border border-success-400 dark:border-success-600 text-success-700 dark:text-success-400 rounded-lg flex items-center gap-2',
-    info: 'p-4 bg-info-100 dark:bg-info-900/30 border border-info-400 dark:border-info-600 text-info-700 dark:text-info-400 rounded-lg flex items-center gap-2',
+    error: 'p-4 bg-error-100 dark:bg-error-900/30 border border-error-400 dark:border-error-600 text-error-700 dark:text-error-400 rounded-xl flex items-center gap-2',
+    success: 'p-4 bg-success-100 dark:bg-success-900/30 border border-success-400 dark:border-success-600 text-success-700 dark:text-success-400 rounded-xl flex items-center gap-2',
+    info: 'p-4 bg-info-100 dark:bg-info-900/30 border border-info-400 dark:border-info-600 text-info-700 dark:text-info-400 rounded-xl flex items-center gap-2',
 };

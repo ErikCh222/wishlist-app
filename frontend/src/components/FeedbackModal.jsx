@@ -59,7 +59,7 @@ const FeedbackModal = ({ isOpen, onClose }) => {
                         <select
                             value={type}
                             onChange={(e) => setType(e.target.value)}
-                            className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
+                            className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
                         >
                             <option value="general">{t('feedback.types.general')}</option>
                             <option value="bug">{t('feedback.types.bug')}</option>
@@ -75,7 +75,7 @@ const FeedbackModal = ({ isOpen, onClose }) => {
                             value={message}
                             onChange={(e) => setMessage(e.target.value)}
                             rows={4}
-                            className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 resize-none bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
+                            className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 resize-none bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100"
                             placeholder={t('feedback.message_placeholder')}
                             required
                         />

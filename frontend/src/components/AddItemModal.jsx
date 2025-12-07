@@ -64,21 +64,25 @@ const AddItemModal = ({ isOpen, onClose, onItemAdded, listId, listsAPI }) => {
             <form onSubmit={handleSubmit}>
                 {error && <Alert variant="error" className="mb-4">{error}</Alert>}
 
-                <div className="relative mb-4">
-                    <Input
-                        label={t('modals.add_item.content_label')}
-                        type="text"
-                        id="content"
-                        name="content"
-                        value={formData.content}
-                        onChange={handleChange}
-                        placeholder={t('modals.add_item.content_placeholder')}
-                        required
-                        autoFocus
-                        className="pr-10"
-                    />
-                    <div className="absolute bottom-2 right-2">
-                        <EmojiPicker onEmojiClick={handleEmojiSelect} />
+                <div className="mb-4">
+                    <label className="block text-neutral-700 dark:text-neutral-300 font-semibold mb-2">
+                        {t('modals.add_item.content_label')} <span className="text-error-600 dark:text-error-400">*</span>
+                    </label>
+                    <div className="relative">
+                        <input
+                            type="text"
+                            id="content"
+                            name="content"
+                            value={formData.content}
+                            onChange={handleChange}
+                            placeholder={t('modals.add_item.content_placeholder')}
+                            required
+                            autoFocus
+                            className="w-full px-4 py-2 pr-10 bg-neutral-50 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 transition text-neutral-900 dark:text-neutral-100"
+                        />
+                        <div className="absolute top-1/2 right-2 -translate-y-1/2">
+                            <EmojiPicker onEmojiClick={handleEmojiSelect} />
+                        </div>
                     </div>
                 </div>
 

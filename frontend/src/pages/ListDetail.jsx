@@ -85,6 +85,7 @@ const ListDetail = () => {
             const updatedItem = await itemsAPI.updateItem(itemId, {
                 content: editContent,
                 link: editLink || null
+
             });
             setItems(items.map(item => item.id === itemId ? updatedItem : item));
             setEditingItem(null);
@@ -251,11 +252,13 @@ const ListDetail = () => {
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
                     <div className="flex justify-between items-center mb-2">
                         <div className="flex items-center gap-3">
-                            <img
-                                src="/efli_black.png"
-                                alt="EFLI"
-                                className="h-8 w-8 object-contain"
-                            />
+                            <button onClick={() => navigate('/')} className="cursor-pointer hover:opacity-80 transition">
+                                <img
+                                    src="/efli_small_logo.png"
+                                    alt="EFLI"
+                                    className="h-8 w-8 object-contain"
+                                />
+                            </button>
                             <Button variant="ghost" onClick={() => navigate('/dashboard')} className="flex items-center gap-2 text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300">
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -285,7 +288,7 @@ const ListDetail = () => {
                                             value={editListDescription}
                                             onChange={(e) => setEditListDescription(e.target.value)}
                                             placeholder={t('modals.create_list.desc_placeholder')}
-                                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[80px]"
+                                            className="w-full px-4 py-2 pr-10 bg-neutral-50 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 transition text-neutral-900 dark:text-neutral-100 min-h-[80px]"
                                         />
                                         <div className="absolute bottom-2 right-2">
                                             <EmojiPicker onEmojiClick={handleEmojiSelect} />
@@ -397,7 +400,7 @@ const ListDetail = () => {
                 {/* Items List */}
                 <div className="space-y-3">
                     {items.length === 0 ? (
-                        <div className="bg-neutral-100 dark:bg-neutral-800 rounded-lg shadow-md p-12 text-center">
+                        <div className="bg-neutral-100 dark:bg-neutral-800 rounded-xl shadow-md p-12 text-center">
                             <svg className="w-24 h-24 text-neutral-300 dark:text-neutral-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
@@ -413,7 +416,7 @@ const ListDetail = () => {
                         items.map((item) => (
                             <div
                                 key={item.id}
-                                className="bg-neutral-100 dark:bg-neutral-800 rounded-lg shadow-md p-4 hover:shadow-lg transition"
+                                className="bg-neutral-100 dark:bg-neutral-800 rounded-xl shadow-md p-4 hover:shadow-lg transition"
                             >
                                 {editingItem === item.id ? (
                                     /* Edit Mode */
@@ -423,7 +426,7 @@ const ListDetail = () => {
                                                 type="text"
                                                 value={editContent}
                                                 onChange={(e) => setEditContent(e.target.value)}
-                                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10"
+                                                className="w-full px-4 py-2 pr-10 bg-neutral-50 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 transition text-neutral-900 dark:text-neutral-100"
                                                 placeholder={t('modals.add_item.content_placeholder')}
                                                 autoFocus
                                             />
@@ -435,7 +438,7 @@ const ListDetail = () => {
                                             type="url"
                                             value={editLink}
                                             onChange={(e) => setEditLink(e.target.value)}
-                                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                            className="w-full px-4 py-2 bg-neutral-50 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 transition text-neutral-900 dark:text-neutral-100"
                                             placeholder={t('modals.add_item.link_placeholder')}
                                         />
                                         <div className="flex gap-2">
