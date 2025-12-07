@@ -252,7 +252,7 @@ const ListDetail = () => {
                     <div className="flex justify-between items-center mb-2">
                         <div className="flex items-center gap-3">
                             <img
-                                src="/efli_small_logo.png"
+                                src="/efli_black.png"
                                 alt="EFLI"
                                 className="h-8 w-8 object-contain"
                             />

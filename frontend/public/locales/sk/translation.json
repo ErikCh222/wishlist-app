@@ -2,7 +2,7 @@
     "landing": {
         "title": "Jednoduché zoznamy",
         "subtitle": "pre každého",
-        "description": "Vytvárajte, zdieľajte a upravujte zoznamy bez námahy. Ideálne na darčeky, nákupy, dovolenky či každodenné úlohy. Vytvárajte čo potrebujete a zdieľajte to s rodinou alebo priateľmi.",
+        "description": "Dostávate zbytočné darčeky? Na chatu donesie každý to isté? V obchode stále niečo zabudnete? Vytvorte si zoznam a zdieľajte ho – menej chaosu, viac pohody.",
         "cta": "VYTVORIŤ ZOZNAM",
         "features": {
             "organization": {
@@ -42,16 +42,16 @@
         "items_count": "položiek",
         "add_item": "Pridať položku",
         "add_first_item": "Pridajte svoju prvú položku",
-        "no_items_title": "Zatiaľ žiadne položky",
+        "no_items_title": "Zatiaľ nemáte žiadne položky",
         "no_items_desc": "Pridajte svoju prvú položku do tohto zoznamu!",
         "taken_by": "Rezervoval",
         "untake": "Zrušiť rezerváciu",
         "take": "Rezervovať",
         "release_item": "Uvoľniť túto položku",
         "delete_item_confirm_title": "Vymazať položku",
-        "delete_item_confirm_msg": "Ste si istí, že chcete vymazať túto položku?",
+        "delete_item_confirm_msg": "Ste si istý, že chcete vymazať túto položku?",
         "delete_list_confirm_title": "Vymazať zoznam",
-        "delete_list_confirm_msg": "Ste si istí, že chcete vymazať tento zoznam? Táto akcia je nevratná."
+        "delete_list_confirm_msg": "Ste si istý, že chcete vymazať tento zoznam? Táto akcia je nevratná."
     },
     "profile": {
         "title": "Profil",
@@ -73,10 +73,10 @@
         "current_password": "Aktuálne heslo",
         "new_password": "Nové heslo (min 8 znakov)",
         "confirm_password": "Potvrdiť nové heslo",
-        "danger_zone": "Nebezpečná zóna",
+        "danger_zone": "Naozaj chcete vymazať svoj účet?",
         "delete_account": "Vymazať účet",
-        "delete_account_warning": "Po vymazaní účtu nie je cesty späť. Prosím, buďte si istí.",
-        "delete_account_confirm_msg": "Táto akcia je nevratná. Všetky vaše zoznamy a údaje budú natrvalo vymazané."
+        "delete_account_warning": "Po vymazaní sa už účet nedá obnoviť. Potvrďte, že chcete pokračovať v tomto kroku.",
+        "delete_account_confirm_msg": "Táto akcia je nenávratná. Všetky vaše zoznamy a údaje budú natrvalo vymazané."
     },
     "modals": {
         "add_item": {
@@ -85,7 +85,7 @@
             "content_placeholder": "napr. Bezdrôtové slúchadlá",
             "link_label": "Odkaz (voliteľné)",
             "link_placeholder": "https://priklad.sk/produkt",
-            "link_help": "Pridajte odkaz na stránku produktu, obrázok alebo akúkoľvek relevantnú URL",
+            "link_help": "Pridajte odkaz na stránku produktu.",
             "submit": "Pridať položku",
             "submitting": "Pridávam..."
         },
@@ -137,7 +137,7 @@
             "last_name_placeholder": "Novák",
             "username_label": "Používateľské meno",
             "username_placeholder": "jannovak",
-            "create_password_placeholder": "Vytvorte silné heslo",
+            "create_password_placeholder": "Vytvorte silné heslo (min. 8 znakov)",
             "confirm_password_label": "Potvrdenie hesla",
             "confirm_password_placeholder": "Znova zadajte heslo",
             "signup_button": "Vytvoriť účet",
