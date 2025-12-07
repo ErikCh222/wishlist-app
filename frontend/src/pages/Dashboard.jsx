@@ -9,12 +9,12 @@ import ProfileDropdown from '../components/ProfileDropdown';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import DarkModeToggle from '../components/DarkModeToggle';
 import { Button, Card, Alert } from '../components/ui';
-
+import { t } from 'i18next';
 // Sample data for preview
 const sampleLists = [
     {
         id: 'preview-1',
-        title: '🎂 Birthday 2024',
+        title: '🎂 Birthday Wishlist',
         description: 'Things I\'d love for my birthday',
         items_count: 12,
         visibility: 'friends',
@@ -28,8 +28,18 @@ const sampleLists = [
         visibility: 'family',
         created_at: '2024-02-20T10:00:00Z',
     },
+
     {
         id: 'preview-3',
+        title: 'Grocery List',
+        description: 'Weekly grocery list',
+        items_count: 25,
+        visibility: 'private',
+        created_at: '2025-03-10T10:00:00Z',
+    },
+
+    {
+        id: 'preview-4',
         title: '⚡ Dream Gadgets',
         description: 'Tech I want to own someday',
         items_count: 15,
@@ -61,26 +71,33 @@ const ListGrid = ({ lists, title, emptyMessage, isPreviewMode }) => {
                                 <h3 className="text-xl font-bold text-neutral-900 dark:text-neutral-50 line-clamp-1" title={list.title}>
                                     {list.title}
                                 </h3>
-                                <span className={`px-2 py-1 rounded-full text-xs font-medium ${list.visibility === 'public' ? 'bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-400' :
+                                {/* <span className={`px-2 py-1 rounded-full text-xs font-medium ${list.visibility === 'public' ? 'bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-400' :
                                     list.visibility === 'private' ? 'bg-neutral-100 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-300' :
                                         'bg-primary-100 text-primary-800 dark:bg-primary-900/30 dark:text-primary-400'
                                     }`}>
                                     {list.visibility}
-                                </span>
+                                </span> */}
                             </div>
                             <p className="text-neutral-600 dark:text-neutral-400 mb-4 line-clamp-2 flex-grow">
-                                {list.description || 'No description'}
+                                {list.description || t('dashboard.no_description')}
                             </p>
                             <div className="flex justify-between items-center text-sm text-neutral-500 dark:text-neutral-400 mt-auto pt-4 border-t border-neutral-100 dark:border-neutral-400">
                                 <span className="flex items-center gap-1">
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                                     </svg>
-                                    {list.items_count || 0} items
+                                    {list.items_count || 0} {t('dashboard.items')}
                                 </span>
                                 {list.created_by && (
-                                    <span className="text-xs text-neutral-400 dark:text-neutral-500" title={`Created by ${list.created_by.username || 'Unknown'}`}>
-                                        By {list.created_by.username || 'Unknown'}
+                                    <span className="text-xs text-neutral-400 dark:text-neutral-500" title={`Created by ${list.created_by.first_name && list.created_by.last_name
+                                        ? `${list.created_by.first_name} ${list.created_by.last_name}`
+                                        : (list.created_by.email || 'Unknown')
+                                        }`}>
+                                        {
+                                            list.created_by.first_name && list.created_by.last_name
+                                                ? `${list.created_by.first_name} ${list.created_by.last_name}`
+                                                : (list.created_by.email || 'Unknown')
+                                        }
                                     </span>
                                 )}
                             </div>

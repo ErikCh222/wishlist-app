@@ -32,7 +32,9 @@
         "shared_lists": "Sdíleno se mnou",
         "empty_shared_lists": "Nebyly s vámi sdíleny žádné seznamy.",
         "featured_lists": "Doporučené seznamy přání",
-        "empty_featured": "Žádné seznamy nejsou k dispozici."
+        "empty_featured": "Žádné seznamy nejsou k dispozici.",
+        "items": "položek",
+        "no_description": "Žádný popis"
     },
     "list_detail": {
         "back_to_dashboard": "Zpět na nástěnku",
@@ -65,9 +67,12 @@
         "email": "Email",
         "first_name": "Jméno",
         "last_name": "Příjmení",
+        "date_of_birth": "Datum narození",
+        "date_of_birth_hint": "Používá se pro upozornení narozenin",
         "visibility": "Viditelnost profilu",
         "member_since": "Členem od:",
-        "save_changes": "Uložit změny",
+        "save_changes": "Uložiť změny",
+        "save_success": "Profil úspěšně aktualizován",
         "saving": "Ukládám...",
         "change_password": "Změnit heslo",
         "current_password": "Aktuální heslo",
@@ -143,8 +148,21 @@
             "signup_button": "Vytvořit účet",
             "signing_up": "Vytvářím účet...",
             "passwords_mismatch": "Hesla se neshodují",
-            "unexpected_error": "Vyskytla se neočekávaná chyba",
-            "signup_failed": "Registrace selhala. Zkuste to prosím znovu."
+            "unexpected_error": "Vyskytla sa neočekávaná chyba",
+            "signup_failed": "Registrace selhala. Zkuste to prosím znovu.",
+            "errors": {
+                "email_required": "Email je povinný",
+                "email_invalid": "Neplatný formát emailu",
+                "email_in_use": "Tento email se již používá",
+                "password_required": "Heslo je povinné",
+                "password_too_short": "Heslo je příliš krátké (min. 8 znaků)",
+                "password_too_common": "Heslo je příliš jednoduché",
+                "password_too_similar": "Heslo je příliš podobné osobním údajům",
+                "password_entirely_numeric": "Heslo nemůže obsahovat pouze číslice",
+                "password_mismatch": "Hesla se neshodují",
+                "generic": "Vyskytla se neočekávaná chyba",
+                "login_failed": "Neplatný email nebo heslo"
+            }
         }
     },
     "join_list": {
@@ -167,7 +185,7 @@
         "message_placeholder": "Řekněte nám, co si myslíte...",
         "cancel": "Zrušit",
         "submit": "Odeslat zpětnou vazbu",
-        "submitting": "Odesílám...",
+        "submitting": "Odosílám...",
         "error": "Nepodařilo se odeslat zpětnou vazbu. Zkuste to prosím znovu."
     }
 }

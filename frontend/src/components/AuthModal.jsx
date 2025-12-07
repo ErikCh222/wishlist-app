@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import Drawer from './Drawer';
 import { Button, Input, Alert } from './ui';
+import { getErrorMessage } from '../utils/errorUtils';
 
 const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
     const { t } = useTranslation();
@@ -16,12 +17,12 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
 
     // Signup State
     const [signupData, setSignupData] = useState({
-        username: '',
         email: '',
         password: '',
         password2: '',
         first_name: '',
         last_name: '',
+        date_of_birth: ''
     });
 
     useEffect(() => {
@@ -29,12 +30,12 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
         setError('');
         setLoginData({ email: '', password: '' });
         setSignupData({
-            username: '',
             email: '',
             password: '',
             password2: '',
             first_name: '',
             last_name: '',
+            date_of_birth: ''
         });
     }, [isOpen, initialMode]);
 
@@ -55,7 +56,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
             if (result.success) {
                 onClose();
             } else {
-                setError(result.error);
+                setError(t('modals.auth.errors.login_failed'));
             }
         } catch (err) {
             setError(t('modals.auth.unexpected_error'));
@@ -75,19 +76,16 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
 
         setLoading(true);
         try {
-            const result = await register(signupData);
+            // Prepare payload - convert empty string date to null
+            const payload = {
+                ...signupData,
+                date_of_birth: signupData.date_of_birth || null
+            };
+            const result = await register(payload);
             if (result.success) {
                 onClose();
             } else {
-                // If the error is an object (from backend validation), format it
-                if (typeof result.error === 'object') {
-                    const errorMessages = Object.entries(result.error)
-                        .map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(', ') : value}`)
-                        .join('\n');
-                    setError(errorMessages);
-                } else {
-                    setError(result.error || t('modals.auth.signup_failed'));
-                }
+                setError(getErrorMessage(result.error, t));
             }
         } catch (err) {
             setError(t('modals.auth.unexpected_error'));
@@ -132,7 +130,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
                 <form onSubmit={handleLoginSubmit} className="space-y-4">
                     <Input
                         label={t('modals.auth.email_label')}
-                        type="text"
+                        type="email"
                         name="email"
                         value={loginData.email}
                         onChange={handleLoginChange}
@@ -178,15 +176,6 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
                         />
                     </div>
                     <Input
-                        label={t('modals.auth.username_label')}
-                        type="text"
-                        name="username"
-                        value={signupData.username}
-                        onChange={handleSignupChange}
-                        placeholder={t('modals.auth.username_placeholder')}
-                        required
-                    />
-                    <Input
                         label={t('modals.auth.email_label')}
                         type="email"
                         name="email"
@@ -213,6 +202,16 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
                         placeholder={t('modals.auth.confirm_password_placeholder')}
                         required
                     />
+                    <div>
+                        <Input
+                            label={t('profile.date_of_birth')}
+                            type="date"
+                            name="date_of_birth"
+                            value={signupData.date_of_birth}
+                            onChange={handleSignupChange}
+                            placeholder={t('profile.date_of_birth_hint')}
+                        />
+                    </div>
                     <div className="pt-2">
                         <Button type="submit" variant="primary" disabled={loading} className="w-full">
                             {loading ? t('modals.auth.signing_up') : t('modals.auth.signup_button')}

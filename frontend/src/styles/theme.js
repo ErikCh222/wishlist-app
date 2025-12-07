@@ -88,9 +88,9 @@ export const inputStyles = {
 
 // Card styles with dark mode support
 export const cardStyles = {
-    base: 'bg-neutral-200 dark:bg-neutral-800 rounded-xl shadow-md',
-    hover: 'bg-neutral-200 dark:bg-neutral-800 rounded-xl shadow-md hover:shadow-xl transition transform hover:-translate-y-1',
-    interactive: 'bg-neutral-200 dark:bg-neutral-800 rounded-xl shadow-md hover:shadow-lg transition',
+    base: 'bg-neutral-100 dark:bg-neutral-800 rounded-xl shadow-md',
+    hover: 'bg-neutral-100 dark:bg-neutral-800 rounded-xl shadow-md hover:shadow-xl transition transform hover:-translate-y-1',
+    interactive: 'bg-neutral-100 dark:bg-neutral-800 rounded-xl shadow-md hover:shadow-lg transition',
 };
 
 // Alert/Error styles with dark mode support

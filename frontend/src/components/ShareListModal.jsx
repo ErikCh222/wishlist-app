@@ -216,10 +216,14 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
                                 <div key={collaborator.id} className="flex justify-between items-center bg-neutral-50 dark:bg-neutral-800 p-3 rounded-xl">
                                     <div className="flex items-center gap-3">
                                         <div className="w-8 h-8 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center text-primary-600 dark:text-primary-400 font-bold text-sm">
-                                            {collaborator.user.username[0].toUpperCase()}
+                                            {(collaborator.user.first_name ? collaborator.user.first_name[0] : (collaborator.user.email ? collaborator.user.email[0] : 'U')).toUpperCase()}
                                         </div>
                                         <div>
-                                            <div className="font-medium text-neutral-900 dark:text-neutral-50">{collaborator.user.username}</div>
+                                            <div className="font-medium text-neutral-900 dark:text-neutral-50">
+                                                {collaborator.user.first_name && collaborator.user.last_name
+                                                    ? `${collaborator.user.first_name} ${collaborator.user.last_name}`
+                                                    : collaborator.user.email}
+                                            </div>
                                             <div className="text-xs text-neutral-500 dark:text-neutral-400 capitalize">{t(`modals.common.${collaborator.role}`)}</div>
                                         </div>
                                     </div>

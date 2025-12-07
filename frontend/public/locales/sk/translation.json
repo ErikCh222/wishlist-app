@@ -11,7 +11,7 @@
             },
             "share": {
                 "title": "Jednoduché zdieľanie",
-                "description": "Zdieľajte svoje zoznamy s priateľmi a rodinou alebo si ich nechajte pre seba. Je to na Vás."
+                "description": "Zdieľajte svoje zoznamy s priateľmi a rodinou alebo si je nechajte pre seba. Je to na Vás."
             },
             "fast": {
                 "title": "Rýchle a minimalistické",
@@ -32,7 +32,9 @@
         "shared_lists": "Zdieľané so mnou",
         "empty_shared_lists": "Neboli s vami zdieľané žiadne zoznamy.",
         "featured_lists": "Odporúčané zoznamy",
-        "empty_featured": "Žiadne zoznamy nie sú k dispozícii."
+        "items": "položiek",
+        "empty_featured": "Žiadne zoznamy nie sú k dispozícii.",
+        "no_description": "Žiadny popis"
     },
     "list_detail": {
         "back_to_dashboard": "Späť na zoznamy",
@@ -65,9 +67,12 @@
         "email": "Email",
         "first_name": "Meno",
         "last_name": "Priezvisko",
+        "date_of_birth": "Dátum narodenia",
+        "date_of_birth_hint": "Používa sa na upozornenie narodenín",
         "visibility": "Viditeľnosť profilu",
         "member_since": "Členom od:",
         "save_changes": "Uložiť zmeny",
+        "save_success": "Profil úspešne aktualizovaný",
         "saving": "Ukladám...",
         "change_password": "Zmeniť heslo",
         "current_password": "Aktuálne heslo",
@@ -144,7 +149,20 @@
             "signing_up": "Vytváram účet...",
             "passwords_mismatch": "Heslá sa nezhodujú",
             "unexpected_error": "Vyskytla sa neočakávaná chyba",
-            "signup_failed": "Registrácia zlyhala. Skúste to prosím znova."
+            "signup_failed": "Registrácia zlyhala. Skúste to prosím znova.",
+            "errors": {
+                "email_required": "Email je povinný",
+                "email_invalid": "Neplatný formát emailu",
+                "email_in_use": "Tento email sa už používa",
+                "password_required": "Heslo je povinné",
+                "password_too_short": "Heslo je príliš krátke (min. 8 znakov)",
+                "password_too_common": "Heslo je príliš jednoduché",
+                "password_too_similar": "Heslo je príliš podobné osobným údajom",
+                "password_entirely_numeric": "Heslo nemôže pozostávať len z číslic",
+                "password_mismatch": "Heslá sa nezhodujú",
+                "generic": "Vyskytla sa chyba",
+                "login_failed": "Neplatný email alebo heslo"
+            }
         }
     },
     "join_list": {

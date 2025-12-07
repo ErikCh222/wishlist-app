@@ -34,12 +34,12 @@ export const authAPI = {
 
     register: async (userData) => {
         const response = await axios.post(`${API_BASE_URL}/auth/registration/`, {
-            username: userData.username,
             email: userData.email,
             password1: userData.password,
             password2: userData.password,
             first_name: userData.first_name,
             last_name: userData.last_name,
+            date_of_birth: userData.date_of_birth,
         });
         return response.data;
     },

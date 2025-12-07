@@ -515,7 +515,11 @@ const ListDetail = () => {
                                                             </Button>
                                                         ) : (
                                                             <span className="text-sm text-neutral-500 dark:text-neutral-400 italic bg-neutral-100 dark:bg-neutral-700 px-2 py-1 rounded">
-                                                                {t('list_detail.taken_by')} {item.taken_by.username}
+                                                                {t('list_detail.taken_by')} {
+                                                                    item.taken_by.first_name && item.taken_by.last_name
+                                                                        ? `${item.taken_by.first_name} ${item.taken_by.last_name}`
+                                                                        : item.taken_by.email
+                                                                }
                                                             </span>
                                                         )
                                                     ) : (
@@ -532,7 +536,11 @@ const ListDetail = () => {
                                                 {/* Owner View of Taken Status */}
                                                 {isOwner && item.taken_by && (
                                                     <span className="text-sm text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/30 px-2 py-1 rounded mr-2" title="This item has been taken">
-                                                        {t('list_detail.taken_by')} {item.taken_by.username}
+                                                        {t('list_detail.taken_by')} {
+                                                            item.taken_by.first_name && item.taken_by.last_name
+                                                                ? `${item.taken_by.first_name} ${item.taken_by.last_name}`
+                                                                : item.taken_by.email
+                                                        }
                                                     </span>
                                                 )}
 

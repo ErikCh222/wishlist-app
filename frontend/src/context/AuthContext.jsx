@@ -8,22 +8,26 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
+    const checkAuth = async () => {
+        const token = localStorage.getItem('authToken');
+        if (token) {
+            try {
+                const userData = await authAPI.getCurrentUser();
+                setUser(userData);
+            } catch (err) {
+                console.error('Auth check failed:', err);
+                localStorage.removeItem('authToken');
+                localStorage.removeItem('user');
+                setUser(null);
+            }
+        } else {
+            setUser(null);
+        }
+        setLoading(false);
+    };
+
     // Check if user is logged in on mount
     useEffect(() => {
-        const checkAuth = async () => {
-            const token = localStorage.getItem('authToken');
-            if (token) {
-                try {
-                    const userData = await authAPI.getCurrentUser();
-                    setUser(userData);
-                } catch (err) {
-                    console.error('Auth check failed:', err);
-                    localStorage.removeItem('authToken');
-                    localStorage.removeItem('user');
-                }
-            }
-            setLoading(false);
-        };
         checkAuth();
     }, []);
 
@@ -32,8 +36,7 @@ export const AuthProvider = ({ children }) => {
             setError(null);
             const data = await authAPI.login(email, password);
             localStorage.setItem('authToken', data.key || data.token);
-            const userData = await authAPI.getCurrentUser();
-            setUser(userData);
+            await checkAuth(); // Use checkAuth to get user data
             return { success: true };
         } catch (err) {
             const errorMsg = err.response?.data?.detail || 'Login failed';
@@ -49,9 +52,7 @@ export const AuthProvider = ({ children }) => {
             // Store token from registration response
             if (data.key || data.token) {
                 localStorage.setItem('authToken', data.key || data.token);
-                // Fetch user data
-                const userInfo = await authAPI.getCurrentUser();
-                setUser(userInfo);
+                await checkAuth(); // Use checkAuth to get user data
                 return { success: true };
             } else {
                 // Fallback: try to login
@@ -76,6 +77,7 @@ export const AuthProvider = ({ children }) => {
         login,
         register,
         logout,
+        checkAuth,
         isAuthenticated: !!user,
     };
 

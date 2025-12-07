@@ -72,7 +72,7 @@ class UserViewSet(viewsets.ModelViewSet):
     def update_profile(self, request):
         """Update current user's profile information."""
         user = request.user
-        allowed_fields = ['first_name', 'last_name', 'profile_visibility']
+        allowed_fields = ['first_name', 'last_name', 'date_of_birth', 'profile_visibility']
         
         # Only update allowed fields
         for field in allowed_fields:

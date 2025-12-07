@@ -29,8 +29,20 @@ const ProfileDropdown = () => {
 
     if (!user) return null;
 
-    // Get user initials
-    const initials = user.username ? user.username.substring(0, 2).toUpperCase() : 'U';
+    // Get user initials from first and last name
+    const getInitials = () => {
+        if (user.first_name && user.last_name) {
+            return `${user.first_name[0]}${user.last_name[0]}`.toUpperCase();
+        }
+        if (user.first_name) {
+            return user.first_name.substring(0, 2).toUpperCase();
+        }
+        return 'U';
+    };
+    const initials = getInitials();
+    const displayName = user.first_name
+        ? `${user.first_name}`
+        : user.email;
 
     return (
         <div className="relative" ref={dropdownRef}>
@@ -42,7 +54,7 @@ const ProfileDropdown = () => {
                 <div className="w-8 h-8 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center text-white font-bold text-sm">
                     {initials}
                 </div>
-                <span className="text-neutral-700 dark:text-neutral-200 font-medium hidden md:block">{user.username}</span>
+                <span className="text-neutral-700 dark:text-neutral-200 font-medium hidden md:block">{displayName}</span>
                 <svg
                     className={`w-4 h-4 text-neutral-500 dark:text-neutral-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
                     fill="none"
@@ -58,7 +70,7 @@ const ProfileDropdown = () => {
                 <div className="absolute right-0 mt-2 w-56 bg-neutral-200 dark:bg-neutral-800 rounded-xl shadow-lg border border-neutral-200 dark:border-neutral-400 py-1 z-50">
                     {/* User Info Section */}
                     <div className="px-4 py-3 border-b border-neutral-200 dark:border-neutral-400">
-                        <p className="text-sm font-medium text-neutral-900 dark:text-neutral-50">{user.username}</p>
+                        <p className="text-sm font-medium text-neutral-900 dark:text-neutral-50">{displayName}</p>
                         <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate">{user.email}</p>
                     </div>
 

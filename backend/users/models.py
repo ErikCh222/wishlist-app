@@ -9,6 +9,7 @@ class User(AbstractUser):
     Uses UUID as primary key and adds profile fields.
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    username = models.CharField(max_length=150, blank=True, null=True)
     date_of_birth = models.DateField(null=True, blank=True)
     profile_visibility = models.CharField(
         max_length=20,
@@ -30,7 +31,9 @@ class User(AbstractUser):
         verbose_name_plural = 'Users'
     
     def __str__(self):
-        return self.email or self.username
+        if self.first_name and self.last_name:
+            return f"{self.first_name} {self.last_name}"
+        return self.email
 
 
 class Follow(models.Model):

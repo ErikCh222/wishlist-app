@@ -6,9 +6,10 @@ import { usersAPI, listsAPI, itemsAPI } from '../services/api';
 import { Button, Input, Alert } from '../components/ui';
 import ProfileDropdown from '../components/ProfileDropdown';
 import Modal from '../components/Modal';
+import { getErrorMessage } from '../utils/errorUtils';
 
 const Profile = () => {
-    const { user, setUser, logout } = useAuth();
+    const { user, setUser, logout, checkAuth } = useAuth();
     const navigate = useNavigate();
     const { t } = useTranslation();
 
@@ -17,6 +18,7 @@ const Profile = () => {
         email: '',
         first_name: '',
         last_name: '',
+        date_of_birth: '',
         profile_visibility: 'public'
     });
 
@@ -57,6 +59,7 @@ const Profile = () => {
                 email: user.email || '',
                 first_name: user.first_name || '',
                 last_name: user.last_name || '',
+                date_of_birth: user.date_of_birth || '',
                 profile_visibility: user.profile_visibility || 'public'
             });
             fetchStats();
@@ -91,15 +94,31 @@ const Profile = () => {
         setProfileError('');
         setProfileSuccess('');
 
+        // Prepare payload with only changed fields
+        const payload = {};
+        if (formData.first_name !== user.first_name) payload.first_name = formData.first_name;
+        if (formData.last_name !== user.last_name) payload.last_name = formData.last_name;
+        if (formData.profile_visibility !== user.profile_visibility) payload.profile_visibility = formData.profile_visibility;
+
+        // Handle date of birth - only if changed
+        const currentDate = user.date_of_birth || '';
+        const newDate = formData.date_of_birth || '';
+        if (newDate !== currentDate) {
+            payload.date_of_birth = newDate || null; // Send null if empty string
+        }
+
+        if (Object.keys(payload).length === 0) {
+            setProfileLoading(false);
+            return;
+        }
+
         try {
-            // Exclude email from update since it's read-only
-            const { email, ...updateData } = formData;
-            const updatedUser = await usersAPI.updateProfile(updateData);
-            //setUser(updatedUser);
-            setProfileSuccess('Profile updated successfully!');
+            const updatedUser = await usersAPI.updateProfile(payload);
+            await checkAuth(); // Refresh user data
+            setProfileSuccess(t('profile.save_success'));
             setTimeout(() => setProfileSuccess(''), 5000);
         } catch (err) {
-            setProfileError(err.response?.data?.error || 'Failed to update profile');
+            setProfileError(getErrorMessage(err.response?.data, t));
         } finally {
             setProfileLoading(false);
         }
@@ -112,27 +131,27 @@ const Profile = () => {
 
         // Validate all fields before API call
         if (!passwordData.old_password) {
-            setPasswordError('Current password is required');
+            setPasswordError(t('modals.auth.errors.password_required'));
             return;
         }
 
         if (!passwordData.new_password) {
-            setPasswordError('New password is required');
+            setPasswordError(t('modals.auth.errors.password_required'));
             return;
         }
 
         if (!passwordData.confirm_password) {
-            setPasswordError('Please confirm your new password');
+            setPasswordError(t('modals.auth.errors.password_required'));
             return;
         }
 
         if (passwordData.new_password !== passwordData.confirm_password) {
-            setPasswordError('New passwords do not match');
+            setPasswordError(t('modals.auth.passwords_mismatch'));
             return;
         }
 
         if (passwordData.new_password.length < 8) {
-            setPasswordError('Password must be at least 8 characters');
+            setPasswordError(t('modals.auth.errors.password_too_short'));
             return;
         }
 
@@ -143,7 +162,7 @@ const Profile = () => {
             setPasswordData({ old_password: '', new_password: '', confirm_password: '' });
             setTimeout(() => setPasswordSuccess(''), 5000);
         } catch (err) {
-            setPasswordError(err.response?.data?.error || 'Failed to change password');
+            setPasswordError(getErrorMessage(err.response?.data, t));
         } finally {
             setPasswordLoading(false);
         }
@@ -158,7 +177,7 @@ const Profile = () => {
             await logout();
             navigate('/');
         } catch (err) {
-            setDeleteError(err.response?.data?.error || 'Failed to delete account');
+            setDeleteError(getErrorMessage(err.response?.data, t));
             setShowDeleteModal(false);
             setDeleteLoading(false);
         }
@@ -221,29 +240,16 @@ const Profile = () => {
                     {profileError && <Alert variant="error" className="mb-4">{profileError}</Alert>}
                     {profileSuccess && <Alert variant="success" className="mb-4">{profileSuccess}</Alert>}
                     <form onSubmit={handleProfileUpdate} className="space-y-4">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                                    {t('profile.username')}
-                                </label>
-                                <input
-                                    type="text"
-                                    value={user.username}
-                                    disabled
-                                    className="w-full px-4 py-2 border border-neutral-300 dark:border-neutral-400 rounded-xl bg-neutral-100 dark:bg-neutral-700 text-neutral-600 dark:text-neutral-400 cursor-not-allowed"
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                                    {t('profile.email')}
-                                </label>
-                                <input
-                                    type="email"
-                                    value={formData.email}
-                                    disabled
-                                    className="w-full px-4 py-2 border border-neutral-300 dark:border-neutral-400 rounded-xl bg-neutral-100 dark:bg-neutral-700 text-neutral-600 dark:text-neutral-400 cursor-not-allowed"
-                                />
-                            </div>
+                        <div>
+                            <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                                {t('profile.email')}
+                            </label>
+                            <input
+                                type="email"
+                                value={formData.email}
+                                disabled
+                                className="w-full px-4 py-2 border border-neutral-300 dark:border-neutral-400 rounded-xl bg-neutral-100 dark:bg-neutral-700 text-neutral-600 dark:text-neutral-400 cursor-not-allowed"
+                            />
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -267,6 +273,20 @@ const Profile = () => {
                                     onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
                                 />
                             </div>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                                {t('profile.date_of_birth')}
+                            </label>
+                            <Input
+                                type="date"
+                                value={formData.date_of_birth}
+                                onChange={(e) => setFormData({ ...formData, date_of_birth: e.target.value })}
+                            />
+                            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
+                                {t('profile.date_of_birth_hint')}
+                            </p>
                         </div>
                         {/* 
                         <div>

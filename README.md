@@ -229,25 +229,32 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 
 ### 📋 TODO
 
-- save user prefered language into db
-- Make UI more beautifull 
+- Improve UI -  color consistency on other pages - color scheme 
 
-- build - deploy 
-- emailing - account confirmation? todo...
-
-
+- Create test suite 
 
 - Investigate how refferal link works 
-- Contribution feature (users can contribute to the wishlist item) 
-
 - Legal shit? 
 -- add some generic GDPR ask at the beggining? - doesn't do anything 
+- footer (copyright, contact, etc.) 
+
+
 - Google OAuth integration
 
+- item ordering (drag and drop) 
+- save user prefered language into database
+
+- emailing - account confirmation? todo...
+- hover over user - show user information 
+- support profile picture? 
+
+
+- Contribution feature (users can contribute to the wishlist item) 
+- votable lists ? (show feature request list)
 - Rework Authentication mechanism - change to JWT. - or just use session expiration
 - People page - find and add friends (import from somewhere) 
-- List item link inforamtion gathering (photo, price, etc.) (MAYBE later now it is quite shit)
-- add tests
+- List item link inforamtion gathering (photo, price, etc.) (MAYBE later now it is quite shit) - adding photo (show just smaller icon - and detials on item)
+
 
  
 ## Database Schema
@@ -270,9 +277,6 @@ python manage.py test
 - URL: http://localhost:8000/api/
 
 ## Troubleshooting
-
-**CORS Issues:**
-- Verify `CORS_ALLOWED_ORIGINS` in `settings.py` includes your frontend URL
 
 **Database Connection:**
 - Ensure PostgreSQL is running

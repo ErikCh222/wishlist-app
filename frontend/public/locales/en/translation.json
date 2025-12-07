@@ -32,7 +32,9 @@
         "shared_lists": "Shared with Me",
         "empty_shared_lists": "No lists have been shared with you.",
         "featured_lists": "Featured Wishlists",
-        "empty_featured": "No lists available."
+        "empty_featured": "No lists available.",
+        "items": "items",
+        "no_description": "No description"
     },
     "list_detail": {
         "back_to_dashboard": "Back to Dashboard",
@@ -65,9 +67,12 @@
         "email": "Email",
         "first_name": "First Name",
         "last_name": "Last Name",
+        "date_of_birth": "Date of Birth",
+        "date_of_birth_hint": "Used for birthday reminders",
         "visibility": "Profile Visibility",
         "member_since": "Member since:",
         "save_changes": "Save Changes",
+        "save_success": "Profile updated successfully",
         "saving": "Saving...",
         "change_password": "Change Password",
         "current_password": "Current Password",
@@ -144,7 +149,20 @@
             "signing_up": "Creating account...",
             "passwords_mismatch": "Passwords do not match",
             "unexpected_error": "An unexpected error occurred",
-            "signup_failed": "Signup failed. Please try again."
+            "signup_failed": "Signup failed. Please try again.",
+            "errors": {
+                "email_required": "Email is required",
+                "email_invalid": "Invalid email format",
+                "email_in_use": "This email is already in use",
+                "password_required": "Password is required",
+                "password_too_short": "Password is too short (min. 8 characters)",
+                "password_too_common": "Password is too common",
+                "password_too_similar": "Password is too similar to personal information",
+                "password_entirely_numeric": "Password cannot be entirely numeric",
+                "password_mismatch": "Passwords do not match",
+                "generic": "An unexpected error occurred",
+                "login_failed": "Invalid email or password"
+            }
         }
     },
     "join_list": {
