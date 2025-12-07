@@ -101,7 +101,17 @@ const Dashboard = () => {
     const [authMode, setAuthMode] = useState('login'); // 'signup' or 'login'
     const { user, logout, isAuthenticated } = useAuth();
     const navigate = useNavigate();
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+
+    useEffect(() => {
+        // Set title based on language
+        const currentLang = i18n.language;
+        if (currentLang === 'sk' || currentLang === 'cz') {
+            document.title = 'efli - Zoznamy';
+        } else {
+            document.title = 'efli - Lists';
+        }
+    }, [i18n.language]);
 
     useEffect(() => {
         if (isAuthenticated) {
@@ -154,14 +164,19 @@ const Dashboard = () => {
             <div className={`bg-neutral-100 dark:bg-neutral-800 shadow-md ${isPreviewMode ? 'blur-[1px] pointer-events-none' : ''}`}>
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
                     <div className="flex items-center gap-3">
-                        <button onClick={() => navigate('/')} className="cursor-pointer hover:opacity-80 transition">
+                        <button onClick={() => navigate('/')} className="cursor-pointer hover:opacity-80 transition -my-2">
                             <img
-                                src="/efli_small_logo.png"
+                                src="/efli_logo.png"
                                 alt="EFLI"
-                                className="h-8 w-8 object-contain"
+                                className="h-20 w-20 object-contain dark:hidden"
+                            />
+                            <img
+                                src="/efli_logo_dark_mode.png"
+                                alt="EFLI"
+                                className="h-20 w-20 object-contain hidden dark:block"
                             />
                         </button>
-                        <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-50">{t('dashboard.title')}</h1>
+                        {/* <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-50">{t('dashboard.title')}</h1> */}
                     </div>
                     <div className="flex items-center gap-4">
                         <DarkModeToggle />

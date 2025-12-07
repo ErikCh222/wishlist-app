@@ -53,6 +53,14 @@ const ListDetail = () => {
     const canTake = !isOwner; // Everyone except owner can take (guests trigger login)
 
     useEffect(() => {
+        if (list?.title) {
+            document.title = `efli - ${list.title}`;
+        } else {
+            document.title = 'efli';
+        }
+    }, [list]);
+
+    useEffect(() => {
         fetchListDetails();
     }, [id, isAuthenticated, navigate]);
 

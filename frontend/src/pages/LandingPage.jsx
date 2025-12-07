@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/ui';
@@ -8,6 +8,10 @@ import DarkModeToggle from '../components/DarkModeToggle';
 const LandingPage = () => {
     const navigate = useNavigate();
     const { t } = useTranslation();
+
+    useEffect(() => {
+        document.title = 'efli';
+    }, []);
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-primary-50 via-neutral-50 to-primary-100 dark:from-neutral-900 dark:via-neutral-800 dark:to-neutral-900 flex items-center justify-center px-4 relative">

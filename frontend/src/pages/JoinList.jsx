@@ -12,6 +12,10 @@ const JoinList = () => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        document.title = 'efli - join list';
+    }, []);
+
+    useEffect(() => {
         const joinViaLink = async () => {
             try {
                 const response = await listsAPI.joinViaLink(token);

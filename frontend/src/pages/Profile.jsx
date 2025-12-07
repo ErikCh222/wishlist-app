@@ -48,6 +48,10 @@ const Profile = () => {
     const [showDangerZone, setShowDangerZone] = useState(false);
 
     useEffect(() => {
+        document.title = 'efli - profile';
+    }, []);
+
+    useEffect(() => {
         if (user) {
             setFormData({
                 email: user.email || '',
