@@ -54,7 +54,17 @@
         "delete_item_confirm_msg": "Are you sure you want to delete this item?",
         "delete_list_confirm_title": "Delete Wishlist",
         "delete_list_confirm_msg": "Are you sure you want to delete this wishlist? This action cannot be undone.",
-        "list_not_found": "List not found"
+        "list_not_found": "List not found",
+        "errors": {
+            "load_failed": "Failed to load list details",
+            "update_item_failed": "Failed to update item",
+            "delete_item_failed": "Failed to delete item",
+            "update_list_failed": "Failed to update list details",
+            "take_item_failed": "Failed to take item",
+            "untake_item_failed": "Failed to untake item",
+            "delete_list_failed": "Failed to delete list",
+            "add_item_failed": "Failed to add item"
+        }
     },
     "profile": {
         "title": "Profile",
@@ -93,7 +103,10 @@
             "link_placeholder": "https://example.com/product",
             "link_help": "Add a link to the product page, image, or any relevant URL",
             "submit": "Add Item",
-            "submitting": "Adding..."
+            "submitting": "Adding...",
+            "errors": {
+                "content_required": "Item content is required"
+            }
         },
         "create_list": {
             "title": "Create New Wishlist",

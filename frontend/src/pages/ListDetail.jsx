@@ -75,7 +75,7 @@ const ListDetail = () => {
             if (!isAuthenticated && (err.response?.status === 401 || err.response?.status === 403)) {
                 navigate('/dashboard');
             } else {
-                setError('Failed to load list details');
+                setError(t('list_detail.errors.load_failed'));
                 console.error(err);
             }
         } finally {
@@ -85,6 +85,14 @@ const ListDetail = () => {
 
     const handleItemAdded = (newItem) => {
         setItems([...items, newItem]);
+    };
+
+    const handleItemReplace = (tempId, newItem) => {
+        setItems(current => current.map(item => item.id === tempId ? newItem : item));
+    };
+
+    const handleItemRemoveLocal = (itemId) => {
+        setItems(current => current.filter(item => item.id !== itemId));
     };
 
     const handleEditItem = async (itemId) => {
@@ -101,7 +109,7 @@ const ListDetail = () => {
             setEditContent('');
             setEditLink('');
         } catch (err) {
-            setError('Failed to update item');
+            setError(t('list_detail.errors.update_item_failed'));
             console.error(err);
         }
     };
@@ -122,7 +130,7 @@ const ListDetail = () => {
             setItems(items.filter(item => item.id !== itemId));
             setConfirmModal({ isOpen: false, title: '', message: '', onConfirm: () => { } });
         } catch (err) {
-            setError('Failed to delete item');
+            setError(t('list_detail.errors.delete_item_failed'));
             console.error(err);
             setConfirmModal(prev => ({ ...prev, loading: false }));
         }
@@ -130,13 +138,21 @@ const ListDetail = () => {
 
     const handleToggleComplete = async (item) => {
         if (!isEditor) return;
+
+        // Optimistic update
+        const originalItem = item;
+        const updatedItem = { ...item, is_completed: !item.is_completed };
+        setItems(items.map(i => i.id === item.id ? updatedItem : i));
+
         try {
-            const updatedItem = await itemsAPI.updateItem(item.id, {
+            await itemsAPI.updateItem(item.id, {
                 is_completed: !item.is_completed
             });
-            setItems(items.map(i => i.id === item.id ? updatedItem : i));
+            // No need to update state again if consistent, but could do to ensure sync
         } catch (err) {
-            setError('Failed to update item');
+            // Revert on failure
+            setItems(items.map(i => i.id === item.id ? originalItem : i));
+            setError(t('list_detail.errors.update_item_failed'));
             console.error(err);
         }
     };
@@ -176,7 +192,7 @@ const ListDetail = () => {
             setList({ ...list, ...updatedList });
             setIsEditingList(false);
         } catch (err) {
-            setError('Failed to update list details');
+            setError(t('list_detail.errors.update_list_failed'));
             console.error(err);
         }
     };
@@ -190,21 +206,55 @@ const ListDetail = () => {
             setShowAuthModal(true);
             return;
         }
+
+        // Optimistic update
+        const originalItems = [...items];
+        const itemIndex = items.findIndex(i => i.id === itemId);
+        if (itemIndex === -1) return;
+
+        const optimisticItem = {
+            ...items[itemIndex],
+            taken_by: user // Assume current user took it
+        };
+
+        const newItems = [...items];
+        newItems[itemIndex] = optimisticItem;
+        setItems(newItems);
+
         try {
             const updatedItem = await itemsAPI.takeItem(itemId);
-            setItems(items.map(i => i.id === itemId ? updatedItem : i));
+            // Replace with actual server response to ensure consistency (e.g. timestamp differences)
+            setItems(currentItems => currentItems.map(i => i.id === itemId ? updatedItem : i));
         } catch (err) {
-            setError('Failed to take item');
+            // Revert interaction
+            setItems(originalItems);
+            setError(t('list_detail.errors.take_item_failed'));
             console.error(err);
         }
     };
 
     const handleUntakeItem = async (itemId) => {
+        // Optimistic update
+        const originalItems = [...items];
+        const itemIndex = items.findIndex(i => i.id === itemId);
+        if (itemIndex === -1) return;
+
+        const optimisticItem = {
+            ...items[itemIndex],
+            taken_by: null
+        };
+
+        const newItems = [...items];
+        newItems[itemIndex] = optimisticItem;
+        setItems(newItems);
+
         try {
             const updatedItem = await itemsAPI.untakeItem(itemId);
-            setItems(items.map(i => i.id === itemId ? updatedItem : i));
+            setItems(currentItems => currentItems.map(i => i.id === itemId ? updatedItem : i));
         } catch (err) {
-            setError('Failed to untake item');
+            // Revert interaction
+            setItems(originalItems);
+            setError(t('list_detail.errors.untake_item_failed'));
             console.error(err);
         }
     };
@@ -225,7 +275,7 @@ const ListDetail = () => {
             navigate('/dashboard');
         } catch (err) {
             console.error('Delete failed:', err);
-            setError(err.response?.data?.error || 'Failed to delete list');
+            setError(err.response?.data?.error || t('list_detail.errors.delete_list_failed'));
             setConfirmModal({ isOpen: false, title: '', message: '', onConfirm: () => { } });
         }
     };
@@ -573,6 +623,9 @@ const ListDetail = () => {
                 isOpen={showAddModal}
                 onClose={() => setShowAddModal(false)}
                 onItemAdded={handleItemAdded}
+                onItemReplace={handleItemReplace}
+                onItemRemoveLocal={handleItemRemoveLocal}
+                onError={(msg) => setError(msg)}
                 listId={id}
                 listsAPI={listsAPI}
             />

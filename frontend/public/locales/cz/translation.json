@@ -54,7 +54,17 @@
         "delete_item_confirm_msg": "Opravdu chcete smazat tuto položku?",
         "delete_list_confirm_title": "Smazat seznam",
         "delete_list_confirm_msg": "Opravdu chcete smazat tento seznam? Tato akce je nevratná.",
-        "list_not_found": "Seznam nenalezen"
+        "list_not_found": "Seznam nenalezen",
+        "errors": {
+            "load_failed": "Nepodařilo se načíst detaily seznamu",
+            "update_item_failed": "Nepodařilo se aktualizovat položku",
+            "delete_item_failed": "Nepodařilo se smazat položku",
+            "update_list_failed": "Nepodařilo se aktualizovat detaily seznamu",
+            "take_item_failed": "Nepodařilo se rezervovat položku",
+            "untake_item_failed": "Nepodařilo se zrušit rezervaci",
+            "delete_list_failed": "Nepodařilo se smazat seznam",
+            "add_item_failed": "Nepodařilo se přidat položku"
+        }
     },
     "profile": {
         "title": "Profil",
@@ -93,7 +103,10 @@
             "link_placeholder": "https://priklad.cz/produkt",
             "link_help": "Přidejte odkaz na stránku produktu, obrázek nebo jakoukoli relevantní URL",
             "submit": "Přidat položku",
-            "submitting": "Přidávám..."
+            "submitting": "Přidávám...",
+            "errors": {
+                "content_required": "Popis položky je povinný"
+            }
         },
         "create_list": {
             "title": "Vytvořit nový seznam",

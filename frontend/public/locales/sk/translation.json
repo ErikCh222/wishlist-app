@@ -54,7 +54,17 @@
         "delete_item_confirm_msg": "Ste si istý, že chcete vymazať túto položku?",
         "delete_list_confirm_title": "Vymazať zoznam",
         "delete_list_confirm_msg": "Ste si istý, že chcete vymazať tento zoznam? Táto akcia je nevratná.",
-        "list_not_found": "Zoznam nebol nájdený"
+        "list_not_found": "Zoznam nebol nájdený",
+        "errors": {
+            "load_failed": "Nepodarilo sa načítať detaily zoznamu",
+            "update_item_failed": "Nepodarilo sa aktualizovať položku",
+            "delete_item_failed": "Nepodarilo sa vymazať položku",
+            "update_list_failed": "Nepodarilo sa aktualizovať detaily zoznamu",
+            "take_item_failed": "Nepodarilo sa rezervovať položku",
+            "untake_item_failed": "Nepodarilo sa zrušiť rezerváciu",
+            "delete_list_failed": "Nepodarilo sa vymazať zoznam",
+            "add_item_failed": "Nepodarilo sa pridať položku"
+        }
     },
     "profile": {
         "title": "Profil",
@@ -93,7 +103,10 @@
             "link_placeholder": "https://priklad.sk/produkt",
             "link_help": "Pridajte odkaz na stránku produktu.",
             "submit": "Pridať položku",
-            "submitting": "Pridávam..."
+            "submitting": "Pridávam...",
+            "errors": {
+                "content_required": "Popis položky je povinný"
+            }
         },
         "create_list": {
             "title": "Vytvoriť nový zoznam",

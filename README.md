@@ -215,10 +215,6 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 
 ### 📋 TODO
 
-- improve speed of clicking on items (dont wait for backend)
-poriešiť user name - aby zmizli z kódu
-zdieľanie, keď bude viac užívateľov s tým istým menom
-
 - API LOADING PERFORMANCE
 
 - Create test suite 
