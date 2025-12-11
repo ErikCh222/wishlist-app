@@ -4,7 +4,7 @@ import Modal from './Modal';
 import EmojiPicker from './EmojiPicker';
 import { Button, Input, Alert } from './ui';
 
-const AddItemModal = ({ isOpen, onClose, onItemAdded, listId, listsAPI }) => {
+const AddItemModal = ({ isOpen, onClose, onItemAdded, listId, listsAPI, ...props }) => {
     const { t } = useTranslation();
     const [formData, setFormData] = useState({
         content: '',
@@ -32,24 +32,47 @@ const AddItemModal = ({ isOpen, onClose, onItemAdded, listId, listsAPI }) => {
         setError('');
 
         if (!formData.content.trim()) {
-            setError('Item content is required');
+            setError(t('modals.add_item.errors.content_required'));
             return;
         }
 
-        setLoading(true);
+        const tempId = `temp-${Date.now()}`;
+        const tempItem = {
+            id: tempId,
+            content: formData.content,
+            link: formData.link || null,
+            is_completed: false,
+            taken_by: null,
+            created_at: new Date().toISOString()
+        };
+
+        // Optimistic update
+        onItemAdded(tempItem);
+
+        // Close modal immediately
+        handleClose();
+
         try {
+            // Perform actual API call
             const newItem = await listsAPI.addItem(listId, {
                 content: formData.content,
                 link: formData.link || null
             });
-            setFormData({ content: '', link: '' });
-            onItemAdded(newItem);
-            onClose();
+
+            // Replace temp item with real item
+            if (props.onItemReplace) {
+                props.onItemReplace(tempId, newItem);
+            }
         } catch (err) {
-            setError(err.response?.data?.detail || 'Failed to add item');
             console.error('Add item error:', err);
-        } finally {
-            setLoading(false);
+            // Remove the optimistic item
+            if (props.onItemRemoveLocal) {
+                props.onItemRemoveLocal(tempId);
+            }
+            // Notify parent of error since modal is closed
+            if (props.onError) {
+                props.onError(err.response?.data?.detail || t('list_detail.errors.add_item_failed'));
+            }
         }
     };
 

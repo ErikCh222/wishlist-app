@@ -32,7 +32,7 @@
         "shared_lists": "Zdieľané so mnou",
         "empty_shared_lists": "Neboli s vami zdieľané žiadne zoznamy.",
         "featured_lists": "Odporúčané zoznamy",
-        "items": "položiek",
+        "items": "položky",
         "empty_featured": "Žiadne zoznamy nie sú k dispozícii.",
         "no_description": "Žiadny popis"
     },
@@ -41,7 +41,7 @@
         "edit": "Upraviť",
         "share": "Zdieľať",
         "delete": "Vymazať",
-        "items_count": "položiek",
+        "items_count": "položky",
         "add_item": "Pridať položku",
         "add_first_item": "Pridajte svoju prvú položku",
         "no_items_title": "Zatiaľ nemáte žiadne položky",
@@ -53,14 +53,25 @@
         "delete_item_confirm_title": "Vymazať položku",
         "delete_item_confirm_msg": "Ste si istý, že chcete vymazať túto položku?",
         "delete_list_confirm_title": "Vymazať zoznam",
-        "delete_list_confirm_msg": "Ste si istý, že chcete vymazať tento zoznam? Táto akcia je nevratná."
+        "delete_list_confirm_msg": "Ste si istý, že chcete vymazať tento zoznam? Táto akcia je nevratná.",
+        "list_not_found": "Zoznam nebol nájdený",
+        "errors": {
+            "load_failed": "Nepodarilo sa načítať detaily zoznamu",
+            "update_item_failed": "Nepodarilo sa aktualizovať položku",
+            "delete_item_failed": "Nepodarilo sa vymazať položku",
+            "update_list_failed": "Nepodarilo sa aktualizovať detaily zoznamu",
+            "take_item_failed": "Nepodarilo sa rezervovať položku",
+            "untake_item_failed": "Nepodarilo sa zrušiť rezerváciu",
+            "delete_list_failed": "Nepodarilo sa vymazať zoznam",
+            "add_item_failed": "Nepodarilo sa pridať položku"
+        }
     },
     "profile": {
         "title": "Profil",
         "stats": {
             "created": "Vytvorené zoznamy",
             "taken": "Rezervované položky",
-            "collaborations": "Spolupráce"
+            "collaborations": "Zdieľané so mnou"
         },
         "personal_info": "Osobné údaje",
         "username": "Používateľské meno",
@@ -92,7 +103,10 @@
             "link_placeholder": "https://priklad.sk/produkt",
             "link_help": "Pridajte odkaz na stránku produktu.",
             "submit": "Pridať položku",
-            "submitting": "Pridávam..."
+            "submitting": "Pridávam...",
+            "errors": {
+                "content_required": "Popis položky je povinný"
+            }
         },
         "create_list": {
             "title": "Vytvoriť nový zoznam",
@@ -110,12 +124,29 @@
             "share_link_section": "Zdieľať cez odkaz",
             "share_link_desc": "Povoliť komukoľvek s odkazom zobraziť tento zoznam",
             "copy": "Kopírovať",
-            "collaborators_section": "Spolupracovníci",
-            "collaborators_desc": "Spolupracovníci môžu prezerať a upravovať položky v tomto zozname.",
-            "add_placeholder": "Zadajte meno alebo email",
+            "collaborators_section": "Zdieľať s",
+            "collaborators_desc": "Osoby s prístupom k zoznamu",
+            "add_placeholder": "Zadajte email",
             "add_button": "Pridať",
-            "no_collaborators": "Zatiaľ žiadni spolupracovníci.",
-            "remove": "Odstrániť"
+            "no_collaborators": "Tento zoznam zatiaľ nie je zdieľaný so žiadnymi osobami.",
+            "remove": "Odstrániť",
+            "success_visibility": "Viditeľnosť bola úspešne aktualizovaná",
+            "error_visibility": "Nepodarilo sa aktualizovať viditeľnosť",
+            "success_collaborator_add": "Osoba bola úspešne pridaná",
+            "error_collaborator_add": "Nepodarilo sa pridať túto osobu",
+            "confirm_remove_collaborator": "Naozaj chcete odobrať túto osobu?",
+            "success_collaborator_remove": "Osoba bola úspešne odobraná",
+            "error_collaborator_remove": "Nepodarilo sa odobrať túto osobu",
+            "success_link_copied": "Odkaz skopírovaný do schránky!",
+            "success_share_link_enabled": "Zdieľanie odkazom povolené",
+            "success_share_link_disabled": "Zdieľanie odkazom zakázané",
+            "error_share_link": "Nepodarilo sa aktualizovať nastavenia zdieľania",
+            "errors": {
+                "user_not_found": "Používateľ nebol nájdený",
+                "self_collaborator": "Nemôžete pridať sami seba ako spolupracovníka",
+                "already_collaborator": "Používateľ už je spolupracovníkom",
+                "invalid_role": "Neplatná rola"
+            }
         },
         "common": {
             "cancel": "Zrušiť",

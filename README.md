@@ -212,24 +212,10 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 3. **Frontend:**
    - Add Google sign-in button that redirects to `/accounts/google/login/`
 
-## Current Status
-
-### ✅ Implemented
-- Complete database schema with User, Lists, Items, Follows
-- Django admin interface for all models
-- REST API with DRF
-- Emoji support
-- Token-based authentication
-- Email/password login and registration
-- React frontend with routing
-- Tailwind CSS styling
-- Dashboard, Login, Signup pages
-
-### 🔄 In Progress
 
 ### 📋 TODO
 
-- Improve UI -  color consistency on other pages - color scheme 
+- API LOADING PERFORMANCE
 
 - Create test suite 
 
@@ -238,7 +224,7 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 -- add some generic GDPR ask at the beggining? - doesn't do anything 
 - footer (copyright, contact, etc.) 
 
-
+- Improve UI -  color consistency on other pages - color scheme 
 - Google OAuth integration
 
 - item ordering (drag and drop) 
@@ -253,6 +239,7 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 - votable lists ? (show feature request list)
 - Rework Authentication mechanism - change to JWT. - or just use session expiration
 - People page - find and add friends (import from somewhere) 
+- Family zone? 
 - List item link inforamtion gathering (photo, price, etc.) (MAYBE later now it is quite shit) - adding photo (show just smaller icon - and detials on item)
 
 

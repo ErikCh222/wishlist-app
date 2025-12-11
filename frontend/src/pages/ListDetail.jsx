@@ -10,6 +10,7 @@ import AuthModal from '../components/AuthModal';
 import ProfileDropdown from '../components/ProfileDropdown';
 import EmojiPicker from '../components/EmojiPicker';
 import { Button, Alert, Input } from '../components/ui';
+import ReservationBadge from '../components/ReservationBadge';
 
 const ListDetail = () => {
     const { id } = useParams();
@@ -74,7 +75,7 @@ const ListDetail = () => {
             if (!isAuthenticated && (err.response?.status === 401 || err.response?.status === 403)) {
                 navigate('/dashboard');
             } else {
-                setError('Failed to load list details');
+                setError(t('list_detail.errors.load_failed'));
                 console.error(err);
             }
         } finally {
@@ -84,6 +85,14 @@ const ListDetail = () => {
 
     const handleItemAdded = (newItem) => {
         setItems([...items, newItem]);
+    };
+
+    const handleItemReplace = (tempId, newItem) => {
+        setItems(current => current.map(item => item.id === tempId ? newItem : item));
+    };
+
+    const handleItemRemoveLocal = (itemId) => {
+        setItems(current => current.filter(item => item.id !== itemId));
     };
 
     const handleEditItem = async (itemId) => {
@@ -100,7 +109,7 @@ const ListDetail = () => {
             setEditContent('');
             setEditLink('');
         } catch (err) {
-            setError('Failed to update item');
+            setError(t('list_detail.errors.update_item_failed'));
             console.error(err);
         }
     };
@@ -121,7 +130,7 @@ const ListDetail = () => {
             setItems(items.filter(item => item.id !== itemId));
             setConfirmModal({ isOpen: false, title: '', message: '', onConfirm: () => { } });
         } catch (err) {
-            setError('Failed to delete item');
+            setError(t('list_detail.errors.delete_item_failed'));
             console.error(err);
             setConfirmModal(prev => ({ ...prev, loading: false }));
         }
@@ -129,13 +138,21 @@ const ListDetail = () => {
 
     const handleToggleComplete = async (item) => {
         if (!isEditor) return;
+
+        // Optimistic update
+        const originalItem = item;
+        const updatedItem = { ...item, is_completed: !item.is_completed };
+        setItems(items.map(i => i.id === item.id ? updatedItem : i));
+
         try {
-            const updatedItem = await itemsAPI.updateItem(item.id, {
+            await itemsAPI.updateItem(item.id, {
                 is_completed: !item.is_completed
             });
-            setItems(items.map(i => i.id === item.id ? updatedItem : i));
+            // No need to update state again if consistent, but could do to ensure sync
         } catch (err) {
-            setError('Failed to update item');
+            // Revert on failure
+            setItems(items.map(i => i.id === item.id ? originalItem : i));
+            setError(t('list_detail.errors.update_item_failed'));
             console.error(err);
         }
     };
@@ -175,7 +192,7 @@ const ListDetail = () => {
             setList({ ...list, ...updatedList });
             setIsEditingList(false);
         } catch (err) {
-            setError('Failed to update list details');
+            setError(t('list_detail.errors.update_list_failed'));
             console.error(err);
         }
     };
@@ -189,21 +206,55 @@ const ListDetail = () => {
             setShowAuthModal(true);
             return;
         }
+
+        // Optimistic update
+        const originalItems = [...items];
+        const itemIndex = items.findIndex(i => i.id === itemId);
+        if (itemIndex === -1) return;
+
+        const optimisticItem = {
+            ...items[itemIndex],
+            taken_by: user // Assume current user took it
+        };
+
+        const newItems = [...items];
+        newItems[itemIndex] = optimisticItem;
+        setItems(newItems);
+
         try {
             const updatedItem = await itemsAPI.takeItem(itemId);
-            setItems(items.map(i => i.id === itemId ? updatedItem : i));
+            // Replace with actual server response to ensure consistency (e.g. timestamp differences)
+            setItems(currentItems => currentItems.map(i => i.id === itemId ? updatedItem : i));
         } catch (err) {
-            setError('Failed to take item');
+            // Revert interaction
+            setItems(originalItems);
+            setError(t('list_detail.errors.take_item_failed'));
             console.error(err);
         }
     };
 
     const handleUntakeItem = async (itemId) => {
+        // Optimistic update
+        const originalItems = [...items];
+        const itemIndex = items.findIndex(i => i.id === itemId);
+        if (itemIndex === -1) return;
+
+        const optimisticItem = {
+            ...items[itemIndex],
+            taken_by: null
+        };
+
+        const newItems = [...items];
+        newItems[itemIndex] = optimisticItem;
+        setItems(newItems);
+
         try {
             const updatedItem = await itemsAPI.untakeItem(itemId);
-            setItems(items.map(i => i.id === itemId ? updatedItem : i));
+            setItems(currentItems => currentItems.map(i => i.id === itemId ? updatedItem : i));
         } catch (err) {
-            setError('Failed to untake item');
+            // Revert interaction
+            setItems(originalItems);
+            setError(t('list_detail.errors.untake_item_failed'));
             console.error(err);
         }
     };
@@ -224,7 +275,7 @@ const ListDetail = () => {
             navigate('/dashboard');
         } catch (err) {
             console.error('Delete failed:', err);
-            setError(err.response?.data?.error || 'Failed to delete list');
+            setError(err.response?.data?.error || t('list_detail.errors.delete_list_failed'));
             setConfirmModal({ isOpen: false, title: '', message: '', onConfirm: () => { } });
         }
     };
@@ -244,7 +295,7 @@ const ListDetail = () => {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800">
                 <div className="text-center">
-                    <h2 className="text-2xl font-bold text-neutral-700 dark:text-neutral-300 mb-4">List not found</h2>
+                    <h2 className="text-2xl font-bold text-neutral-700 dark:text-neutral-300 mb-4">{t('list_detail.list_not_found')}</h2>
                     <Button variant="primary" onClick={() => navigate('/dashboard')}>
                         {t('list_detail.back_to_dashboard')}
                     </Button>
@@ -514,13 +565,7 @@ const ListDetail = () => {
                                                                 {t('list_detail.untake')}
                                                             </Button>
                                                         ) : (
-                                                            <span className="text-sm text-neutral-500 dark:text-neutral-400 italic bg-neutral-100 dark:bg-neutral-700 px-2 py-1 rounded">
-                                                                {t('list_detail.taken_by')} {
-                                                                    item.taken_by.first_name && item.taken_by.last_name
-                                                                        ? `${item.taken_by.first_name} ${item.taken_by.last_name}`
-                                                                        : item.taken_by.email
-                                                                }
-                                                            </span>
+                                                            <ReservationBadge user={item.taken_by} isOwner={false} />
                                                         )
                                                     ) : (
                                                         <Button
@@ -535,13 +580,9 @@ const ListDetail = () => {
 
                                                 {/* Owner View of Taken Status */}
                                                 {isOwner && item.taken_by && (
-                                                    <span className="text-sm text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/30 px-2 py-1 rounded mr-2" title="This item has been taken">
-                                                        {t('list_detail.taken_by')} {
-                                                            item.taken_by.first_name && item.taken_by.last_name
-                                                                ? `${item.taken_by.first_name} ${item.taken_by.last_name}`
-                                                                : item.taken_by.email
-                                                        }
-                                                    </span>
+                                                    <div className="mr-2">
+                                                        <ReservationBadge user={item.taken_by} isOwner={true} />
+                                                    </div>
                                                 )}
 
                                                 {/* Edit/Delete Actions (Owner only) */}
@@ -582,6 +623,9 @@ const ListDetail = () => {
                 isOpen={showAddModal}
                 onClose={() => setShowAddModal(false)}
                 onItemAdded={handleItemAdded}
+                onItemReplace={handleItemReplace}
+                onItemRemoveLocal={handleItemRemoveLocal}
+                onError={(msg) => setError(msg)}
                 listId={id}
                 listsAPI={listsAPI}
             />

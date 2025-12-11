@@ -129,7 +129,7 @@ class ListViewSet(viewsets.ModelViewSet):
             from users.models import User
             # Try to find user by username or email
             user = User.objects.filter(
-                models.Q(username=user_identifier) | models.Q(email=user_identifier)
+                models.Q(email=user_identifier)
             ).first()
             
             if not user:

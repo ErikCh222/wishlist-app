@@ -20,18 +20,30 @@ export const getErrorMessage = (errorData, t) => {
         // Check password errors
         if (errorData.password) {
             const passErr = Array.isArray(errorData.password) ? errorData.password[0] : errorData.password;
-            if (passErr.toLowerCase().includes('required')) return t('modals.auth.errors.password_required');
-            if (passErr.toLowerCase().includes('short')) return t('modals.auth.errors.password_too_short');
-            if (passErr.toLowerCase().includes('common')) return t('modals.auth.errors.password_too_common');
-            if (passErr.toLowerCase().includes('similar')) return t('modals.auth.errors.password_too_similar');
-            if (passErr.toLowerCase().includes('numeric')) return t('modals.auth.errors.password_entirely_numeric');
-            return passErr;
+            return getPasswordError(passErr);
         }
 
-        // Return first available error
-        const messages = Object.values(errorData).flat();
-        return messages.length > 0 ? messages[0] : t('modals.auth.errors.generic');
+        if (errorData.password1) {
+            const passErr = Array.isArray(errorData.password1) ? errorData.password1[0] : errorData.password1;
+            return getPasswordError(passErr);
+        }
+
+        if (errorData.password2) {
+            const passErr = Array.isArray(errorData.password2) ? errorData.password2[0] : errorData.password2;
+            return getPasswordError(passErr);
+        }
+
+        return t('modals.auth.errors.generic');
     }
 
     return t('modals.auth.errors.generic');
+
+    function getPasswordError(passErr) {
+        if (passErr.toLowerCase().includes('required')) return t('modals.auth.errors.password_required');
+        if (passErr.toLowerCase().includes('short')) return t('modals.auth.errors.password_too_short');
+        if (passErr.toLowerCase().includes('common')) return t('modals.auth.errors.password_too_common');
+        if (passErr.toLowerCase().includes('similar')) return t('modals.auth.errors.password_too_similar');
+        if (passErr.toLowerCase().includes('numeric')) return t('modals.auth.errors.password_entirely_numeric');
+        return passErr;
+    }
 };
