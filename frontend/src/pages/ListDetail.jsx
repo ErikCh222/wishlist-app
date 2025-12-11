@@ -10,6 +10,7 @@ import AuthModal from '../components/AuthModal';
 import ProfileDropdown from '../components/ProfileDropdown';
 import EmojiPicker from '../components/EmojiPicker';
 import { Button, Alert, Input } from '../components/ui';
+import ReservationBadge from '../components/ReservationBadge';
 
 const ListDetail = () => {
     const { id } = useParams();
@@ -514,13 +515,7 @@ const ListDetail = () => {
                                                                 {t('list_detail.untake')}
                                                             </Button>
                                                         ) : (
-                                                            <span className="text-sm text-neutral-500 dark:text-neutral-400 italic bg-neutral-100 dark:bg-neutral-700 px-2 py-1 rounded">
-                                                                {t('list_detail.taken_by')} {
-                                                                    item.taken_by.first_name && item.taken_by.last_name
-                                                                        ? `${item.taken_by.first_name} ${item.taken_by.last_name}`
-                                                                        : item.taken_by.email
-                                                                }
-                                                            </span>
+                                                            <ReservationBadge user={item.taken_by} isOwner={false} />
                                                         )
                                                     ) : (
                                                         <Button
@@ -535,13 +530,9 @@ const ListDetail = () => {
 
                                                 {/* Owner View of Taken Status */}
                                                 {isOwner && item.taken_by && (
-                                                    <span className="text-sm text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/30 px-2 py-1 rounded mr-2" title="This item has been taken">
-                                                        {t('list_detail.taken_by')} {
-                                                            item.taken_by.first_name && item.taken_by.last_name
-                                                                ? `${item.taken_by.first_name} ${item.taken_by.last_name}`
-                                                                : item.taken_by.email
-                                                        }
-                                                    </span>
+                                                    <div className="mr-2">
+                                                        <ReservationBadge user={item.taken_by} isOwner={true} />
+                                                    </div>
                                                 )}
 
                                                 {/* Edit/Delete Actions (Owner only) */}

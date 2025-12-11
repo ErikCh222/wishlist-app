@@ -215,12 +215,6 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 
 ### 📋 TODO
 
-- Fixnuť zobrazenie rezervovanych položiek
-- Položiek -> po/vložky
-- fixnúť dátum narodenia pri registrácii
-- pri zdieľaní linku skúsiť pozrieť náhľadový obrázok
-- fixnúť názov "frontend" pri načítavaní stánky
-- pri zdieľaní premenovať Spoluprovníkov napr. na "Zdieľať s" alebo pod.
 - improve speed of clicking on items (dont wait for backend)
 poriešiť user name - aby zmizli z kódu
 zdieľanie, keď bude viac užívateľov s tým istým menom
@@ -249,6 +243,7 @@ zdieľanie, keď bude viac užívateľov s tým istým menom
 - votable lists ? (show feature request list)
 - Rework Authentication mechanism - change to JWT. - or just use session expiration
 - People page - find and add friends (import from somewhere) 
+- Family zone? 
 - List item link inforamtion gathering (photo, price, etc.) (MAYBE later now it is quite shit) - adding photo (show just smaller icon - and detials on item)
 
 
