@@ -244,7 +244,7 @@ const ListDetail = () => {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800">
                 <div className="text-center">
-                    <h2 className="text-2xl font-bold text-neutral-700 dark:text-neutral-300 mb-4">List not found</h2>
+                    <h2 className="text-2xl font-bold text-neutral-700 dark:text-neutral-300 mb-4">{t('list_detail.list_not_found')}</h2>
                     <Button variant="primary" onClick={() => navigate('/dashboard')}>
                         {t('list_detail.back_to_dashboard')}
                     </Button>

@@ -212,24 +212,20 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 3. **Frontend:**
    - Add Google sign-in button that redirects to `/accounts/google/login/`
 
-## Current Status
-
-### ✅ Implemented
-- Complete database schema with User, Lists, Items, Follows
-- Django admin interface for all models
-- REST API with DRF
-- Emoji support
-- Token-based authentication
-- Email/password login and registration
-- React frontend with routing
-- Tailwind CSS styling
-- Dashboard, Login, Signup pages
-
-### 🔄 In Progress
 
 ### 📋 TODO
 
-- Improve UI -  color consistency on other pages - color scheme 
+- Fixnuť zobrazenie rezervovanych položiek
+- Položiek -> po/vložky
+- fixnúť dátum narodenia pri registrácii
+- pri zdieľaní linku skúsiť pozrieť náhľadový obrázok
+- fixnúť názov "frontend" pri načítavaní stánky
+- pri zdieľaní premenovať Spoluprovníkov napr. na "Zdieľať s" alebo pod.
+- improve speed of clicking on items (dont wait for backend)
+poriešiť user name - aby zmizli z kódu
+zdieľanie, keď bude viac užívateľov s tým istým menom
+
+- API LOADING PERFORMANCE
 
 - Create test suite 
 
@@ -238,7 +234,7 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 -- add some generic GDPR ask at the beggining? - doesn't do anything 
 - footer (copyright, contact, etc.) 
 
-
+- Improve UI -  color consistency on other pages - color scheme 
 - Google OAuth integration
 
 - item ordering (drag and drop) 

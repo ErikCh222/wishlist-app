@@ -43,14 +43,14 @@ const Drawer = ({ isOpen, onClose, children }) => {
                 {/* Drag Handle */}
                 <div className="absolute top-3 left-1/2 transform -translate-x-1/2 w-12 h-1.5 bg-gray-300 dark:bg-neutral-600 rounded-full cursor-pointer" onClick={onClose} />
 
-                {/* Close Button (Optional, can rely on backdrop/handle) */}
+                {/* Close Button (Optional, can rely on backdrop/handle)
                 <button
                     onClick={onClose}
                     className="absolute top-4 right-4 text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:hover:text-neutral-300 text-2xl leading-none"
                     aria-label="Close"
                 >
                     ×
-                </button>
+                </button> */}
 
                 {/* Content */}
                 <div className="mt-6">

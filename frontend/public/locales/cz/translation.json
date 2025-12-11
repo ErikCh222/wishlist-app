@@ -33,7 +33,7 @@
         "empty_shared_lists": "Nebyly s vámi sdíleny žádné seznamy.",
         "featured_lists": "Doporučené seznamy přání",
         "empty_featured": "Žádné seznamy nejsou k dispozici.",
-        "items": "položek",
+        "items": "položky",
         "no_description": "Žádný popis"
     },
     "list_detail": {
@@ -41,7 +41,7 @@
         "edit": "Upravit",
         "share": "Sdílet",
         "delete": "Smazat",
-        "items_count": "položek",
+        "items_count": "položky",
         "add_item": "Přidat položku",
         "add_first_item": "Přidejte svou první položku",
         "no_items_title": "Zatím žádné položky",
@@ -53,7 +53,8 @@
         "delete_item_confirm_title": "Smazat položku",
         "delete_item_confirm_msg": "Opravdu chcete smazat tuto položku?",
         "delete_list_confirm_title": "Smazat seznam",
-        "delete_list_confirm_msg": "Opravdu chcete smazat tento seznam? Tato akce je nevratná."
+        "delete_list_confirm_msg": "Opravdu chcete smazat tento seznam? Tato akce je nevratná.",
+        "list_not_found": "Seznam nenalezen"
     },
     "profile": {
         "title": "Profil",
@@ -112,10 +113,27 @@
             "copy": "Kopírovat",
             "collaborators_section": "Spolupracovníci",
             "collaborators_desc": "Spolupracovníci mohou prohlížet a upravovat položky v tomto seznamu.",
-            "add_placeholder": "Zadejte jméno nebo email",
+            "add_placeholder": "Zadejte email",
             "add_button": "Přidat",
             "no_collaborators": "Zatím žádní spolupracovníci.",
-            "remove": "Odstranit"
+            "remove": "Odstranit",
+            "success_visibility": "Viditelnost byla úspěšně aktualizována",
+            "error_visibility": "Nepodařilo se aktualizovat viditelnost",
+            "success_collaborator_add": "Spolupracovník byl úspěšně přidán",
+            "error_collaborator_add": "Nepodařilo se přidat spolupracovníka",
+            "confirm_remove_collaborator": "Opravdu chcete odebrat tohoto spolupracovníka?",
+            "success_collaborator_remove": "Spolupracovník byl úspěšně odebrán",
+            "error_collaborator_remove": "Nepodařilo se odebrat spolupracovníka",
+            "success_link_copied": "Odkaz zkopírován do schránky!",
+            "success_share_link_enabled": "Sdílení odkazem povoleno",
+            "success_share_link_disabled": "Sdílení odkazem zakázáno",
+            "error_share_link": "Nepodařilo se aktualizovat nastavení sdílení",
+            "errors": {
+                "user_not_found": "Uživatel nenalezen",
+                "self_collaborator": "Nemůžete přidat sami sebe jako spolupracovníka",
+                "already_collaborator": "Uživatel již je spolupracovníkem",
+                "invalid_role": "Neplatná role"
+            }
         },
         "common": {
             "cancel": "Zrušit",

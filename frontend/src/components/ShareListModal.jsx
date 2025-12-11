@@ -31,9 +31,9 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
         try {
             const updatedList = await listsAPI.updateList(list.id, { visibility: newVisibility });
             onUpdate(updatedList);
-            setSuccess('Visibility updated successfully');
+            setSuccess(t('modals.share_list.success_visibility'));
         } catch (err) {
-            setError('Failed to update visibility');
+            setError(t('modals.share_list.error_visibility'));
             setVisibility(list.visibility); // Revert on error
         } finally {
             setLoading(false);
@@ -58,19 +58,31 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
             const updatedCollaborators = [...collaborators, newCollaborator];
             setCollaborators(updatedCollaborators);
             setCollaboratorInput('');
-            setSuccess('Collaborator added successfully');
+            setSuccess(t('modals.share_list.success_collaborator_add'));
 
             // Notify parent
             onUpdate({ ...list, collaborators: updatedCollaborators });
         } catch (err) {
-            setError(err.response?.data?.error || 'Failed to add collaborator');
+            const errorMsg = err.response?.data?.error;
+            let finalError = t('modals.share_list.error_collaborator_add');
+
+            if (errorMsg) {
+                const lowerMsg = errorMsg.toLowerCase();
+                if (lowerMsg.includes('user not found')) finalError = t('modals.share_list.errors.user_not_found');
+                else if (lowerMsg.includes('cannot add yourself')) finalError = t('modals.share_list.errors.self_collaborator');
+                else if (lowerMsg.includes('already a collaborator')) finalError = t('modals.share_list.errors.already_collaborator');
+                else if (lowerMsg.includes('invalid role')) finalError = t('modals.share_list.errors.invalid_role');
+                else finalError = errorMsg; // Fallback to backend message
+            }
+
+            setError(finalError);
         } finally {
             setLoading(false);
         }
     };
 
     const handleRemoveCollaborator = async (userId) => {
-        if (!confirm('Are you sure you want to remove this collaborator?')) return;
+        if (!confirm(t('modals.share_list.confirm_remove_collaborator'))) return;
 
         setLoading(true);
         setError('');
@@ -82,12 +94,12 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
             // Update local state
             const updatedCollaborators = collaborators.filter(c => c.user.id !== userId);
             setCollaborators(updatedCollaborators);
-            setSuccess('Collaborator removed successfully');
+            setSuccess(t('modals.share_list.success_collaborator_remove'));
 
             // Notify parent
             onUpdate({ ...list, collaborators: updatedCollaborators });
         } catch (err) {
-            setError('Failed to remove collaborator');
+            setError(t('modals.share_list.error_collaborator_remove'));
         } finally {
             setLoading(false);
         }
@@ -96,7 +108,7 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
     const copyLink = () => {
         const url = `${window.location.origin}/join/${list.share_token}`;
         navigator.clipboard.writeText(url);
-        setSuccess('Link copied to clipboard!');
+        setSuccess(t('modals.share_list.success_link_copied'));
         setTimeout(() => setSuccess(''), 3000);
     };
 
@@ -108,9 +120,9 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
         try {
             const updatedList = await listsAPI.updateList(list.id, { share_link_enabled: enabled });
             onUpdate(updatedList);
-            setSuccess(enabled ? 'Share link enabled' : 'Share link disabled');
+            setSuccess(enabled ? t('modals.share_list.success_share_link_enabled') : t('modals.share_list.success_share_link_disabled'));
         } catch (err) {
-            setError('Failed to update share link settings');
+            setError(t('modals.share_list.error_share_link'));
         } finally {
             setLoading(false);
         }
@@ -118,7 +130,7 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={t('modals.share_list.title')}>
-            <div className="space-y-6">
+            <div className="space-y-4">
                 {error && <Alert variant="error">{error}</Alert>}
                 {success && <Alert variant="success">{success}</Alert>}
 
@@ -178,12 +190,9 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
                 {/* Collaborators Section */}
                 <div>
                     <h4 className="text-lg font-semibold mb-2 text-neutral-800 dark:text-neutral-100">{t('modals.share_list.collaborators_section')}</h4>
-                    <p className="text-sm text-neutral-600 dark:text-neutral-400 mb-4">
-                        {t('modals.share_list.collaborators_desc')}
-                    </p>
 
                     {/* Add Collaborator Form */}
-                    <form onSubmit={handleAddCollaborator} className="flex gap-2 mb-4 items-start">
+                    <form onSubmit={handleAddCollaborator} className="flex gap-2 items-start">
                         <div className="flex-1 space-y-2">
                             <Input
                                 placeholder={t('modals.share_list.add_placeholder')}
@@ -207,8 +216,13 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
                         </Button>
                     </form>
 
-                    {/* Collaborators List */}
+                    <hr className="border-neutral-200 dark:border-neutral-400" />
+                </div>
+                {/* Collaborators List */}
+                <div>
+                    <h4 className="text-lg font-semibold mb-2 text-neutral-800 dark:text-neutral-100">{t('modals.share_list.collaborators_desc')}</h4>
                     <div className="space-y-2">
+
                         {collaborators.length === 0 ? (
                             <p className="text-neutral-500 dark:text-neutral-400 text-sm italic">{t('modals.share_list.no_collaborators')}</p>
                         ) : (

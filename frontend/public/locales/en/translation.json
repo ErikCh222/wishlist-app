@@ -53,7 +53,8 @@
         "delete_item_confirm_title": "Delete Item",
         "delete_item_confirm_msg": "Are you sure you want to delete this item?",
         "delete_list_confirm_title": "Delete Wishlist",
-        "delete_list_confirm_msg": "Are you sure you want to delete this wishlist? This action cannot be undone."
+        "delete_list_confirm_msg": "Are you sure you want to delete this wishlist? This action cannot be undone.",
+        "list_not_found": "List not found"
     },
     "profile": {
         "title": "Profile",
@@ -112,10 +113,27 @@
             "copy": "Copy",
             "collaborators_section": "Collaborators",
             "collaborators_desc": "Collaborators can view and edit items in this list.",
-            "add_placeholder": "Enter username or email",
+            "add_placeholder": "Enter email",
             "add_button": "Add",
             "no_collaborators": "No collaborators yet.",
-            "remove": "Remove"
+            "remove": "Remove",
+            "success_visibility": "Visibility updated successfully",
+            "error_visibility": "Failed to update visibility",
+            "success_collaborator_add": "Collaborator added successfully",
+            "error_collaborator_add": "Failed to add collaborator",
+            "confirm_remove_collaborator": "Are you sure you want to remove this collaborator?",
+            "success_collaborator_remove": "Collaborator removed successfully",
+            "error_collaborator_remove": "Failed to remove collaborator",
+            "success_link_copied": "Link copied to clipboard!",
+            "success_share_link_enabled": "Share link enabled",
+            "success_share_link_disabled": "Share link disabled",
+            "error_share_link": "Failed to update share link settings",
+            "errors": {
+                "user_not_found": "User not found",
+                "self_collaborator": "You cannot add yourself as a collaborator",
+                "already_collaborator": "User is already a collaborator",
+                "invalid_role": "Invalid role selected"
+            }
         },
         "common": {
             "cancel": "Cancel",
