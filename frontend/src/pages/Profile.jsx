@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { usersAPI, listsAPI, itemsAPI } from '../services/api';
@@ -184,13 +184,7 @@ const Profile = () => {
     };
 
     if (!user) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800">
-                <div className="text-center">
-                    <p className="text-neutral-600 dark:text-neutral-400">Please log in to view your profile</p>
-                </div>
-            </div>
-        );
+        return <Navigate to="/dashboard" replace />;
     }
 
     return (

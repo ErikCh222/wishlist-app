@@ -206,7 +206,7 @@ const Dashboard = () => {
             </div>
 
             {/* Main Content */}
-            <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 ${isPreviewMode ? 'blur-[1px] pointer-events-none select-none' : ''}`}>
+            <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 ${isPreviewMode ? 'blur-[1px] pointer-events-none' : ''}`}>
                 {error && <Alert variant="error" className="mb-4">{error}</Alert>}
 
                 {/* Create Button */}

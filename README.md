@@ -215,7 +215,12 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 
 ### 📋 TODO
 
+- Feedback button can obstruct other buttons on the page (list page on mobile)
+- Make take action button foramted better on mobile 
+- date button can escape tab - formatting on mobile pohone
+
 - API LOADING PERFORMANCE
+   - reserve so it dont wait for request
 
 - Create test suite 
 
@@ -235,6 +240,7 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 - support profile picture? 
 
 
+- shopping list
 - Contribution feature (users can contribute to the wishlist item) 
 - votable lists ? (show feature request list)
 - Rework Authentication mechanism - change to JWT. - or just use session expiration

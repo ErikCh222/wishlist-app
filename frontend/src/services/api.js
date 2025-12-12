@@ -121,8 +121,8 @@ export const coreAPI = {
 
 // Lists API
 export const listsAPI = {
-    getLists: async () => {
-        const response = await api.get('/lists/');
+    getLists: async (config = {}) => {
+        const response = await api.get('/lists/', config);
         return response.data;
     },
 

@@ -3,7 +3,7 @@ from rest_framework import viewsets, permissions, status, serializers
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from lists.models import List, ListItem, ListCollaborator
-from api.serializers_lists import ListSerializer, ListItemSerializer, ListCollaboratorSerializer
+from api.serializers_lists import ListSerializer, ListSummarySerializer, ListItemSerializer, ListCollaboratorSerializer
 from api.permissions import IsListOwnerOrEditor
 
 
@@ -16,14 +16,27 @@ class ListViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         """Filter lists based on user permissions."""
         user = self.request.user
+        queryset = List.objects.all()
+        
+        # Optimizations
+        queryset = queryset.select_related('created_by')
+        queryset = queryset.prefetch_related('collaborators', 'collaborators__user')
+        queryset = queryset.annotate(items_count=models.Count('items'))
+
         if user.is_authenticated:
             # Show public lists + user's own lists + lists where user is collaborator
-            return List.objects.filter(
+            return queryset.filter(
                 models.Q(visibility='public') |
                 models.Q(created_by=user) |
                 models.Q(collaborators__user=user)
             ).distinct()
-        return List.objects.filter(visibility='public')
+        return queryset.filter(visibility='public')
+
+    def get_serializer_class(self):
+        """Return summary serializer for list view, full serializer for details."""
+        if self.action == 'list':
+            return ListSummarySerializer
+        return ListSerializer
     
     def retrieve(self, request, *args, **kwargs):
         """Allow retrieval of lists with share_link_enabled for anyone."""

@@ -30,7 +30,7 @@ const Input = ({
             <input
                 ref={inputRef}
                 type={type}
-                className={`w-full ${inputClass} ${className}`}
+                className={`w-full max-w-full min-w-0 ${inputClass} ${className}`}
                 required={required}
                 onFocus={handleFocus}
                 onBlur={handleBlur}

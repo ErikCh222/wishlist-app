@@ -25,9 +25,6 @@ class User(AbstractUser):
     # Note: first_name, last_name, is_active inherited from AbstractUser
     email = models.EmailField(unique=True)
 
-    USERNAME_FIELD = 'email'
-    REQUIRED_FIELDS = [] # Username is NOT required, email is USERNAME_FIELD so it's required by default
-    
     class Meta:
         db_table = 'users'
         verbose_name = 'User'
