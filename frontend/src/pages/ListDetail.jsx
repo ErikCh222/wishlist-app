@@ -436,7 +436,7 @@ const ListDetail = () => {
             </div>
 
             {/* Main Content */}
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24">
                 {error && <Alert variant="error" className="mb-4">{error}</Alert>}
 
                 {/* Add Item Button (Owner Only) */}

@@ -132,9 +132,7 @@ const Dashboard = () => {
 
     useEffect(() => {
         if (isAuthenticated) {
-            const controller = new AbortController();
-            fetchLists(controller.signal);
-            return () => controller.abort();
+            fetchLists();
         } else {
             // Show preview for unauthenticated users
             setLoading(false);
@@ -142,22 +140,16 @@ const Dashboard = () => {
         }
     }, [isAuthenticated]);
 
-    const fetchLists = async (signal) => {
+    const fetchLists = async () => {
         try {
-            const data = await listsAPI.getLists({ signal });
+            const data = await listsAPI.getLists();
             setLists(data);
             setError('');
         } catch (err) {
-            if (err.name === 'CanceledError' || err.code === 'ERR_CANCELED') {
-                console.log('Fetch canceled');
-                return;
-            }
             setError('Failed to load lists');
             console.error(err);
         } finally {
-            if (!signal?.aborted) {
-                setLoading(false);
-            }
+            setLoading(false);
         }
     };
 
@@ -214,7 +206,7 @@ const Dashboard = () => {
             </div>
 
             {/* Main Content */}
-            <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 ${isPreviewMode ? 'blur-[1px] pointer-events-none select-none' : ''}`}>
+            <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 ${isPreviewMode ? 'blur-[1px] pointer-events-none' : ''}`}>
                 {error && <Alert variant="error" className="mb-4">{error}</Alert>}
 
                 {/* Create Button */}
