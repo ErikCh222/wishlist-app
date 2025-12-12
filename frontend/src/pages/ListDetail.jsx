@@ -427,7 +427,7 @@ const ListDetail = () => {
                                         </svg>
                                     }
                                 >
-                                    <span className="hidden sm:inline">{t('list_detail.delete')}</span>
+                                    <span className="hidden sm:inline whitespace-nowrap">{t('list_detail.delete')}</span>
                                 </Button>
                             </div>
                         )}
