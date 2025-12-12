@@ -49,6 +49,7 @@
         "taken_by": "Rezervoval",
         "untake": "Zrušit rezervaci",
         "take": "Rezervovat",
+        "take_hint": "Rezervujte, aby ostatní věděli.",
         "release_item": "Uvolnit tuto položku",
         "delete_item_confirm_title": "Smazat položku",
         "delete_item_confirm_msg": "Opravdu chcete smazat tuto položku?",

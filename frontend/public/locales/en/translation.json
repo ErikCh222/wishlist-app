@@ -49,6 +49,7 @@
         "taken_by": "Taken by",
         "untake": "Untake",
         "take": "Take",
+        "take_hint": "Take this item so the owner knows you're getting it",
         "release_item": "Release this item",
         "delete_item_confirm_title": "Delete Item",
         "delete_item_confirm_msg": "Are you sure you want to delete this item?",
