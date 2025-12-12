@@ -132,7 +132,9 @@ const Dashboard = () => {
 
     useEffect(() => {
         if (isAuthenticated) {
-            fetchLists();
+            const controller = new AbortController();
+            fetchLists(controller.signal);
+            return () => controller.abort();
         } else {
             // Show preview for unauthenticated users
             setLoading(false);
@@ -140,16 +142,22 @@ const Dashboard = () => {
         }
     }, [isAuthenticated]);
 
-    const fetchLists = async () => {
+    const fetchLists = async (signal) => {
         try {
-            const data = await listsAPI.getLists();
+            const data = await listsAPI.getLists({ signal });
             setLists(data);
             setError('');
         } catch (err) {
+            if (err.name === 'CanceledError' || err.code === 'ERR_CANCELED') {
+                console.log('Fetch canceled');
+                return;
+            }
             setError('Failed to load lists');
             console.error(err);
         } finally {
-            setLoading(false);
+            if (!signal?.aborted) {
+                setLoading(false);
+            }
         }
     };
 

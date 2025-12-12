@@ -124,15 +124,18 @@ const ListDetail = () => {
     };
 
     const handleDeleteItem = async (itemId) => {
-        setConfirmModal(prev => ({ ...prev, loading: true }));
+        // Optimistic update
+        const originalItems = [...items];
+        setItems(items.filter(item => item.id !== itemId));
+        setConfirmModal({ isOpen: false, title: '', message: '', onConfirm: () => { } });
+
         try {
             await itemsAPI.deleteItem(itemId);
-            setItems(items.filter(item => item.id !== itemId));
-            setConfirmModal({ isOpen: false, title: '', message: '', onConfirm: () => { } });
         } catch (err) {
+            // Revert on failure
+            setItems(originalItems);
             setError(t('list_detail.errors.delete_item_failed'));
             console.error(err);
-            setConfirmModal(prev => ({ ...prev, loading: false }));
         }
     };
 
@@ -222,9 +225,7 @@ const ListDetail = () => {
         setItems(newItems);
 
         try {
-            const updatedItem = await itemsAPI.takeItem(itemId);
-            // Replace with actual server response to ensure consistency (e.g. timestamp differences)
-            setItems(currentItems => currentItems.map(i => i.id === itemId ? updatedItem : i));
+            await itemsAPI.takeItem(itemId);
         } catch (err) {
             // Revert interaction
             setItems(originalItems);
@@ -249,8 +250,7 @@ const ListDetail = () => {
         setItems(newItems);
 
         try {
-            const updatedItem = await itemsAPI.untakeItem(itemId);
-            setItems(currentItems => currentItems.map(i => i.id === itemId ? updatedItem : i));
+            await itemsAPI.untakeItem(itemId);
         } catch (err) {
             // Revert interaction
             setItems(originalItems);
