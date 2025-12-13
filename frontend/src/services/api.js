@@ -59,6 +59,14 @@ export const authAPI = {
         const response = await api.get('/users/me/');
         return response.data;
     },
+
+    googleLogin: async (code, redirectUri) => {
+        const response = await axios.post(`${API_BASE_URL}/auth/google/`, {
+            code,
+            redirect_uri: redirectUri,
+        });
+        return response.data;
+    },
 };
 
 // Users API

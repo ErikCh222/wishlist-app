@@ -194,8 +194,19 @@
                 "password_mismatch": "Passwords do not match",
                 "generic": "An unexpected error occurred",
                 "login_failed": "Invalid email or password"
-            }
+            },
+            "or_divider": "or",
+            "google_signin": "Sign in with Google",
+            "google_signup": "Sign up with Google",
+            "google_not_configured": "Google sign-in is not configured",
+            "google_cancelled": "Google sign-in was cancelled",
+            "google_error": "Failed to sign in with Google",
+            "google_processing": "Signing in with Google...",
+            "google_failed": "Sign-in Failed"
         }
+    },
+    "common": {
+        "back_to_home": "Back to Home"
     },
     "join_list": {
         "joining": "Joining list...",

@@ -194,8 +194,19 @@
                 "password_mismatch": "Hesla se neshodují",
                 "generic": "Vyskytla se neočekávaná chyba",
                 "login_failed": "Neplatný email nebo heslo"
-            }
+            },
+            "or_divider": "nebo",
+            "google_signin": "Přihlásit se přes Google",
+            "google_signup": "Registrovat se přes Google",
+            "google_not_configured": "Přihlášení přes Google není nakonfigurováno",
+            "google_cancelled": "Přihlášení přes Google bylo zrušeno",
+            "google_error": "Nepodařilo se přihlásit přes Google",
+            "google_processing": "Přihlašuji přes Google...",
+            "google_failed": "Přihlášení selhalo"
         }
+    },
+    "common": {
+        "back_to_home": "Zpět na domovskou stránku"
     },
     "join_list": {
         "joining": "Připojuji se k seznamu...",
