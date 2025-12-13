@@ -215,12 +215,12 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 
 ### 📋 TODO
 
-- Feedback button can obstruct other buttons on the page (list page on mobile)
-- Make take action button foramted better on mobile 
-- date button can escape tab - formatting on mobile pohone
-
+- keep alive ping on backend - every 30 seconds 
+- Add item button always visible
+- Forbid reserving done item
+- return logo to browser tab
 - API LOADING PERFORMANCE
-   - reserve so it dont wait for request
+   - minimise number of database calls
 
 - Create test suite 
 
