@@ -230,5 +230,21 @@
         "submit": "Odeslat zpětnou vazbu",
         "submitting": "Odosílám...",
         "error": "Nepodařilo se odeslat zpětnou vazbu. Zkuste to prosím znovu."
+    },
+    "footer": {
+        "hobby_project": "Hobby projekt",
+        "contact": "Kontakt",
+        "privacy_policy": "Ochrana soukromí"
+    },
+    "privacy": {
+        "title": "Ochrana osobních údajů",
+        "intro": "Vaše soukromí bereme vážně. Tato aplikace je hobby projekt a slouží k osobním účelům.",
+        "data_collection_title": "Jaké údaje shromažďujeme?",
+        "data_collection_text": "Shromažďujeme pouze údaje nezbytné pro funkčnost aplikace, jako je e-mailová adresa a vámi vytvořené seznamy.",
+        "usage_title": "Jak údaje používáme?",
+        "usage_text": "Údaje používáme výhradně k poskytování služby sdílení seznamů a vylepšování aplikace. Žádné údaje neprodáváme třetím stranám.",
+        "contact_title": "Kontakt",
+        "contact_text": "V případě dotazů nás můžete kontaktovat na",
+        "disclaimer": "Tento projekt je provozován jako soukromá iniciativa a není komerční službou zatím."
     }
 }

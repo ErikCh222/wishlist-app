@@ -230,5 +230,21 @@
         "submit": "Send Feedback",
         "submitting": "Sending...",
         "error": "Failed to submit feedback. Please try again."
+    },
+    "footer": {
+        "hobby_project": "Hobby Project",
+        "contact": "Contact",
+        "privacy_policy": "Privacy Policy"
+    },
+    "privacy": {
+        "title": "Privacy Policy",
+        "intro": "We take your privacy seriously. This application is a hobby project and serves personal purposes.",
+        "data_collection_title": "What data do we collect?",
+        "data_collection_text": "We only collect data necessary for the application's functionality, such as your email address and the lists you create.",
+        "usage_title": "How do we use your data?",
+        "usage_text": "We use your data exclusively to provide list sharing services and improve the application. We do not sell any data to third parties.",
+        "contact_title": "Contact",
+        "contact_text": "If you have any questions, you can contact us at",
+        "disclaimer": "This project is operated as a private initiative and is not a commercial service."
     }
 }

@@ -8,6 +8,8 @@ import Profile from './pages/Profile';
 import JoinList from './pages/JoinList';
 import GoogleCallback from './pages/GoogleCallback';
 import FeedbackButton from './components/FeedbackButton';
+import Footer from './components/Footer';
+import PrivacyPolicy from './pages/PrivacyPolicy';
 
 function AppRoutes() {
   const { loading } = useAuth();
@@ -25,19 +27,23 @@ function AppRoutes() {
   }
 
   return (
-    <>
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/list/:id" element={<ListDetail />} />
-        <Route path="/join/:token" element={<JoinList />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/auth/google/callback" element={<GoogleCallback />} />
-        <Route path="/login" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/signup" element={<Navigate to="/dashboard" replace />} />
-      </Routes>
+    <div className="flex flex-col min-h-screen bg-neutral-50 dark:bg-neutral-800">
+      <div className="flex-grow">
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/list/:id" element={<ListDetail />} />
+          <Route path="/join/:token" element={<JoinList />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/auth/google/callback" element={<GoogleCallback />} />
+          <Route path="/login" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/signup" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </div>
+      <Footer />
       <FeedbackButton />
-    </>
+    </div>
   );
 }
 

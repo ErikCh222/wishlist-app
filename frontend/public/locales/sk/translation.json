@@ -230,5 +230,20 @@
         "submit": "Odoslať spätnú väzbu",
         "submitting": "Odosielam...",
         "error": "Nepodarilo sa odoslať spätnú väzbu. Skúste to prosím znova."
+    },
+    "footer": {
+        "contact": "Kontakt",
+        "privacy_policy": "Ochrana súkromia"
+    },
+    "privacy": {
+        "title": "Ochrana osobných údajov",
+        "intro": "Vaše súkromie berieme vážne. Táto aplikácia je hobby projekt a slúži na osobné účely.",
+        "data_collection_title": "Aké údaje zbierame?",
+        "data_collection_text": "Zbierame iba údaje potrebné na funkčnosť aplikácie, ako je emailová adresa a vami vytvorené zoznamy.",
+        "usage_title": "Ako údaje používame?",
+        "usage_text": "Údaje používame výlučne na poskytovanie služby zdieľania zoznamov a vylepšovanie aplikácie. Žiadne údaje nepredávame tretím stranám.",
+        "contact_title": "Kontakt",
+        "contact_text": "V prípade otázok nás môžete kontaktovať na",
+        "disclaimer": "Tento projekt je prevádzkovaný ako súkromná iniciatíva a nie je komerčnou zatiaľ službou."
     }
 }
