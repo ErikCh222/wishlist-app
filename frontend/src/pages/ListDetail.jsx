@@ -40,7 +40,7 @@ const SortableItem = ({ id, children, isEditor }) => {
                 style={style}
                 {...attributes}
                 {...listeners}
-                className="cursor-grab active:cursor-grabbing touch-none"
+                className="cursor-grab active:cursor-grabbing"
             >
                 {children}
             </div>
