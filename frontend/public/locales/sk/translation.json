@@ -194,8 +194,19 @@
                 "password_mismatch": "Heslá sa nezhodujú",
                 "generic": "Vyskytla sa chyba",
                 "login_failed": "Neplatný email alebo heslo"
-            }
+            },
+            "or_divider": "alebo",
+            "google_signin": "Prihlásiť sa cez Google",
+            "google_signup": "Registrovať sa cez Google",
+            "google_not_configured": "Prihlásenie cez Google nie je nakonfigurované",
+            "google_cancelled": "Prihlásenie cez Google bolo zrušené",
+            "google_error": "Nepodarilo sa prihlásiť cez Google",
+            "google_processing": "Prihlasujem cez Google...",
+            "google_failed": "Prihlásenie zlyhalo"
         }
+    },
+    "common": {
+        "back_to_home": "Späť na domovskú stránku"
     },
     "join_list": {
         "joining": "Pripájam sa k zoznamu...",
