@@ -16,7 +16,7 @@ import { Button, Alert, Input } from '../components/ui';
 import ReservationBadge from '../components/ReservationBadge';
 
 // Sortable Item Wrapper Component
-const SortableItem = ({ id, children, isEditor }) => {
+const SortableItem = ({ id, children, isEditor, isSelected, onSelect }) => {
     const {
         attributes,
         listeners,
@@ -32,25 +32,34 @@ const SortableItem = ({ id, children, isEditor }) => {
         opacity: isDragging ? 0.5 : 1,
     };
 
-    // If editor, make entire item draggable
-    if (isEditor) {
-        return (
-            <div
-                ref={setNodeRef}
-                style={style}
-                {...attributes}
-                {...listeners}
-                className="cursor-grab active:cursor-grabbing"
-            >
-                {children}
-            </div>
-        );
-    }
+    const handleClick = (e) => {
+        // Don't toggle selection if clicking the drag handle or checkbox
+        if (e.target.closest('[data-drag-handle]')) return;
+        if (e.target.closest('[data-checkbox]')) return;
+        onSelect(isSelected ? null : id);
+    };
 
-    // Non-editors just get a plain wrapper
     return (
-        <div ref={setNodeRef} style={style}>
-            {children}
+        <div
+            ref={setNodeRef}
+            style={style}
+            className="flex gap-2 items-start"
+            onClick={handleClick}
+        >
+            {isEditor && isSelected && (
+                <button
+                    data-drag-handle
+                    {...attributes}
+                    {...listeners}
+                    className="flex-shrink-0 mt-4 p-1 cursor-grab active:cursor-grabbing text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 touch-none animate-fadeIn"
+                    title="Drag to reorder"
+                >
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M7 2a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 2zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 8zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 14zm6-8a2 2 0 1 0-.001-4.001A2 2 0 0 0 13 6zm0 2a2 2 0 1 0 .001 4.001A2 2 0 0 0 13 8zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 13 14z" />
+                    </svg>
+                </button>
+            )}
+            <div className="flex-1">{children}</div>
         </div>
     );
 };
@@ -89,6 +98,7 @@ const ListDetail = () => {
     });
 
     const [showAuthModal, setShowAuthModal] = useState(false); // For public guests
+    const [selectedItemId, setSelectedItemId] = useState(null); // For showing drag handle
 
     // Determine user role and permissions
     const isOwner = list && user && list.created_by.id === user.id;
@@ -570,7 +580,13 @@ const ListDetail = () => {
                                 strategy={verticalListSortingStrategy}
                             >
                                 {items.map((item) => (
-                                    <SortableItem key={item.id} id={item.id} isEditor={isEditor}>
+                                    <SortableItem
+                                        key={item.id}
+                                        id={item.id}
+                                        isEditor={isEditor}
+                                        isSelected={selectedItemId === item.id}
+                                        onSelect={setSelectedItemId}
+                                    >
                                         <div
                                             className="bg-neutral-100 dark:bg-neutral-800 rounded-xl shadow-md p-4 hover:shadow-lg transition"
                                         >
@@ -612,6 +628,7 @@ const ListDetail = () => {
                                                     <div className="flex items-center gap-3">
                                                         {/* Checkbox */}
                                                         <button
+                                                            data-checkbox
                                                             onClick={() => handleToggleComplete(item)}
                                                             className="flex-shrink-0"
                                                             disabled={!isEditor}
