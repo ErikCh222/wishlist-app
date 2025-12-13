@@ -1,14 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import FeedbackModal from './FeedbackModal';
 
 const FeedbackButton = () => {
     const { t } = useTranslation();
     const { user } = useAuth();
+    const location = useLocation();
     const [isOpen, setIsOpen] = useState(false);
     const [isVisible, setIsVisible] = useState(true);
     const lastScrollY = useRef(0);
+
+    // Hide on list detail pages to avoid conflict with floating Add Item button
+    const isListDetailPage = location.pathname.includes('/list/');
+    if (isListDetailPage) return null;
 
     useEffect(() => {
         const handleScroll = () => {
