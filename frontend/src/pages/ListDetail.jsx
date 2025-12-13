@@ -43,7 +43,7 @@ const SortableItem = ({ id, children, isEditor, isSelected, onSelect }) => {
         <div
             ref={setNodeRef}
             style={style}
-            className="flex gap-2 items-start"
+            className="flex gap-2 items-start min-w-0 overflow-hidden"
             onClick={handleClick}
         >
             {isEditor && isSelected && (
@@ -59,7 +59,7 @@ const SortableItem = ({ id, children, isEditor, isSelected, onSelect }) => {
                     </svg>
                 </button>
             )}
-            <div className="flex-1">{children}</div>
+            <div className="flex-1 min-w-0 overflow-hidden">{children}</div>
         </div>
     );
 };
@@ -588,7 +588,7 @@ const ListDetail = () => {
                                         onSelect={setSelectedItemId}
                                     >
                                         <div
-                                            className="bg-neutral-100 dark:bg-neutral-800 rounded-xl shadow-md p-4 hover:shadow-lg transition"
+                                            className="bg-neutral-100 dark:bg-neutral-800 rounded-xl shadow-md p-4 hover:shadow-lg transition overflow-hidden"
                                         >
                                             {editingItem === item.id ? (
                                                 /* Edit Mode */
@@ -624,8 +624,8 @@ const ListDetail = () => {
                                                 </div>
                                             ) : (
                                                 /* View Mode */
-                                                <div>
-                                                    <div className="flex items-center gap-3">
+                                                <div className="overflow-hidden">
+                                                    <div className="flex items-center gap-3 overflow-x-hidden">
                                                         {/* Checkbox */}
                                                         <button
                                                             data-checkbox
@@ -645,8 +645,8 @@ const ListDetail = () => {
                                                         </button>
 
                                                         {/* Content */}
-                                                        <div className="flex-1 min-w-0">
-                                                            <span className={`block ${item.is_completed ? 'line-through text-neutral-500 dark:text-neutral-400' : 'text-neutral-900 dark:text-neutral-50'}`}>
+                                                        <div className="flex-1 min-w-0 overflow-hidden">
+                                                            <span className={`block break-words ${item.is_completed ? 'line-through text-neutral-500 dark:text-neutral-400' : 'text-neutral-900 dark:text-neutral-50'}`}>
                                                                 {item.content}
                                                             </span>
                                                             {item.link && (
@@ -656,10 +656,10 @@ const ListDetail = () => {
                                                                     rel="noopener noreferrer"
                                                                     className="text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 hover:underline flex items-center gap-1 mt-1"
                                                                 >
-                                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                                                                     </svg>
-                                                                    <span className="truncate max-w-full">{item.link}</span>
+                                                                    <span className="truncate block">{item.link}</span>
                                                                 </a>
                                                             )}
                                                         </div>
