@@ -121,8 +121,8 @@ export const coreAPI = {
 
 // Lists API
 export const listsAPI = {
-    getLists: async (config = {}) => {
-        const response = await api.get('/lists/', config);
+    getLists: async () => {
+        const response = await api.get('/lists/');
         return response.data;
     },
 
@@ -162,6 +162,11 @@ export const listsAPI = {
 
     joinViaLink: async (token) => {
         const response = await api.post('/lists/join_via_link/', { token });
+        return response.data;
+    },
+
+    reorderItems: async (listId, itemPositions) => {
+        const response = await api.post(`/lists/${listId}/reorder_items/`, { items: itemPositions });
         return response.data;
     },
 };

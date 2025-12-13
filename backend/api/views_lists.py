@@ -192,6 +192,44 @@ class ListViewSet(viewsets.ModelViewSet):
         except ListCollaborator.DoesNotExist:
             return Response({'error': 'Collaborator not found'}, status=status.HTTP_404_NOT_FOUND)
 
+    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    def reorder_items(self, request, pk=None):
+        """Reorder items in the list."""
+        list_obj = self.get_object()
+        
+        # Check permissions (Owner or Editor)
+        if list_obj.created_by != request.user:
+            is_editor = ListCollaborator.objects.filter(
+                list=list_obj, user=request.user, role__in=['owner', 'editor']
+            ).exists()
+            if not is_editor:
+                return Response(
+                    {'error': 'You do not have permission to reorder items in this list'},
+                    status=status.HTTP_403_FORBIDDEN
+                )
+        
+        items_data = request.data.get('items', [])
+        if not items_data:
+            return Response({'error': 'Items array is required'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        # Validate and update positions
+        item_ids = [item['id'] for item in items_data]
+        items_to_update = ListItem.objects.filter(list=list_obj, id__in=item_ids)
+        
+        if items_to_update.count() != len(item_ids):
+            return Response({'error': 'Some items not found'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        # Create a mapping of id -> position
+        position_map = {item['id']: item['position'] for item in items_data}
+        
+        # Update positions
+        for item in items_to_update:
+            item.position = position_map[item.id]
+        
+        ListItem.objects.bulk_update(items_to_update, ['position'])
+        
+        return Response({'message': 'Items reordered successfully'}, status=status.HTTP_200_OK)
+
 
 class ListItemViewSet(viewsets.ModelViewSet):
     """ViewSet for ListItem model."""

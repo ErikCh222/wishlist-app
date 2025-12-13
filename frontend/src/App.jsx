@@ -39,7 +39,25 @@ function AppRoutes() {
   );
 }
 
+
 function App() {
+  React.useEffect(() => {
+    // Keep alive ping every 30 seconds
+    const interval = setInterval(() => {
+      // Using a lightweight endpoint. The root API endpoint is usually safe.
+      // We use import('./services/api').then to avoid circular dependency issues if any,
+      // though direct import is likely fine. We'll stick to direct import at top level.
+      import('./services/api').then(({ default: api }) => {
+        api.get('/').catch(err => {
+          // Silently fail or debug log
+          console.debug('Keep alive ping failed:', err);
+        });
+      });
+    }, 30000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <AuthProvider>
       <Router>

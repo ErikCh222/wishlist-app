@@ -215,34 +215,28 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 
 ### 📋 TODO
 
-- Feedback button can obstruct other buttons on the page (list page on mobile)
-- Make take action button foramted better on mobile 
-- date button can escape tab - formatting on mobile pohone
-
-- API LOADING PERFORMANCE
-   - reserve so it dont wait for request
+- Google OAuth integration
 
 - Create test suite 
+- API LOADING PERFORMANCE
+   - minimise number of database calls
 
-- Investigate how refferal link works 
 - Legal shit? 
 -- add some generic GDPR ask at the beggining? - doesn't do anything 
 - footer (copyright, contact, etc.) 
 
-- Improve UI -  color consistency on other pages - color scheme 
-- Google OAuth integration
 
-- item ordering (drag and drop) 
-- save user prefered language into database
 
+- Investigate how refferal link works 
 - emailing - account confirmation? todo...
-- hover over user - show user information 
-- support profile picture? 
 
 
+Features:
 - shopping list
+- Improve UI -  color consistency on other pages - color scheme 
 - Contribution feature (users can contribute to the wishlist item) 
 - votable lists ? (show feature request list)
+- support profile picture? 
 - Rework Authentication mechanism - change to JWT. - or just use session expiration
 - People page - find and add friends (import from somewhere) 
 - Family zone? 
