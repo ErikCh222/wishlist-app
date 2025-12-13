@@ -14,7 +14,6 @@ const FeedbackButton = () => {
 
     // Hide on list detail pages to avoid conflict with floating Add Item button
     const isListDetailPage = location.pathname.includes('/list/');
-    if (isListDetailPage) return null;
 
     useEffect(() => {
         const handleScroll = () => {
@@ -35,6 +34,8 @@ const FeedbackButton = () => {
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
+    // Early returns AFTER all hooks are called
+    if (isListDetailPage) return null;
     if (!user) return null;
 
     return (
