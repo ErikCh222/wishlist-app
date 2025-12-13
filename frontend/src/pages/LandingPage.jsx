@@ -97,7 +97,7 @@ const LandingPage = () => {
                 </div>
 
                 {/* Footer */}
-                <div className="mt-16 text-sm text-neutral-500 dark:text-neutral-400">
+                <div className="mt-16 text-sm text-neutral-500 dark:text-neutral-400 pb-12">
                     {t('landing.footer.text')}{' '}
                     <button
                         onClick={() => navigate('/dashboard')}
