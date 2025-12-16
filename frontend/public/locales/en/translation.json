@@ -93,7 +93,8 @@
         "danger_zone": "Danger Zone",
         "delete_account": "Delete Account",
         "delete_account_warning": "Once you delete your account, there is no going back. Please be certain.",
-        "delete_account_confirm_msg": "This action cannot be undone. All your wishlists and data will be permanently deleted."
+        "delete_account_confirm_msg": "This action cannot be undone. All your wishlists and data will be permanently deleted.",
+        "logout": "Logout"
     },
     "modals": {
         "add_item": {
