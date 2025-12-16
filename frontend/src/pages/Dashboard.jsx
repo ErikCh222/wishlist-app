@@ -160,9 +160,9 @@ const Dashboard = () => {
 
     const isPreviewMode = !isAuthenticated;
 
-    // Filter lists
+    // Filter lists - use is_shared flag from backend instead of checking collaborators
     const myLists = isAuthenticated ? lists.filter(l => l.created_by?.id === user?.id) : [];
-    const sharedLists = isAuthenticated ? lists.filter(l => l.created_by?.id !== user?.id && l.collaborators?.some(c => c.user?.id === user?.id)) : [];
+    const sharedLists = isAuthenticated ? lists.filter(l => l.is_shared && l.created_by?.id !== user?.id) : [];
 
     if (loading) {
         return (
