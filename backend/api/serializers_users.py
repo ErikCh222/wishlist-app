@@ -11,6 +11,14 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = ('id', 'created_at')
 
 
+class UserSummarySerializer(serializers.ModelSerializer):
+    """Minimal serializer for user data in list summaries."""
+    class Meta:
+        model = User
+        fields = ('id', 'first_name', 'last_name')
+        read_only_fields = ('id', 'first_name', 'last_name')
+
+
 from dj_rest_auth.registration.serializers import RegisterSerializer
 
 class CustomRegisterSerializer(RegisterSerializer):

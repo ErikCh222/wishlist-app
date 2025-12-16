@@ -20,16 +20,16 @@ class ListViewSet(viewsets.ModelViewSet):
         
         # Optimizations
         queryset = queryset.select_related('created_by')
-        queryset = queryset.prefetch_related('collaborators', 'collaborators__user')
         queryset = queryset.annotate(items_count=models.Count('items'))
 
         if user.is_authenticated:
-            # Show public lists + user's own lists + lists where user is collaborator
+            # Use subquery to avoid row multiplication from collaborators join
+            collaborated_lists = ListCollaborator.objects.filter(user=user).values('list_id')
             return queryset.filter(
                 models.Q(visibility='public') |
                 models.Q(created_by=user) |
-                models.Q(collaborators__user=user)
-            ).distinct()
+                models.Q(id__in=collaborated_lists)
+            )
         return queryset.filter(visibility='public')
 
     def get_serializer_class(self):
@@ -40,8 +40,18 @@ class ListViewSet(viewsets.ModelViewSet):
     
     def retrieve(self, request, *args, **kwargs):
         """Allow retrieval of lists with share_link_enabled for anyone."""
+        from django.db.models import Prefetch
+        from users.models import User
+        
         try:
-            list_obj = List.objects.get(pk=kwargs['pk'])
+            # Optimize: prefetch all related data to minimize queries
+            # Note: Don't use annotate(Count('items')) - it causes redundant JOIN 
+            # since we already prefetch items. Use len() on prefetched items instead.
+            list_obj = List.objects.select_related('created_by').prefetch_related(
+                Prefetch('items', queryset=ListItem.objects.select_related('created_by', 'taken_by')),
+                Prefetch('collaborators', queryset=ListCollaborator.objects.select_related('user'))
+            ).get(pk=kwargs['pk'])
+            
             # Allow access if: public, owned by user, user is collaborator, OR share link enabled
             if (list_obj.visibility == 'public' or 
                 (request.user.is_authenticated and 

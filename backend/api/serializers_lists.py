@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from lists.models import List, ListItem, ListCollaborator
-from api.serializers_users import UserSerializer
+from api.serializers_users import UserSerializer, UserSummarySerializer
 
 
 class ListItemSerializer(serializers.ModelSerializer):
@@ -27,15 +27,14 @@ class ListCollaboratorSerializer(serializers.ModelSerializer):
 
 class ListSummarySerializer(serializers.ModelSerializer):
     """Serializer for List model summary (no items)."""
-    created_by = UserSerializer(read_only=True)
-    collaborators = ListCollaboratorSerializer(many=True, read_only=True)
+    created_by = UserSummarySerializer(read_only=True)
     items_count = serializers.IntegerField(read_only=True)
     
     class Meta:
         model = List
         fields = ('id', 'title', 'description', 'created_by', 'visibility', 
                   'item_taken_visibility', 'share_token', 'share_link_enabled', 
-                  'created_at', 'items_count', 'collaborators')
+                  'created_at', 'items_count')
         read_only_fields = ('id', 'created_at', 'share_token')
 
 
@@ -54,7 +53,10 @@ class ListSerializer(serializers.ModelSerializer):
         read_only_fields = ('id', 'created_at', 'share_token')
     
     def get_items_count(self, obj):
-        # Use annotated value if available, otherwise count
+        # Use annotated value if available, otherwise use len() on prefetched items
         if hasattr(obj, 'items_count'):
             return obj.items_count
+        # If items are prefetched, use len() to avoid extra query
+        if 'items' in getattr(obj, '_prefetched_objects_cache', {}):
+            return len(obj.items.all())
         return obj.items.count()
