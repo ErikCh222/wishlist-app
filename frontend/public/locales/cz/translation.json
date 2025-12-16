@@ -1,21 +1,21 @@
 {
     "landing": {
-        "title": "Vaše seznamy přání,",
-        "subtitle": "Krásně uspořádané",
-        "description": "Vytvářejte, sdílejte a spravujte své seznamy přání bez námahy. Ideální pro narozeniny, svátky nebo jakoukoli příležitost. Sledujte, co chcete, a sdílejte to s přáteli a rodinou.",
-        "cta": "Vytvořte si seznam přání",
+        "title": "Jednoduché seznamy",
+        "subtitle": "pro každého",
+        "description": "Dostáváte zbytečné dárky? Na chatu přinese každý to samé? V obchodě stále něco zapomenete? Vytvořte si seznam a sdílejte ho – méně chaosu, více pohody.",
+        "cta": "VYTVOŘIT SEZNAM",
         "features": {
             "organization": {
-                "title": "Snadná organizace",
-                "description": "Vytvořte více seznamů pro různé příležitosti a mějte vše uspořádané na jednom místě."
+                "title": "Jednoduchá organizace",
+                "description": "Vytvořte více seznamů pro různé příležitosti a mějte vše zorganizované na jednom místě."
             },
             "share": {
-                "title": "Snadné sdílení",
-                "description": "Sdílejte své seznamy přání s přáteli a rodinou nebo si je nechte pro sebe. Vy máte kontrolu."
+                "title": "Jednoduché sdílení",
+                "description": "Sdílejte své seznamy s přáteli a rodinou nebo si je nechte pro sebe. Je to na Vás."
             },
             "fast": {
-                "title": "Bleskově rychlé",
-                "description": "Přidávejte položky, odkazy a organizujte svůj seznam přání během několika sekund. Jednoduché, rychlé a krásné."
+                "title": "Rychlé a minimalistické",
+                "description": "Přidávejte položky, odkazy a upravujte své seznamy během pár sekund."
             }
         },
         "footer": {
