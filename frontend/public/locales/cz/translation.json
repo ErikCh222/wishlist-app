@@ -93,7 +93,8 @@
         "danger_zone": "Nebezpečná zóna",
         "delete_account": "Smazat účet",
         "delete_account_warning": "Po smazání účtu není cesty zpět. Prosím, buďte si jisti.",
-        "delete_account_confirm_msg": "Tato akce je nevratná. Všechny vaše seznamy a data budou trvale smazány."
+        "delete_account_confirm_msg": "Tato akce je nevratná. Všechny vaše seznamy a data budou trvale smazány.",
+        "logout": "Odhlásit se"
     },
     "modals": {
         "add_item": {
