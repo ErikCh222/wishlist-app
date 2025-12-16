@@ -23,8 +23,16 @@ class ListViewSet(viewsets.ModelViewSet):
         queryset = queryset.annotate(items_count=models.Count('items'))
 
         if user.is_authenticated:
-            # Use subquery to avoid row multiplication from collaborators join
+            # Subquery to check if user is a collaborator on this list
             collaborated_lists = ListCollaborator.objects.filter(user=user).values('list_id')
+            
+            # Annotate is_shared: True if user is a collaborator (not owner)
+            queryset = queryset.annotate(
+                is_shared=models.Exists(
+                    ListCollaborator.objects.filter(list_id=models.OuterRef('id'), user=user)
+                )
+            )
+            
             return queryset.filter(
                 models.Q(visibility='public') |
                 models.Q(created_by=user) |

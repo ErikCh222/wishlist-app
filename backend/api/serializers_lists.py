@@ -29,12 +29,13 @@ class ListSummarySerializer(serializers.ModelSerializer):
     """Serializer for List model summary (no items)."""
     created_by = UserSummarySerializer(read_only=True)
     items_count = serializers.IntegerField(read_only=True)
+    is_shared = serializers.BooleanField(read_only=True, default=False)
     
     class Meta:
         model = List
         fields = ('id', 'title', 'description', 'created_by', 'visibility', 
                   'item_taken_visibility', 'share_token', 'share_link_enabled', 
-                  'created_at', 'items_count')
+                  'created_at', 'items_count', 'is_shared')
         read_only_fields = ('id', 'created_at', 'share_token')
 
 
