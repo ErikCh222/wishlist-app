@@ -33,9 +33,14 @@ const SortableItem = ({ id, children, isEditor, isSelected, onSelect }) => {
     };
 
     const handleClick = (e) => {
-        // Don't toggle selection if clicking the drag handle or checkbox
+        // Don't toggle selection if clicking interactive elements
         if (e.target.closest('[data-drag-handle]')) return;
         if (e.target.closest('[data-checkbox]')) return;
+        if (e.target.closest('[data-action-button]')) return;
+        if (e.target.closest('button')) return;
+        if (e.target.closest('input')) return;
+        if (e.target.closest('textarea')) return;
+        if (e.target.closest('a')) return;
         onSelect(isSelected ? null : id);
     };
 
@@ -579,7 +584,12 @@ const ListDetail = () => {
                                 items={items.map(item => item.id)}
                                 strategy={verticalListSortingStrategy}
                             >
-                                {items.map((item) => (
+                                {[...items].sort((a, b) => {
+                                    // Sort completed items to the bottom
+                                    if (a.is_completed && !b.is_completed) return 1;
+                                    if (!a.is_completed && b.is_completed) return -1;
+                                    return 0; // Preserve original order within each group
+                                }).map((item) => (
                                     <SortableItem
                                         key={item.id}
                                         id={item.id}
@@ -671,7 +681,8 @@ const ListDetail = () => {
                                                                 {isEditor && (
                                                                     <div className="flex">
                                                                         <button
-                                                                            onClick={() => startEdit(item)}
+                                                                            data-action-button
+                                                                            onClick={(e) => { e.stopPropagation(); startEdit(item); }}
                                                                             className="p-2 text-primary-600 dark:text-primary-400 rounded transition"
                                                                             title={t('list_detail.edit')}
                                                                         >
@@ -680,7 +691,8 @@ const ListDetail = () => {
                                                                             </svg>
                                                                         </button>
                                                                         <button
-                                                                            onClick={() => confirmDeleteItem(item.id)}
+                                                                            data-action-button
+                                                                            onClick={(e) => { e.stopPropagation(); confirmDeleteItem(item.id); }}
                                                                             className="p-2 text-error-600 dark:text-error-400 hover:bg-error-50 dark:hover:bg-error-900/30 rounded transition"
                                                                             title={t('list_detail.delete')}
                                                                         >
@@ -702,9 +714,10 @@ const ListDetail = () => {
                                                                 item.taken_by ? (
                                                                     item.taken_by.id === user?.id && (
                                                                         <Button
+                                                                            data-action-button
                                                                             variant="secondary"
                                                                             size="sm"
-                                                                            onClick={() => handleUntakeItem(item.id)}
+                                                                            onClick={(e) => { e.stopPropagation(); handleUntakeItem(item.id); }}
                                                                             title={t('list_detail.release_item')}
                                                                         >
                                                                             {t('list_detail.untake')}
@@ -712,9 +725,10 @@ const ListDetail = () => {
                                                                     )
                                                                 ) : (
                                                                     <Button
+                                                                        data-action-button
                                                                         variant="primary"
                                                                         size="sm"
-                                                                        onClick={() => handleTakeItem(item.id)}
+                                                                        onClick={(e) => { e.stopPropagation(); handleTakeItem(item.id); }}
                                                                     >
                                                                         {t('list_detail.take')}
                                                                     </Button>
