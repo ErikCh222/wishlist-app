@@ -215,31 +215,31 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 
 ### 📋 TODO
 
-- Google OAuth integration
-
-- Create test suite 
-- API LOADING PERFORMANCE
-   - minimise number of database calls
-
-- Legal shit? 
--- add some generic GDPR ask at the beggining? - doesn't do anything 
-- footer (copyright, contact, etc.) 
-
-
-
-- Investigate how refferal link works 
 - emailing - account confirmation? todo...
 
+- modify list creations add options 
+   - option to hide who reserved item
+   - option to set reminder for list (for him or others)
+   - shopping list - faster adding items (special input field)
+   - Presets:
+      - Gift lists - brithday, christmass presets 
+      - Shopping list 
+
+
+- Create test suite 
+- Investigate how refferal link works 
 
 Features:
-- shopping list
 - Improve UI -  color consistency on other pages - color scheme 
+
 - Contribution feature (users can contribute to the wishlist item) 
-- votable lists ? (show feature request list)
-- support profile picture? 
-- Rework Authentication mechanism - change to JWT. - or just use session expiration
-- People page - find and add friends (import from somewhere) 
-- Family zone? 
+- votable lists? (show feature request list)
+- Social features 
+   - find and add friends (import from somewhere)
+   - support profile picture?
+   - Family zone? 
+- Rework Authentication mechanism - change to JWT? if needed
+
 - List item link inforamtion gathering (photo, price, etc.) (MAYBE later now it is quite shit) - adding photo (show just smaller icon - and detials on item)
 
 
