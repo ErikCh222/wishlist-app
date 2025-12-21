@@ -64,7 +64,7 @@ class ListItem(models.Model):
     )
     content = models.TextField()
     link = models.URLField(
-        max_length=500,
+        max_length=2000,
         blank=True,
         null=True,
         help_text='URL link for the item (e.g., product page, image)'

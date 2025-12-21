@@ -6,6 +6,7 @@ const Input = ({
     error,
     type = 'text',
     className = '',
+    containerClassName = 'mb-4',
     required = false,
     ...props
 }) => {
@@ -21,7 +22,7 @@ const Input = ({
     };
 
     return (
-        <div className="mb-4">
+        <div className={containerClassName}>
             {label && (
                 <label className="block text-neutral-700 dark:text-neutral-300 font-semibold mb-2">
                     {label} {required && <span className="text-error-600 dark:text-error-400">*</span>}

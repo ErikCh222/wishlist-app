@@ -231,32 +231,34 @@ const ShareListModal = ({ isOpen, onClose, list, onUpdate }) => {
                     <h4 className="text-lg font-semibold mb-2 text-neutral-800 dark:text-neutral-100">{t('modals.share_list.collaborators_section')}</h4>
 
                     {/* Add Collaborator Form */}
-                    <form onSubmit={handleAddCollaborator} className="flex gap-2 items-start">
-                        <div className="flex-1 space-y-2">
+                    <form onSubmit={handleAddCollaborator} className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-start">
+                        <div className="flex-1">
                             <Input
                                 placeholder={t('modals.share_list.add_placeholder')}
                                 value={collaboratorInput}
                                 onChange={(e) => setCollaboratorInput(e.target.value)}
-                                className="mb-0"
+                                containerClassName="mb-0"
                             />
                         </div>
-                        <div className="w-32">
-                            <select
-                                value={roleInput}
-                                onChange={(e) => setRoleInput(e.target.value)}
-                                className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 h-[42px]"
-                            >
-                                <option value="viewer">{t('modals.common.viewer')}</option>
-                                <option value="editor">{t('modals.common.editor')}</option>
-                            </select>
+                        <div className="flex gap-2">
+                            <div className="flex-1 sm:w-32">
+                                <select
+                                    value={roleInput}
+                                    onChange={(e) => setRoleInput(e.target.value)}
+                                    className="w-full px-3 py-2 border border-neutral-300 dark:border-neutral-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 bg-neutral-200 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 h-[42px]"
+                                >
+                                    <option value="viewer">{t('modals.common.viewer')}</option>
+                                    <option value="editor">{t('modals.common.editor')}</option>
+                                </select>
+                            </div>
+                            <Button type="submit" variant="primary" disabled={loading || !collaboratorInput.trim()} className="h-[42px] whitespace-nowrap">
+                                {t('modals.share_list.add_button')}
+                            </Button>
                         </div>
-                        <Button type="submit" variant="primary" disabled={loading || !collaboratorInput.trim()} className="h-[42px]">
-                            {t('modals.share_list.add_button')}
-                        </Button>
                     </form>
-
-                    <hr className="border-neutral-200 dark:border-neutral-400" />
                 </div>
+
+                <hr className="border-neutral-200 dark:border-neutral-400" />
                 {/* Collaborators List */}
                 <div>
                     <h4 className="text-lg font-semibold mb-2 text-neutral-800 dark:text-neutral-100">{t('modals.share_list.collaborators_desc')}</h4>
