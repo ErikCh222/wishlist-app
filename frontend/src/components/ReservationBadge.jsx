@@ -30,7 +30,8 @@ const ReservationBadge = ({ user, isOwner }) => {
 
     return (
         <span
-            className={`${baseClasses} ${colorClasses}`}
+            data-reservation-badge
+            className={`${baseClasses} ${colorClasses} z-40`}
             onClick={(e) => {
                 e.preventDefault();
                 setShowTooltip(!showTooltip);
@@ -49,7 +50,7 @@ const ReservationBadge = ({ user, isOwner }) => {
 
             {/* Custom Tooltip/Popup */}
             {showTooltip && (
-                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 bg-neutral-900 text-neutral-50 text-xs rounded-lg shadow-xl whitespace-nowrap z-50">
+                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1.5 bg-neutral-900 text-neutral-50 text-xs rounded-lg shadow-xl whitespace-normal break-words z-[100] min-w-[60px] max-w-[200px] text-center">
                     {t('list_detail.taken_by')} {fullName}
                     <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-neutral-900"></div>
                 </div>

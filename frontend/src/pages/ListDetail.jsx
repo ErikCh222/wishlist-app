@@ -41,6 +41,8 @@ const SortableItem = ({ id, children, isEditor, isSelected, onSelect }) => {
         if (e.target.closest('input')) return;
         if (e.target.closest('textarea')) return;
         if (e.target.closest('a')) return;
+        if (e.target.closest('[data-reservation-badge]')) return;
+
         onSelect(isSelected ? null : id);
     };
 
@@ -48,7 +50,7 @@ const SortableItem = ({ id, children, isEditor, isSelected, onSelect }) => {
         <div
             ref={setNodeRef}
             style={style}
-            className="flex gap-2 items-start min-w-0 overflow-hidden"
+            className="flex gap-2 items-start min-w-0"
             onClick={handleClick}
         >
             {isEditor && isSelected && (
@@ -64,7 +66,7 @@ const SortableItem = ({ id, children, isEditor, isSelected, onSelect }) => {
                     </svg>
                 </button>
             )}
-            <div className="flex-1 min-w-0 overflow-hidden">{children}</div>
+            <div className="flex-1 min-w-0">{children}</div>
         </div>
     );
 };
@@ -429,8 +431,8 @@ const ListDetail = () => {
                         </div>
                         {isAuthenticated && <ProfileDropdown />}
                     </div>
-                    <div className="flex justify-between items-start">
-                        <div className="flex-1 mr-4">
+                    <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
+                        <div className="flex-1 min-w-0 w-full">
                             {isEditingList ? (
                                 <div className="space-y-3">
                                     <div className="relative mb-2">
@@ -466,14 +468,14 @@ const ListDetail = () => {
                                 </div>
                             ) : (
                                 <>
-                                    <div className="flex items-center gap-2 group">
-                                        <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-neutral-50 break-words">{list.title}</h1>
+                                    <div className="flex items-start gap-2 group min-w-0">
+                                        <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-neutral-50 break-words min-w-0 leading-tight">{list.title}</h1>
                                         {isEditor && (
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
                                                 onClick={startEditList}
-                                                className="text-neutral-500 dark:text-neutral-400 hover:text-primary-600 dark:text-primary-400 flex-shrink-0"
+                                                className="text-neutral-500 dark:text-neutral-400 hover:text-primary-600 dark:text-primary-400 flex-shrink-0 mt-1"
                                                 title={t('list_detail.edit')}
                                             >
                                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -483,7 +485,7 @@ const ListDetail = () => {
                                         )}
                                     </div>
                                     {list.description && (
-                                        <p className="text-neutral-600 dark:text-neutral-400 mt-2 whitespace-pre-wrap">{list.description}</p>
+                                        <p className="text-neutral-600 dark:text-neutral-400 mt-3 whitespace-pre-wrap break-words overflow-hidden text-sm sm:text-base leading-relaxed">{list.description}</p>
                                     )}
                                     <div className="flex gap-4 mt-3 text-sm text-neutral-500 dark:text-neutral-400">
                                         <span className="flex items-center gap-1">
@@ -504,7 +506,7 @@ const ListDetail = () => {
                             )}
                         </div>
                         {isOwner && (
-                            <div className="flex gap-2 flex-shrink-0">
+                            <div className="flex gap-2 flex-shrink-0 w-full sm:w-auto justify-end">
                                 {/* Share button - icon only on mobile, text on desktop */}
                                 <Button
                                     variant="outline"
@@ -598,7 +600,7 @@ const ListDetail = () => {
                                         onSelect={setSelectedItemId}
                                     >
                                         <div
-                                            className="bg-neutral-100 dark:bg-neutral-800 rounded-xl shadow-md p-4 hover:shadow-lg transition overflow-hidden"
+                                            className="bg-neutral-100 dark:bg-neutral-800 rounded-xl shadow-md p-4 hover:shadow-lg transition relative hover:z-10 focus-within:z-10"
                                         >
                                             {editingItem === item.id ? (
                                                 /* Edit Mode */
@@ -634,8 +636,8 @@ const ListDetail = () => {
                                                 </div>
                                             ) : (
                                                 /* View Mode */
-                                                <div className="overflow-hidden">
-                                                    <div className="flex items-center gap-3 overflow-x-hidden">
+                                                <div className="relative">
+                                                    <div className="flex items-center gap-3 relative">
                                                         {/* Checkbox */}
                                                         <button
                                                             data-checkbox
@@ -655,8 +657,8 @@ const ListDetail = () => {
                                                         </button>
 
                                                         {/* Content */}
-                                                        <div className="flex-1 min-w-0 overflow-hidden">
-                                                            <span className={`block break-words ${item.is_completed ? 'line-through text-neutral-500 dark:text-neutral-400' : 'text-neutral-900 dark:text-neutral-50'}`}>
+                                                        <div className="flex-1 min-w-0">
+                                                            <span className={`block break-words overflow-hidden ${item.is_completed ? 'line-through text-neutral-500 dark:text-neutral-400' : 'text-neutral-900 dark:text-neutral-50'}`}>
                                                                 {item.content}
                                                             </span>
                                                             {item.link && (
@@ -669,7 +671,7 @@ const ListDetail = () => {
                                                                     <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                                                                     </svg>
-                                                                    <span className="truncate block">{item.link}</span>
+                                                                    <span className="truncate block min-w-0">{item.link}</span>
                                                                 </a>
                                                             )}
                                                         </div>
