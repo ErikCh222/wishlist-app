@@ -4,6 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <link rel="icon" type="image/png" href="/efli_black.png" />
+  <link rel="apple-touch-icon" href="/efli_black.png" />
+  <link rel="manifest" href="/manifest.json" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>efli: Efektívna tvorba a zdieľanie zoznamov</title>
 
@@ -14,30 +16,65 @@
     content="zoznam prianí, wishlist, darčeky, zdieľanie zoznamov, vianočné priania, narodeninové priania, nákupný zoznam, plánovací zoznam, plnovač, listy, rezervácia darčekov, vianočný zoznam, darčekový zoznam, sviatočné priania, rodinný zoznam, zdieľať zoznamy, správa darčekov, darčeky na narodeniny, vianoce, online wishlist, zoznam želaní, darčeková registrácia, svadobné dary, baby shower" />
   <meta name="robots" content="index, follow" />
   <meta name="author" content="efli.sk" />
-  <link rel="canonical" href="https://efli.sk" />
+  <link rel="canonical" href="https://www.efli.sk" />
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://efli.sk/" />
+  <meta property="og:url" content="https://www.efli.sk/" />
   <meta property="og:title" content="efli: Efektívna tvorba a zdieľanie zoznamov" />
   <meta property="og:description"
     content="Zdieľajte zoznamy prianí s rodinou a priateľmi. Ideálne na narodeniny, Vianoce či svadby. Využite aj ako nákupný zoznam alebo plánovač na výlety a dovolenky." />
-  <meta property="og:image" content="https://efli.sk/efli_black.png" />
+  <meta property="og:image" content="https://www.efli.sk/efli_black.png" />
   <meta property="og:locale" content="sk_SK" />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:url" content="https://efli.sk/" />
+  <meta name="twitter:url" content="https://www.efli.sk/" />
   <meta name="twitter:title" content="efli: Efektívna tvorba a zdieľanie zoznamov" />
   <meta name="twitter:description"
     content="Zdieľajte zoznamy prianí s rodinou a priateľmi. Ideálne na narodeniny, Vianoce či svadby. Využite aj ako nákupný zoznam alebo plánovač na výlety a dovolenky." />
-  <meta name="twitter:image" content="https://efli.sk/efli_black.png" />
+  <meta name="twitter:image" content="https://www.efli.sk/efli_black.png" />
 
   <!-- Hreflang for multi-language SEO -->
-  <link rel="alternate" hreflang="sk" href="https://efli.sk/" />
-  <link rel="alternate" hreflang="cs" href="https://efli.sk/" />
-  <link rel="alternate" hreflang="en" href="https://efli.sk/" />
-  <link rel="alternate" hreflang="x-default" href="https://efli.sk/" />
+  <link rel="alternate" hreflang="sk" href="https://www.efli.sk/" />
+  <link rel="alternate" hreflang="cs" href="https://www.efli.sk/" />
+  <link rel="alternate" hreflang="en" href="https://www.efli.sk/" />
+  <link rel="alternate" hreflang="x-default" href="https://www.efli.sk/" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "efli",
+          "url": "https://www.efli.sk",
+          "inLanguage": ["sk", "cs", "en"],
+          "description": "Efektívna tvorba a zdieľanie zoznamov prianí a darčekov.",
+          "author": {
+            "@type": "Person",
+            "name": "Erik"
+          }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "efli",
+          "applicationCategory": "LifestyleApplication",
+          "operatingSystem": "Web",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "EUR"
+          },
+          "description": "Zdieľajte zoznamy prianí s rodinou a priateľmi. Ideálne na narodeniny, Vianoce či svadby.",
+          "screenshot": "https://www.efli.sk/efli_black.png",
+          "featureList": "Vytváranie zoznamov, Zdieľanie zoznamov, Rezervácia darčekov",
+          "url": "https://www.efli.sk"
+        }
+      ]
+    }
+  </script>
   <!-- Dark mode script - runs before React to prevent flash -->
   <script>
     (function () {

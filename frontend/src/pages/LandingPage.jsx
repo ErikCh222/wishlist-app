@@ -24,12 +24,12 @@ const LandingPage = () => {
                 <div className="mb-8">
                     <img
                         src="/efli_logo.png"
-                        alt="EFLI Logo"
+                        alt="efli - Wishlist App Logo"
                         className="w-32 h-32 mx-auto object-contain dark:hidden"
                     />
                     <img
                         src="/efli_logo_dark_mode.png"
-                        alt="EFLI Logo"
+                        alt="efli - Wishlist App Logo"
                         className="w-32 h-32 mx-auto object-contain hidden dark:block"
                     />
                 </div>
@@ -61,7 +61,7 @@ const LandingPage = () => {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
                     <div className="bg-neutral-100 dark:bg-neutral-800 p-6 rounded-3xl shadow-lg hover:shadow-xl transition">
                         <div className="w-12 h-12 bg-primary-100 dark:bg-primary-900/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                            <svg className="w-6 h-6 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg aria-hidden="true" className="w-6 h-6 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                             </svg>
                         </div>
@@ -73,7 +73,7 @@ const LandingPage = () => {
 
                     <div className="bg-neutral-100 dark:bg-neutral-800 p-6 rounded-3xl shadow-lg hover:shadow-xl transition">
                         <div className="w-12 h-12 bg-primary-100 dark:bg-primary-900/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                            <svg className="w-6 h-6 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg aria-hidden="true" className="w-6 h-6 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
                             </svg>
                         </div>
@@ -85,7 +85,7 @@ const LandingPage = () => {
 
                     <div className="bg-neutral-100 dark:bg-neutral-800 p-6 rounded-3xl shadow-lg hover:shadow-xl transition">
                         <div className="w-12 h-12 bg-primary-100 dark:bg-primary-900/30 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                            <svg className="w-6 h-6 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg aria-hidden="true" className="w-6 h-6 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                             </svg>
                         </div>
