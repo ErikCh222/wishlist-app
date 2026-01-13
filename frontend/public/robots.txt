@@ -5,4 +5,4 @@ User-agent: *
 Allow: /
 
 # Sitemap location
-Sitemap: https://efli.sk/sitemap.xml
+Sitemap: https://www.efli.sk/sitemap.xml
