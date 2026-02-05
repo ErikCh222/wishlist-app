@@ -3,6 +3,10 @@
 
 User-agent: *
 Allow: /
+Disallow: /dashboard
+Disallow: /app
+Disallow: /reset-password
+Disallow: /privacy
 
 # Sitemap location
 Sitemap: https://www.efli.sk/sitemap.xml
