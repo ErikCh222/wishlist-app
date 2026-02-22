@@ -18,15 +18,8 @@ const LandingPage = () => {
             <meta name="twitter:title" content={`efli - ${t('landing.title')}`} />
             <meta name="twitter:description" content={t('landing.description')} />
 
-            <div className="min-h-screen relative overflow-hidden bg-neutral-50 dark:bg-neutral-900 text-neutral-900 dark:text-neutral-50">
+            <div className="min-h-screen relative overflow-hidden bg-neutral-100 dark:bg-neutral-900 text-neutral-900 dark:text-neutral-50">
                 {/* Premium Glow Background - Focused on Content */}
-                <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                    {/* Hero Glow */}
-                    <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-primary-400/20 dark:bg-primary-500/10 rounded-full blur-[60px]" />
-
-                    {/* Bottom/Footer Glow */}
-                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-amber-300/20 dark:bg-amber-600/10 rounded-full blur-[60px]" />
-                </div>
 
                 {/* Navbar/Controls */}
                 <div className="absolute top-6 right-6 flex gap-3 z-50">
@@ -52,23 +45,20 @@ const LandingPage = () => {
 
                         {/* Hero Section */}
                         <div>
-                            <h1 className="text-5xl md:text-7xl font-extrabold mb-6 tracking-tight leading-tight relative z-10">
-                                <span className="bg-gradient-to-r from-primary-500 to-amber-600 bg-clip-text text-transparent drop-shadow-sm filter">
+                            <h1 className="text-5xl md:text-6xl font-extrabold mb-10 tracking-tight leading-tight relative z-10">
+                                <span className="bg-gradient-to-r from-primary-500 to-primary-600 bg-clip-text text-transparent">
                                     {t('landing.title')}
-                                </span>
-                                <br />
-                                <span className="text-neutral-800 dark:text-neutral-100 mt-2 block text-4xl md:text-6xl drop-shadow-lg">
-                                    {t('landing.subtitle')}
                                 </span>
                             </h1>
                         </div>
 
-                        <p className="text-lg md:text-xl text-neutral-600 dark:text-neutral-300 mb-10 max-w-2xl mx-auto leading-relaxed">
-                            {t('landing.description')}
+                        <p className="text-xl md:text-2xl font-bold mb-16 text-center max-w-2xl mx-auto text-neutral-800 dark:text-neutral-100">
+                            {t('landing.subtitle')}
                         </p>
 
+
                         {/* CTA */}
-                        <div className="mb-20">
+                        <div className="mb-16">
                             <Button
                                 variant="primary"
                                 size="lg"
@@ -78,6 +68,11 @@ const LandingPage = () => {
                                 {t('landing.cta')}
                             </Button>
                         </div>
+
+                        <p className="text-lg md:text-xl text-neutral-600 dark:text-neutral-300 mb-10 max-w-2xl mx-auto leading-relaxed">
+                            {t('landing.description')}
+                        </p>
+
 
                         {/* How It Works - Replaces Features for cleaner UI */}
                         <div className="mb-32 mt-16">
