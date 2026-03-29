@@ -1,9 +1,29 @@
 {
     "landing": {
-        "title": "Your Wishlists,",
-        "subtitle": "Beautifully Organized",
-        "description": "Create, share, and manage your wishlists effortlessly. Perfect for birthdays, holidays, or any occasion. Keep track of what you want, and share it with friends and family.",
-        "cta": "Create Your Wishlist",
+        "title": "The Ultimate Wishlist & Gift Registry App",
+        "subtitle": "Create, Organize & Share Lists for Any Occasion",
+        "description": "Stop getting unwanted gifts. Create a free wishlist for birthdays, weddings, Christmas, or Secret Santa. Share with friends and family instantly.",
+        "cta": "Start Your Wishlist",
+        "howItWorks": {
+            "title": "How it works",
+            "step1": {
+                "title": "Create a List",
+                "description": "Sign up and create a wishlist for any occasion in seconds."
+            },
+            "step2": {
+                "title": "Add Items",
+                "description": "Paste links from any store, add notes, and organize your wishes."
+            },
+            "step3": {
+                "title": "Share & Receive",
+                "description": "Send your list to friends. They reserve items, so you don't get duplicates."
+            }
+        },
+        "instagram": {
+            "title": "Join our Community on Instagram",
+            "description": "See how others are using efli to organize their gifts. Tips, tricks, and inspiration await!",
+            "cta": "Follow @efli.sk"
+        },
         "features": {
             "organization": {
                 "title": "Easy Organization",
