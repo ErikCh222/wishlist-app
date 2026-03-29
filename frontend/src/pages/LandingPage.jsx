@@ -27,56 +27,56 @@ const LandingPage = () => {
                     <LanguageSwitcher />
                 </div>
 
-                <div className="container mx-auto px-6 relative z-10 pt-20 pb-16">
+                <div className="container mx-auto px-6 relative z-10 pt-8 md:pt-12 pb-8 md:pb-12">
                     <div className="max-w-5xl mx-auto text-center">
                         {/* Logo */}
-                        <div className="mb-10">
+                        <div className="mb-6">
                             <img
                                 src="/efli_logo.png"
                                 alt="efli - Wishlist App Logo"
-                                className="w-36 h-36 mx-auto object-contain dark:hidden transform hover:scale-105 transition-transform duration-300"
+                                className="w-24 h-24 md:w-28 md:h-28 mx-auto object-contain dark:hidden transform hover:scale-105 transition-transform duration-300"
                             />
                             <img
                                 src="/efli_logo_dark_mode.png"
                                 alt="efli - Wishlist App Logo"
-                                className="w-36 h-36 mx-auto object-contain hidden dark:block transform hover:scale-105 transition-transform duration-300"
+                                className="w-24 h-24 md:w-28 md:h-28 mx-auto object-contain hidden dark:block transform hover:scale-105 transition-transform duration-300"
                             />
                         </div>
 
                         {/* Hero Section */}
                         <div>
-                            <h1 className="text-5xl md:text-6xl font-extrabold mb-10 tracking-tight leading-tight relative z-10">
+                            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-6 tracking-tight leading-tight relative z-10">
                                 <span className="bg-gradient-to-r from-primary-500 to-primary-600 bg-clip-text text-transparent">
                                     {t('landing.title')}
                                 </span>
                             </h1>
                         </div>
 
-                        <p className="text-xl md:text-2xl font-bold mb-16 text-center max-w-2xl mx-auto text-neutral-800 dark:text-neutral-100">
+                        <p className="text-lg md:text-xl lg:text-2xl font-bold mb-8 md:mb-10 text-center max-w-2xl mx-auto text-neutral-800 dark:text-neutral-100">
                             {t('landing.subtitle')}
                         </p>
 
 
                         {/* CTA */}
-                        <div className="mb-16">
+                        <div className="mb-10">
                             <Button
                                 variant="primary"
                                 size="lg"
                                 onClick={() => navigate('/dashboard')}
-                                className="px-10 py-5 text-xl font-bold rounded-full shadow-xl hover:shadow-2xl shadow-primary-500/20 hover:shadow-primary-500/40 transform hover:scale-105 transition-all duration-300 ring-2 ring-primary-500/50 hover:ring-primary-500"
+                                className="px-8 py-3.5 md:px-10 md:py-4 text-lg md:text-xl font-bold rounded-full shadow-xl hover:shadow-2xl shadow-primary-500/20 hover:shadow-primary-500/40 transform hover:scale-105 transition-all duration-300 ring-2 ring-primary-500/50 hover:ring-primary-500"
                             >
                                 {t('landing.cta')}
                             </Button>
                         </div>
 
-                        <p className="text-lg md:text-xl text-neutral-600 dark:text-neutral-300 mb-10 max-w-2xl mx-auto leading-relaxed">
+                        <p className="text-base md:text-lg lg:text-xl text-neutral-600 dark:text-neutral-300 mb-8 max-w-2xl mx-auto leading-relaxed">
                             {t('landing.description')}
                         </p>
 
 
                         {/* How It Works - Replaces Features for cleaner UI */}
-                        <div className="mb-32 mt-16">
-                            <h2 className="text-3xl md:text-5xl font-bold mb-16 text-center text-neutral-800 dark:text-neutral-100">
+                        <div className="mb-20 mt-10">
+                            <h2 className="text-2xl md:text-4xl font-bold mb-10 text-center text-neutral-800 dark:text-neutral-100">
                                 {t('landing.howItWorks.title')}
                             </h2>
 
@@ -92,9 +92,9 @@ const LandingPage = () => {
                                     { step: 2, key: "step2" },
                                     { step: 3, key: "step3" }
                                 ].map((item, idx) => (
-                                    <div key={idx} className="relative z-10 flex md:flex-col items-center md:items-center w-full md:w-1/3 gap-6 md:gap-4 pl-4 md:pl-0">
+                                    <div key={idx} className="relative z-10 flex md:flex-col items-center md:items-center w-full md:w-1/3 gap-4 md:gap-4 pl-4 md:pl-0">
                                         {/* Number Badge */}
-                                        <div className="flex-shrink-0 w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-400 to-primary-600 text-white text-2xl font-bold flex items-center justify-center shadow-lg shadow-primary-500/30 border-4 border-neutral-50 dark:border-neutral-900 transform hover:scale-110 transition-transform duration-300">
+                                        <div className="flex-shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-primary-400 to-primary-600 text-white text-xl md:text-2xl font-bold flex items-center justify-center shadow-lg shadow-primary-500/30 border-4 border-neutral-50 dark:border-neutral-900 transform hover:scale-110 transition-transform duration-300">
                                             {item.step}
                                         </div>
 
@@ -113,7 +113,7 @@ const LandingPage = () => {
                         </div>
 
                         {/* Instagram/Social Section */}
-                        <div className="mb-24 relative overflow-hidden rounded-3xl bg-gradient-to-br from-neutral-100 to-white dark:from-neutral-800 dark:to-neutral-900 shadow-2xl border border-neutral-200 dark:border-neutral-700 p-8 md:p-12 text-center max-w-4xl mx-auto">
+                        <div className="mb-12 md:mb-16 relative overflow-hidden rounded-3xl bg-gradient-to-br from-neutral-100 to-white dark:from-neutral-800 dark:to-neutral-900 shadow-2xl border border-neutral-200 dark:border-neutral-700 p-6 md:p-8 md:px-10 text-center max-w-4xl mx-auto">
                             <div className="absolute top-0 right-0 w-32 h-32 bg-pink-500/20 blur-3xl rounded-full -mr-10 -mt-10"></div>
                             <div className="absolute bottom-0 left-0 w-32 h-32 bg-purple-500/20 blur-3xl rounded-full -ml-10 -mb-10"></div>
 
@@ -144,8 +144,8 @@ const LandingPage = () => {
                         </div>
 
                         {/* Footer Link Area - Simplified */}
-                        <div className="text-neutral-500 dark:text-neutral-500 border-t border-neutral-200 dark:border-neutral-800 pt-12 pb-8">
-                            <p className="text-lg mb-4 text-neutral-600 dark:text-neutral-400">
+                        <div className="text-neutral-500 dark:text-neutral-500 border-t border-neutral-200 dark:border-neutral-800 pt-8 pb-6">
+                            <p className="text-base md:text-lg mb-2 md:mb-4 text-neutral-600 dark:text-neutral-400">
                                 {t('landing.footer.text')}{' '}
                                 <button
                                     onClick={() => navigate('/dashboard')}
