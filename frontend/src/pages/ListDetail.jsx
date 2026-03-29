@@ -167,23 +167,29 @@ const ListDetail = () => {
 
     useEffect(() => {
         fetchListDetails();
+        
+        const intervalId = setInterval(() => {
+            fetchListDetails(true);
+        }, 10000); // 10 seconds refresh
+        
+        return () => clearInterval(intervalId);
     }, [id, isAuthenticated, navigate]);
 
-    const fetchListDetails = async () => {
+    const fetchListDetails = async (isBackground = false) => {
         try {
             const listData = await listsAPI.getList(id);
             setList(listData);
             setItems(listData.items || []);
-            setError('');
+            if (!isBackground) setError('');
         } catch (err) {
             if (!isAuthenticated && (err.response?.status === 401 || err.response?.status === 403)) {
-                navigate('/dashboard');
+                if (!isBackground) navigate('/dashboard');
             } else {
-                setError(t('list_detail.errors.load_failed'));
+                if (!isBackground) setError(t('list_detail.errors.load_failed'));
                 console.error(err);
             }
         } finally {
-            setLoading(false);
+            if (!isBackground) setLoading(false);
         }
     };
 

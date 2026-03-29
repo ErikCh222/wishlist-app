@@ -131,25 +131,33 @@ const Dashboard = () => {
     }, [i18n.language]);
 
     useEffect(() => {
+        let intervalId;
         if (isAuthenticated) {
             fetchLists();
+            intervalId = setInterval(() => {
+                fetchLists(true);
+            }, 10000); // 10 seconds refresh
         } else {
             // Show preview for unauthenticated users
             setLoading(false);
             setShowAuthModal(true);
         }
+
+        return () => {
+            if (intervalId) clearInterval(intervalId);
+        };
     }, [isAuthenticated]);
 
-    const fetchLists = async () => {
+    const fetchLists = async (isBackground = false) => {
         try {
             const data = await listsAPI.getLists();
             setLists(data);
-            setError('');
+            if (!isBackground) setError('');
         } catch (err) {
-            setError('Failed to load lists');
+            if (!isBackground) setError('Failed to load lists');
             console.error(err);
         } finally {
-            setLoading(false);
+            if (!isBackground) setLoading(false);
         }
     };
 
