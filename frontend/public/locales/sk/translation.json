@@ -1,8 +1,8 @@
 {
     "landing": {
         "title": "Efektívne zoznamy",
-        "subtitle": "Dostávate zbytočné darčeky? Na chatu donesie každý to isté? V obchode stále niečo zabudnete? Vytvorte si zoznam a zdieľajte ho, menej chaosu, viac pohody.",
-        "description": "Vytváraj zoznamy, či už na každodenný nákup, zoznam prianí na narodeniny, vianoce alebo na plánovanie akcie s priateľmi.",
+        "subtitle": "Dostávaš zbytočné darčeky? Na chatu donesie každý to isté? V obchode stále niečo zabudneš? Vytvor si zoznam, zdieľaj ho - menej chaosu, viac pohody.",
+        "description": "Vytváraj zoznamy, či už na každodenný nákup, zoznam prianí na narodeniny, Vianoce alebo na plánovanie akcií s priateľmi.",
         "cta": "VYTVORIŤ ZOZNAM",
         "howItWorks": {
             "title": "Ako to funguje",
@@ -12,16 +12,16 @@
             },
             "step2": {
                 "title": "Pridaj položky",
-                "description": "Vlož odkazy z akéhokoľvek obchodu pridaj poznámky a usporiadaj svoje želania"
+                "description": "Vlož odkazy z akéhokoľvek obchodu a usporiadaj svoje želania"
             },
             "step3": {
                 "title": "Zdieľaj a prijímaj",
-                "description": "Pošli zoznam priateľom Oni si rezervujú položky takže nedostaneš duplikáty"
+                "description": "Pošli zoznam priateľom, oni si rezervujú položky, takže nedostaneš to isté"
             }
         },
         "instagram": {
             "title": "Pridaj sa k našej komunite na Instagrame",
-            "description": "Pozri sa ako ostatní používajú efli na organizáciu darčekov Tipy triky a inšpirácia na teba čakajú",
+            "description": "Pozri sa ako ostatní používajú efli na organizáciu darčekov. Tipy, triky a inšpirácia na teba čakajú",
             "cta": "Sledovať @efli.sk"
         },
         "features": {
