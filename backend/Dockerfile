@@ -28,5 +28,5 @@ EXPOSE 8000
 # Note: In production you might want an entrypoint script to run migrations and collectstatic.
 # RUN python manage.py collectstatic --noinput
 
-# Start gunicorn
-CMD ["gunicorn", "wishlist_project.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3"]
+# Start gunicorn with memory-optimized settings for OCI free tier
+CMD ["gunicorn", "wishlist_project.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "1", "--threads", "2", "--max-requests", "1000", "--max-requests-jitter", "50"]
