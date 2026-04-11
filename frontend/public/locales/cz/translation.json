@@ -1,41 +1,41 @@
 {
     "landing": {
-        "title": "Nejlepší aplikace pro seznam dárků a seznam přání",
-        "subtitle": "Vytvářej organizuj a sdílej seznam dárků nákupní seznam a seznam přání",
-        "description": "Už žádne nevhodné dárky Vytvoř si bezplatný seznam přání nebo sdílený seznam k narozeninám svatbě Vánocům nebo Secret Santa Sdílej s rodinou a přáteli",
+        "title": "Efektivní seznamy",
+        "subtitle": "Dostáváte zbytečné dárky? Na chatu donese každý to samé? V obchodě pořád něco zapomenete? Vytvořte si seznam a sdílejte ho, méně chaosu, více pohody.",
+        "description": "Vytvářej seznamy, ať už na každodenní nákup, seznam přání na narozeniny, vánoce nebo na plánování akce s přáteli.",
         "cta": "VYTVOŘIT SEZNAM",
         "howItWorks": {
             "title": "Jak to funguje",
             "step1": {
                 "title": "Vytvoř seznam",
-                "description": "Zaregistruj se a vytvoř seznam přání nebo nákupní seznam pro jakoukoli příležitost během několika sekund"
+                "description": "Zaregistruj se a vytvoř seznam pro jakoukoliv příležitost za pár sekund"
             },
             "step2": {
                 "title": "Přidej položky",
-                "description": "Vlož odkazy z jakéhokoli obchodu přidej poznámky a uspořádej svá přání do seznamu dárků"
+                "description": "Vlož odkazy z jakéhokoliv obchodu a uspořádej svá přání"
             },
             "step3": {
-                "title": "Sdílej a dostávej",
-                "description": "Pošli sdílený seznam přátelům Oni si zarezervují položky takže nedostaneš duplikáty"
+                "title": "Sdílej a přijímej",
+                "description": "Pošli seznam přátelům, oni si rezervují položky, takže nedostaneš to samé."
             }
         },
         "instagram": {
             "title": "Přidej se k naší komunitě na Instagramu",
-            "description": "Podívej se jak ostatní používají efli pro organizaci dárků a seznam přání Tipy triky a inspirace na tebe čekají",
+            "description": "Podívej se jak ostatní používají efli pro organizaci dárků Tipy triky a inspirace na tebe čekají",
             "cta": "Sledovat @efli.sk"
         },
         "features": {
             "organization": {
                 "title": "Jednoduchá organizace",
-                "description": "Vytvoř více seznamů pro různé příležitosti a měj vše zorganizované na jednom místě"
+                "description": "Vytvoř vícero seznamů pro různé příležitosti a měj vše zorganizované na jednom místě"
             },
             "share": {
                 "title": "Jednoduché sdílení",
-                "description": "Sdílej svoje seznamy s přáteli a rodinou nebo si je nechej pro sebe Je to na tobě"
+                "description": "Sdílej svoje seznamy s přáteli a rodinou nebo si je nech pro sebe Je to na tobě"
             },
             "fast": {
                 "title": "Rychlé a minimalistické",
-                "description": "Přidávej položky odkazy a upravuj svoje seznamy během pár sekund"
+                "description": "Přidávej položky odkazy a upravuj svoje seznamy v průběhu pár sekund"
             }
         },
         "footer": {
@@ -44,27 +44,27 @@
         }
     },
     "dashboard": {
-        "loading": "Načítám tvoje seznamy přání...",
-        "title": "Nástěnka",
-        "create_button": "Vytvořit nový seznam přání",
-        "my_lists": "Moje seznamy přání",
-        "empty_my_lists": "Zatím jsi nevytvořil žádné seznamy přání.",
-        "shared_lists": "Sdíleno se mnou",
+        "loading": "Načítám tvoje seznamy...",
+        "title": "Seznamy",
+        "create_button": "Vytvořit nový seznam",
+        "my_lists": "Moje seznamy",
+        "empty_my_lists": "Zatím jsi nevytvořil žádné seznamy.",
+        "shared_lists": "Sdílené se mnou",
         "empty_shared_lists": "Nebyly s tebou sdíleny žádné seznamy.",
-        "featured_lists": "Doporučené seznamy přání",
-        "empty_featured": "Žádné seznamy nejsou k dispozici.",
+        "featured_lists": "Doporučené seznamy",
         "items": "položky",
+        "empty_featured": "Žádné seznamy nejsou k dispozici.",
         "no_description": "Žádný popis"
     },
     "list_detail": {
-        "back_to_dashboard": "Zpět na nástěnku",
+        "back_to_dashboard": "Zpět na seznamy",
         "edit": "Upravit",
         "share": "Sdílet",
         "delete": "Smazat",
         "items_count": "položky",
         "add_item": "Přidat položku",
         "add_first_item": "Přidej svou první položku",
-        "no_items_title": "Zatím žádné položky",
+        "no_items_title": "Zatím nemáš žádné položky",
         "no_items_desc": "Přidej svou první položku do tohoto seznamu!",
         "taken_by": "Rezervoval",
         "untake": "Zrušit rezervaci",
@@ -72,10 +72,10 @@
         "take_hint": "Rezervuj, aby ostatní věděli.",
         "release_item": "Uvolnit tuto položku",
         "delete_item_confirm_title": "Smazat položku",
-        "delete_item_confirm_msg": "Opravdu chceš smazat tuto položku?",
+        "delete_item_confirm_msg": "Jsi si jistý, že chceš smazat tuto položku?",
         "delete_list_confirm_title": "Smazat seznam",
-        "delete_list_confirm_msg": "Opravdu chceš smazat tento seznam? Tato akce je nevratná.",
-        "list_not_found": "Seznam nenalezen",
+        "delete_list_confirm_msg": "Jsi si jistý, že chceš smazat tento seznam? Tato akce je nevratná.",
+        "list_not_found": "Seznam nebyl nalezen",
         "errors": {
             "load_failed": "Nepodařilo se načíst detaily seznamu",
             "update_item_failed": "Nepodařilo se aktualizovat položku",
@@ -92,7 +92,7 @@
         "stats": {
             "created": "Vytvořené seznamy",
             "taken": "Rezervované položky",
-            "collaborations": "Spolupráce"
+            "collaborations": "Sdílené se mnou"
         },
         "personal_info": "Osobní údaje",
         "username": "Uživatelské jméno",
@@ -100,7 +100,7 @@
         "first_name": "Jméno",
         "last_name": "Příjmení",
         "date_of_birth": "Datum narození",
-        "date_of_birth_hint": "Používá se pro upozornění narozenin",
+        "date_of_birth_hint": "Používá se na upozornění narozenin",
         "visibility": "Viditelnost profilu",
         "member_since": "Členem od:",
         "save_changes": "Uložit změny",
@@ -112,8 +112,8 @@
         "confirm_password": "Potvrdit nové heslo",
         "danger_zone": "Nebezpečná zóna",
         "delete_account": "Smazat účet",
-        "delete_account_warning": "Po smazání účtu není cesty zpět. Prosím, buď si jistý.",
-        "delete_account_confirm_msg": "Tato akce je nevratná. Všechny tvoje seznamy a data budou trvale smazány.",
+        "delete_account_warning": "Po smazání se už účet nedá obnovit. Potvrď, že chceš pokračovat v tomto kroku.",
+        "delete_account_confirm_msg": "Tato akce je nenávratná. Všechny tvé seznamy a údaje budou trvale smazány.",
         "logout": "Odhlásit se"
     },
     "modals": {
@@ -123,7 +123,7 @@
             "content_placeholder": "např. Bezdrátová sluchátka",
             "link_label": "Odkaz (volitelné)",
             "link_placeholder": "https://priklad.cz/produkt",
-            "link_help": "Přidej odkaz na stránku produktu, obrázek nebo jakoukoli relevantní URL",
+            "link_help": "Přidej odkaz na stránku produktu.",
             "submit": "Přidat položku",
             "submitting": "Přidávám...",
             "errors": {
@@ -144,27 +144,27 @@
             "title": "Sdílet seznam",
             "visibility_section": "Viditelnost",
             "share_link_section": "Sdílet přes odkaz",
-            "share_link_desc": "Povolit komukoli s odkazem zobrazit tento seznam",
+            "share_link_desc": "Povolit komukoliv s odkazem zobrazit tento seznam",
             "copy": "Kopírovat",
-            "collaborators_section": "Spolupracovníci",
-            "collaborators_desc": "Spolupracovníci mohou prohlížet a upravovat položky v tomto seznamu.",
+            "collaborators_section": "Sdílet s",
+            "collaborators_desc": "Osoby s přístupem k seznamu",
             "add_placeholder": "Zadej email",
             "add_button": "Přidat",
-            "no_collaborators": "Zatím žádní spolupracovníci.",
+            "no_collaborators": "Tento seznam zatím není sdílený se žádnými osobami.",
             "remove": "Odstranit",
             "success_visibility": "Viditelnost byla úspěšně aktualizována",
             "error_visibility": "Nepodařilo se aktualizovat viditelnost",
-            "success_collaborator_add": "Spolupracovník byl úspěšně přidán",
-            "error_collaborator_add": "Nepodařilo se přidat spolupracovníka",
-            "confirm_remove_collaborator": "Opravdu chceš odebrat tohoto spolupracovníka?",
-            "success_collaborator_remove": "Spolupracovník byl úspěšně odebrán",
-            "error_collaborator_remove": "Nepodařilo se odebrat spolupracovníka",
-            "success_link_copied": "Odkaz zkopírován do schránky!",
+            "success_collaborator_add": "Osoba byla úspěšně přidána",
+            "error_collaborator_add": "Nepodařilo se přidat tuto osobu",
+            "confirm_remove_collaborator": "Opravdu chceš odebrat tuto osobu?",
+            "success_collaborator_remove": "Osoba byla úspěšně odebrána",
+            "error_collaborator_remove": "Nepodařilo se odebrat tuto osobu",
+            "success_link_copied": "Odkaz zkopírovaný do schránky!",
             "success_share_link_enabled": "Sdílení odkazem povoleno",
             "success_share_link_disabled": "Sdílení odkazem zakázáno",
             "error_share_link": "Nepodařilo se aktualizovat nastavení sdílení",
             "errors": {
-                "user_not_found": "Uživatel nenalezen",
+                "user_not_found": "Uživatel nebyl nalezen",
                 "self_collaborator": "Nemůžeš přidat sám sebe jako spolupracovníka",
                 "already_collaborator": "Uživatel již je spolupracovníkem",
                 "invalid_role": "Neplatná role"
@@ -195,7 +195,7 @@
             "last_name_placeholder": "Novák",
             "username_label": "Uživatelské jméno",
             "username_placeholder": "jannovak",
-            "create_password_placeholder": "Vytvoř silné heslo",
+            "create_password_placeholder": "Vytvoř silné heslo (min. 8 znaků)",
             "confirm_password_label": "Potvrzení hesla",
             "confirm_password_placeholder": "Znovu zadej heslo",
             "signup_button": "Vytvořit účet",
@@ -231,7 +231,7 @@
     },
     "join_list": {
         "joining": "Připojuji se k seznamu...",
-        "go_dashboard": "Přejít na nástěnku",
+        "go_dashboard": "Přejít na seznamy",
         "invalid_link": "Neplatný nebo expirovaný odkaz"
     },
     "feedback": {
@@ -249,23 +249,22 @@
         "message_placeholder": "Řekni nám, co si myslíš...",
         "cancel": "Zrušit",
         "submit": "Odeslat zpětnou vazbu",
-        "submitting": "Odosílám...",
+        "submitting": "Odesílám...",
         "error": "Nepodařilo se odeslat zpětnou vazbu. Zkus to prosím znovu."
     },
     "footer": {
-        "hobby_project": "Hobby projekt",
         "contact": "Kontakt",
         "privacy_policy": "Ochrana soukromí"
     },
     "privacy": {
         "title": "Ochrana osobních údajů",
-        "intro": "Tvoje soukromí bereme vážně. Tato aplikace je hobby projekt a slouží k osobním účelům.",
-        "data_collection_title": "Jaké údaje shromažďujeme?",
-        "data_collection_text": "Shromažďujeme pouze údaje nezbytné pro funkčnost aplikace, jako je e-mailová adresa a tebou vytvořené seznamy.",
+        "intro": "Tvé soukromí bereme vážně. Tato aplikace je hobby projekt a slouží na osobní účely.",
+        "data_collection_title": "Jaké údaje sbíráme?",
+        "data_collection_text": "Sbíráme jen údaje potřebné na funkčnost aplikace, jako je emailová adresa a tebou vytvořené seznamy.",
         "usage_title": "Jak údaje používáme?",
-        "usage_text": "Údaje používáme výhradně k poskytování služby sdílení seznamů a vylepšování aplikace. Žádné údaje neprodáváme třetím stranám.",
+        "usage_text": "Údaje používáme výlučně k poskytování služby sdílení seznamů a vylepšování aplikace. Žádné údaje neprodáváme třetím stranám.",
         "contact_title": "Kontakt",
         "contact_text": "V případě dotazů nás můžeš kontaktovat na",
-        "disclaimer": "Tento projekt je provozován jako soukromá iniciativa a není zatím komerční službou."
+        "disclaimer": "Tento projekt je provozován jako soukromá iniciativa a zatím není komerční službou."
     }
 }
