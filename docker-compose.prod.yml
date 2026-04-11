@@ -1,0 +1,39 @@
+
+services:
+  # Caddy acts as our Web Server and completely automates SSL Certificates!
+  caddy:
+    image: caddy:2.7.6-alpine
+    container_name: wishlist_caddy
+    restart: always
+    ports:
+      - "80:80"     # Open for Let's Encrypt validation & HTTP
+      - "443:443"   # Open for Secure HTTPS
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data   # Stores the SSL certificates safely
+      - caddy_config:/config
+    depends_on:
+      - backend
+
+  backend:
+    # Notice we pull the image here instead of building it
+    # Replace YOUR_GITHUB_USERNAME with your actual github username!
+    image: ghcr.io/erikch222/whislistapp-antigravity-backend:latest
+    container_name: wishlist_backend_prod
+    # We no longer expose port 80 to the world, because Caddy sits in front!
+    expose:
+      - "8000"
+    environment:
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+    restart: always
+
+volumes:
+  caddy_data:
+  caddy_config:

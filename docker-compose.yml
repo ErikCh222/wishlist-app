@@ -1,0 +1,21 @@
+
+services:
+  backend:
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: wishlist_backend
+    ports:
+      - "8000:8000"
+    environment:
+      # Tell Django where your external database is!
+      - DB_HOST=${DB_HOST:-localhost}
+      - DB_PORT=${DB_PORT:-5432}
+      - DB_NAME=${DB_NAME:-wishlist_db}
+      - DB_USER=${DB_USER:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-your-password-here}
+      - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY:-your-secret-key-here}
+    volumes:
+      - ./backend:/app # Mount the code so you can see changes live!
+    # Run the development server locally instead of gunicorn so it live-reloads
+    command: python manage.py runserver 0.0.0.0:8000 

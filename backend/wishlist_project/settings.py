@@ -44,6 +44,8 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_BROWSER_XSS_FILTER = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
+    # Trust the X-Forwarded-Proto header from Caddy so Django knows it's behind HTTPS
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # Application definition
@@ -252,8 +254,7 @@ SOCIALACCOUNT_QUERY_EMAIL = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 
-# Frontend URL for OAuth callbacks
-FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173')
+# Removed unused FRONTEND_URL
 
 # Logging Configuration
 LOGGING = {
