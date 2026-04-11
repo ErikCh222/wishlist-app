@@ -19,7 +19,7 @@ services:
   backend:
     # Notice we pull the image here instead of building it
     # Replace YOUR_GITHUB_USERNAME with your actual github username!
-    image: ghcr.io/ErikCh222/whislistapp-antigravity-backend:latest
+    image: ghcr.io/erikch222/whislistapp-antigravity-backend:latest
     container_name: wishlist_backend_prod
     # We no longer expose port 80 to the world, because Caddy sits in front!
     expose:
@@ -33,7 +33,6 @@ services:
       - DJANGO_SECRET_KEY=${DJANGO_SECRET_KEY}
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
-      - FRONTEND_URL=${FRONTEND_URL}
     restart: always
 
 volumes:

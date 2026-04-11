@@ -252,8 +252,7 @@ SOCIALACCOUNT_QUERY_EMAIL = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 
-# Frontend URL for OAuth callbacks
-FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173')
+# Removed unused FRONTEND_URL
 
 # Logging Configuration
 LOGGING = {
