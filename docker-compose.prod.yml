@@ -1,4 +1,3 @@
-version: '3.8'
 
 services:
   # Caddy acts as our Web Server and completely automates SSL Certificates!
