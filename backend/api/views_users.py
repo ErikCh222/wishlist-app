@@ -1,125 +1,294 @@
-from rest_framework import viewsets, permissions, status
+from allauth.account.models import EmailAddress
+from allauth.socialaccount.models import SocialAccount
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import models, transaction
+from django.http import Http404
+from rest_framework import permissions, status, viewsets
+from rest_framework.authtoken.models import Token
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from users.models import User, Follow
-from api.serializers_users import UserSerializer, UserCreateSerializer, FollowSerializer
+
+from api.permissions import parse_uuid
+from api.serializers_users import (
+    FollowSerializer,
+    PublicUserSerializer,
+    UserProfileUpdateSerializer,
+    UserSerializer,
+)
+from lists.models import List, ListCollaborator, ListItem
+from users.models import Follow, User
 
 
-class UserViewSet(viewsets.ModelViewSet):
-    """ViewSet for User model."""
-    queryset = User.objects.all()
-    serializer_class = UserSerializer
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
-    
+class UserViewSet(viewsets.ReadOnlyModelViewSet):
+    """
+    Read-only ViewSet for active visible users, plus self-scoped account management actions.
+    Arbitrary create/update/destroy on /api/users/<uuid>/ are disabled to prevent IDORs.
+    """
+
+    serializer_class = PublicUserSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get_queryset(self):
+        user = self.request.user
+        if not user or not user.is_authenticated:
+            return User.objects.none()
+
+        my_list_ids = List.objects.filter(
+            models.Q(created_by=user) | models.Q(collaborators__user=user)
+        ).values('id')
+
+        return (
+            User.objects.filter(is_active=True)
+            .filter(
+                models.Q(id=user.id)
+                | models.Q(profile_visibility='public')
+                | models.Q(created_lists__id__in=my_list_ids)
+                | models.Q(collaborated_lists__list_id__in=my_list_ids)
+            )
+            .distinct()
+        )
+
     def get_serializer_class(self):
-        if self.action == 'create':
-            return UserCreateSerializer
-        return UserSerializer
-    
+        if self.action in ('me', 'update_profile'):
+            return UserSerializer
+        return PublicUserSerializer
+
+    def get_object(self):
+        if 'pk' in self.kwargs and parse_uuid(self.kwargs['pk']) is None:
+            raise Http404
+        return super().get_object()
+
     @action(detail=False, methods=['get'], permission_classes=[permissions.IsAuthenticated])
     def me(self, request):
-        """Get current user profile."""
-        serializer = self.get_serializer(request.user)
+        """Return the authenticated user's own profile."""
+        serializer = UserSerializer(request.user, context=self.get_serializer_context())
         return Response(serializer.data)
-    
+
+    @action(
+        detail=False,
+        methods=['get'],
+        url_path='me/stats',
+        permission_classes=[permissions.IsAuthenticated],
+    )
+    def me_stats(self, request):
+        """Return accurate dashboard/profile counts for the authenticated user."""
+        user = request.user
+        lists_created = List.objects.filter(created_by=user).count()
+        items_reserved = ListItem.objects.filter(taken_by=user).count()
+        collaborations = (
+            ListCollaborator.objects.filter(user=user)
+            .exclude(list__created_by=user)
+            .count()
+        )
+        return Response({
+            'lists_created': lists_created,
+            'items_reserved': items_reserved,
+            'collaborations': collaborations,
+        })
+
     @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
     def follow(self, request, pk=None):
-        """Follow a user."""
+        """Follow an active visible user."""
         user_to_follow = self.get_object()
         if user_to_follow == request.user:
-            return Response({'error': 'Cannot follow yourself'}, status=status.HTTP_400_BAD_REQUEST)
-        
-        follow, created = Follow.objects.get_or_create(
+            return Response(
+                {'detail': 'Cannot follow yourself.', 'error': 'Cannot follow yourself'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        _, created = Follow.objects.get_or_create(
             following_user=request.user,
-            followed_user=user_to_follow
+            followed_user=user_to_follow,
         )
-        
         if not created:
-            return Response({'error': 'Already following'}, status=status.HTTP_400_BAD_REQUEST)
-        
+            return Response(
+                {'detail': 'Already following.', 'error': 'Already following'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         return Response({'status': 'following'}, status=status.HTTP_201_CREATED)
-    
+
     @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
     def unfollow(self, request, pk=None):
         """Unfollow a user."""
         user_to_unfollow = self.get_object()
         deleted, _ = Follow.objects.filter(
             following_user=request.user,
-            followed_user=user_to_unfollow
+            followed_user=user_to_unfollow,
         ).delete()
-        
+
         if deleted:
             return Response({'status': 'unfollowed'})
-        return Response({'error': 'Not following'}, status=status.HTTP_400_BAD_REQUEST)
-    
-    @action(detail=True, methods=['get'])
+        return Response(
+            {'detail': 'Not following.', 'error': 'Not following'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    @action(detail=True, methods=['get'], permission_classes=[permissions.IsAuthenticated])
     def followers(self, request, pk=None):
-        """Get user's followers."""
+        """Return a visible user's followers without exposing PII."""
         user = self.get_object()
-        followers = Follow.objects.filter(followed_user=user)
+        followers = (
+            Follow.objects.filter(followed_user=user, following_user__is_active=True)
+            .select_related('following_user', 'followed_user')
+        )
         serializer = FollowSerializer(followers, many=True)
         return Response(serializer.data)
-    
-    @action(detail=True, methods=['get'])
+
+    @action(detail=True, methods=['get'], permission_classes=[permissions.IsAuthenticated])
     def following(self, request, pk=None):
-        """Get users that this user follows."""
+        """Return active users followed by a visible user without exposing PII."""
         user = self.get_object()
-        following = Follow.objects.filter(following_user=user)
+        following = (
+            Follow.objects.filter(following_user=user, followed_user__is_active=True)
+            .select_related('following_user', 'followed_user')
+        )
         serializer = FollowSerializer(following, many=True)
         return Response(serializer.data)
-    
+
     @action(detail=False, methods=['patch'], permission_classes=[permissions.IsAuthenticated])
     def update_profile(self, request):
-        """Update current user's profile information."""
-        user = request.user
-        allowed_fields = ['first_name', 'last_name', 'date_of_birth', 'profile_visibility']
-        
-        # Only update allowed fields
-        for field in allowed_fields:
-            if field in request.data:
-                setattr(user, field, request.data[field])
-        
-        try:
-            user.save()
-            serializer = self.get_serializer(user)
-            return Response(serializer.data)
-        except Exception as e:
-            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
-    
+        """Validate and update the authenticated user's profile fields."""
+        serializer = UserProfileUpdateSerializer(
+            request.user,
+            data=request.data,
+            partial=True,
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(UserSerializer(request.user, context=self.get_serializer_context()).data)
+
     @action(detail=False, methods=['post'], permission_classes=[permissions.IsAuthenticated])
     def change_password(self, request):
-        """Change current user's password."""
+        """Validate new password, update credentials, and rotate DRF token."""
         user = request.user
+        if not user.has_usable_password():
+            return Response(
+                {
+                    'detail': 'Password login is not enabled for this social account.',
+                    'error': 'Password login is not enabled for this social account.',
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         old_password = request.data.get('old_password')
         new_password = request.data.get('new_password')
-        
+
         if not old_password or not new_password:
-            return Response({'error': 'Both old and new passwords are required'}, 
-                          status=status.HTTP_400_BAD_REQUEST)
-        
+            return Response(
+                {
+                    'detail': 'Both old and new passwords are required.',
+                    'error': 'Both old and new passwords are required',
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         if not user.check_password(old_password):
-            return Response({'error': 'Incorrect old password'}, 
-                          status=status.HTTP_400_BAD_REQUEST)
-        
-        user.set_password(new_password)
-        user.save()
-        return Response({'message': 'Password changed successfully'})
-    
+            return Response(
+                {
+                    'detail': 'Incorrect old password.',
+                    'error': 'Incorrect old password',
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            validate_password(new_password, user=user)
+        except DjangoValidationError as exc:
+            messages = list(exc.messages)
+            return Response(
+                {
+                    'detail': messages[0],
+                    'error': messages[0],
+                    'new_password': messages,
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        with transaction.atomic():
+            user.set_password(new_password)
+            user.save(update_fields=['password'])
+            Token.objects.filter(user=user).delete()
+            new_token = Token.objects.create(user=user)
+
+        update_session_auth_hash(request, user)
+        return Response({
+            'detail': 'Password changed successfully.',
+            'message': 'Password changed successfully',
+            'key': new_token.key,
+        })
+
     @action(detail=False, methods=['post'], permission_classes=[permissions.IsAuthenticated])
     def delete_account(self, request):
-        """Soft delete user account."""
+        """
+        Soft-deactivate and anonymize the authenticated user's account, revoking tokens
+        and social links. Supports password verification for local accounts and explicit
+        confirmation for OAuth-only accounts.
+        """
         user = request.user
-        password = request.data.get('password')
-        
-        if not password:
-            return Response({'error': 'Password confirmation required'}, 
-                          status=status.HTTP_400_BAD_REQUEST)
-        
-        if not user.check_password(password):
-            return Response({'error': 'Incorrect password'}, 
-                          status=status.HTTP_400_BAD_REQUEST)
-        
-        # Soft delete - set inactive
-        user.is_active = False
-        user.save()
-        return Response({'message': 'Account deleted successfully'})
+
+        if user.has_usable_password():
+            password = request.data.get('password')
+            if not password:
+                return Response(
+                    {
+                        'detail': 'Password confirmation required.',
+                        'error': 'Password confirmation required',
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if not user.check_password(password):
+                return Response(
+                    {
+                        'detail': 'Incorrect password.',
+                        'error': 'Incorrect password',
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+        else:
+            confirm = request.data.get('confirm')
+            confirm_email = str(request.data.get('email') or '').strip().lower()
+            is_confirmed = (
+                confirm is True
+                or str(confirm).strip().lower() == 'true'
+                or (confirm_email and confirm_email == user.email.lower())
+            )
+            if not is_confirmed:
+                return Response(
+                    {
+                        'detail': 'Explicit confirmation is required to delete this account.',
+                        'error': 'Explicit confirmation is required to delete this account',
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+        with transaction.atomic():
+            Token.objects.filter(user=user).delete()
+            SocialAccount.objects.filter(user=user).delete()
+            EmailAddress.objects.filter(user=user).delete()
+
+            user.is_active = False
+            user.email = f'deleted_{user.id}@deleted.invalid'
+            user.username = None
+            user.first_name = ''
+            user.last_name = ''
+            user.date_of_birth = None
+            user.set_unusable_password()
+            user.save(
+                update_fields=[
+                    'is_active',
+                    'email',
+                    'username',
+                    'first_name',
+                    'last_name',
+                    'date_of_birth',
+                    'password',
+                ]
+            )
+
+        return Response({
+            'detail': 'Account deleted successfully.',
+            'message': 'Account deleted successfully',
+        })
