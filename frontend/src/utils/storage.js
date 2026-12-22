@@ -8,6 +8,8 @@
 
 const AUTH_TOKEN_KEY = 'authToken';
 const LEGACY_USER_KEY = 'user';
+const SHARE_TOKEN_PREFIX = 'efli.shareToken.';
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const resolveStorage = (type) => {
     try {
@@ -51,6 +53,9 @@ export const safeSessionStorage = createSafeStorage('sessionStorage');
 export const isValidToken = (key) =>
     typeof key === 'string' && key.trim() !== '' && key !== 'undefined' && key !== 'null';
 
+export const isValidShareToken = (token) =>
+    typeof token === 'string' && UUID_PATTERN.test(token.trim());
+
 export const getAuthToken = () => {
     const token = safeLocalStorage.get(AUTH_TOKEN_KEY);
     return isValidToken(token) ? token : null;
@@ -64,4 +69,22 @@ export const setAuthToken = (key) => {
 export const clearAuthToken = () => {
     safeLocalStorage.remove(AUTH_TOKEN_KEY);
     safeLocalStorage.remove(LEGACY_USER_KEY);
+};
+
+export const getListShareToken = (listId) => {
+    if (listId === undefined || listId === null || listId === '') return null;
+    const token = safeSessionStorage.get(`${SHARE_TOKEN_PREFIX}${listId}`);
+    return isValidShareToken(token) ? token.trim() : null;
+};
+
+export const setListShareToken = (listId, token) => {
+    if (listId === undefined || listId === null || listId === '' || !isValidShareToken(token)) {
+        return false;
+    }
+    return safeSessionStorage.set(`${SHARE_TOKEN_PREFIX}${listId}`, token.trim());
+};
+
+export const clearListShareToken = (listId) => {
+    if (listId === undefined || listId === null || listId === '') return;
+    safeSessionStorage.remove(`${SHARE_TOKEN_PREFIX}${listId}`);
 };

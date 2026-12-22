@@ -43,6 +43,8 @@ api.interceptors.response.use(
     },
 );
 
+const buildShareParams = (shareToken) => (shareToken ? { share_token: shareToken } : undefined);
+
 export const authAPI = {
     login: async (email, password) => {
         const response = await api.post(
@@ -100,6 +102,11 @@ export const authAPI = {
 };
 
 export const usersAPI = {
+    getStats: async ({ signal } = {}) => {
+        const response = await api.get('/users/me/stats/', { signal });
+        return response.data;
+    },
+
     updateProfile: async (profileData) => {
         const response = await api.patch('/users/update_profile/', profileData);
         return response.data;
@@ -113,8 +120,12 @@ export const usersAPI = {
         return response.data;
     },
 
-    deleteAccount: async (password) => {
-        const response = await api.post('/users/delete_account/', { password });
+    deleteAccount: async (confirmation) => {
+        const payload =
+            typeof confirmation === 'string'
+                ? { password: confirmation }
+                : confirmation || {};
+        const response = await api.post('/users/delete_account/', payload);
         return response.data;
     },
 };
@@ -127,13 +138,16 @@ export const coreAPI = {
 };
 
 export const listsAPI = {
-    getLists: async () => {
-        const response = await api.get('/lists/');
+    getLists: async ({ signal } = {}) => {
+        const response = await api.get('/lists/', { signal });
         return response.data;
     },
 
-    getList: async (id) => {
-        const response = await api.get(`/lists/${id}/`);
+    getList: async (id, { shareToken, signal } = {}) => {
+        const response = await api.get(`/lists/${id}/`, {
+            params: buildShareParams(shareToken),
+            signal,
+        });
         return response.data;
     },
 
@@ -166,8 +180,8 @@ export const listsAPI = {
         return response.data;
     },
 
-    joinViaLink: async (token) => {
-        const response = await api.post('/lists/join_via_link/', { token });
+    joinViaLink: async (token, { signal } = {}) => {
+        const response = await api.post('/lists/join_via_link/', { token }, { signal });
         return response.data;
     },
 
@@ -178,11 +192,6 @@ export const listsAPI = {
 };
 
 export const itemsAPI = {
-    getItems: async () => {
-        const response = await api.get('/items/');
-        return response.data;
-    },
-
     updateItem: async (id, itemData) => {
         const response = await api.patch(`/items/${id}/`, itemData);
         return response.data;
@@ -192,13 +201,17 @@ export const itemsAPI = {
         await api.delete(`/items/${id}/`);
     },
 
-    takeItem: async (id) => {
-        const response = await api.post(`/items/${id}/take/`);
+    takeItem: async (id, { shareToken } = {}) => {
+        const response = await api.post(`/items/${id}/take/`, null, {
+            params: buildShareParams(shareToken),
+        });
         return response.data;
     },
 
-    untakeItem: async (id) => {
-        const response = await api.post(`/items/${id}/untake/`);
+    untakeItem: async (id, { shareToken } = {}) => {
+        const response = await api.post(`/items/${id}/untake/`, null, {
+            params: buildShareParams(shareToken),
+        });
         return response.data;
     },
 };

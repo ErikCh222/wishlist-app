@@ -56,7 +56,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
             if (result.success) {
                 onClose();
             } else {
-                setError(t('modals.auth.errors.login_failed'));
+                setError(getErrorMessage(result.error, t, 'modals.auth.errors.login_failed'));
             }
         } catch {
             setError(t('modals.auth.unexpected_error'));

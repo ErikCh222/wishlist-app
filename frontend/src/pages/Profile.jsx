@@ -1,38 +1,35 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
-import { usersAPI, listsAPI, itemsAPI } from '../services/api';
+import { usersAPI } from '../services/api';
 import { Button, Input, Alert } from '../components/ui';
 import ProfileDropdown from '../components/ProfileDropdown';
 import Modal from '../components/Modal';
 import { getErrorMessage } from '../utils/errorUtils';
+import { setAuthToken } from '../utils/storage';
 
 const Profile = () => {
-    const { user, setUser, logout, checkAuth } = useAuth();
+    const { user, clearSession, checkAuth } = useAuth();
     const navigate = useNavigate();
     const { t } = useTranslation();
 
-    // Profile form state
     const [formData, setFormData] = useState({
         email: '',
         first_name: '',
         last_name: '',
         date_of_birth: '',
-        profile_visibility: 'public'
+        profile_visibility: 'public',
     });
 
-    // Password change state
     const [passwordData, setPasswordData] = useState({
         old_password: '',
         new_password: '',
-        confirm_password: ''
+        confirm_password: '',
     });
 
-    // Delete account state
     const [deletePassword, setDeletePassword] = useState('');
 
-    // UI state - separate for each section
     const [profileLoading, setProfileLoading] = useState(false);
     const [profileError, setProfileError] = useState('');
     const [profileSuccess, setProfileSuccess] = useState('');
@@ -45,48 +42,60 @@ const Profile = () => {
     const [deleteError, setDeleteError] = useState('');
     const [stats, setStats] = useState({ listsCreated: 0, itemsTaken: 0, collaborations: 0 });
 
-    // Confirmation modal
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [showDangerZone, setShowDangerZone] = useState(false);
 
+    const profileTimerRef = useRef(null);
+    const passwordTimerRef = useRef(null);
+
+    const hasUsablePassword = user?.has_usable_password !== false;
+
     useEffect(() => {
-        document.title = 'efli - profile';
+        document.title = `efli - ${t('profile.title')}`;
+    }, [t]);
+
+    useEffect(() => {
+        return () => {
+            if (profileTimerRef.current) window.clearTimeout(profileTimerRef.current);
+            if (passwordTimerRef.current) window.clearTimeout(passwordTimerRef.current);
+        };
     }, []);
 
     useEffect(() => {
-        if (user) {
-            setFormData({
-                email: user.email || '',
-                first_name: user.first_name || '',
-                last_name: user.last_name || '',
-                date_of_birth: user.date_of_birth || '',
-                profile_visibility: user.profile_visibility || 'public'
-            });
-            fetchStats();
-        }
+        if (!user) return;
+        setFormData({
+            email: user.email || '',
+            first_name: user.first_name || '',
+            last_name: user.last_name || '',
+            date_of_birth: user.date_of_birth || '',
+            profile_visibility: user.profile_visibility || 'public',
+        });
     }, [user]);
 
-    const fetchStats = async () => {
-        try {
-            const lists = await listsAPI.getLists();
-            const items = await itemsAPI.getItems();
-
-            const myLists = lists.filter(l => l.created_by?.id === user.id);
-            const takenItems = items.filter(i => i.taken_by?.id === user.id);
-            const collaborations = lists.filter(l =>
-                l.created_by?.id !== user.id &&
-                l.collaborators?.some(c => c.user?.id === user.id)
-            );
-
-            setStats({
-                listsCreated: myLists.length,
-                itemsTaken: takenItems.length,
-                collaborations: collaborations.length
-            });
-        } catch (err) {
-            console.error('Failed to fetch stats:', err);
+    useEffect(() => {
+        if (!user?.id) {
+            return undefined;
         }
-    };
+        const controller = new AbortController();
+
+        usersAPI
+            .getStats({ signal: controller.signal })
+            .then((data) => {
+                if (controller.signal.aborted) return;
+                setStats({
+                    listsCreated: data?.lists_created ?? 0,
+                    itemsTaken: data?.items_reserved ?? 0,
+                    collaborations: data?.collaborations ?? 0,
+                });
+            })
+            .catch(() => {
+                // Non-critical stats failure; leave defaults intact.
+            });
+
+        return () => {
+            controller.abort();
+        };
+    }, [user?.id]);
 
     const handleProfileUpdate = async (e) => {
         e.preventDefault();
@@ -94,17 +103,17 @@ const Profile = () => {
         setProfileError('');
         setProfileSuccess('');
 
-        // Prepare payload with only changed fields
         const payload = {};
         if (formData.first_name !== user.first_name) payload.first_name = formData.first_name;
         if (formData.last_name !== user.last_name) payload.last_name = formData.last_name;
-        if (formData.profile_visibility !== user.profile_visibility) payload.profile_visibility = formData.profile_visibility;
+        if (formData.profile_visibility !== user.profile_visibility) {
+            payload.profile_visibility = formData.profile_visibility;
+        }
 
-        // Handle date of birth - only if changed
         const currentDate = user.date_of_birth || '';
         const newDate = formData.date_of_birth || '';
         if (newDate !== currentDate) {
-            payload.date_of_birth = newDate || null; // Send null if empty string
+            payload.date_of_birth = newDate || null;
         }
 
         if (Object.keys(payload).length === 0) {
@@ -113,10 +122,11 @@ const Profile = () => {
         }
 
         try {
-            const updatedUser = await usersAPI.updateProfile(payload);
-            await checkAuth(); // Refresh user data
+            await usersAPI.updateProfile(payload);
+            await checkAuth();
             setProfileSuccess(t('profile.save_success'));
-            setTimeout(() => setProfileSuccess(''), 5000);
+            if (profileTimerRef.current) window.clearTimeout(profileTimerRef.current);
+            profileTimerRef.current = window.setTimeout(() => setProfileSuccess(''), 5000);
         } catch (err) {
             setProfileError(getErrorMessage(err.response?.data, t));
         } finally {
@@ -129,18 +139,7 @@ const Profile = () => {
         setPasswordError('');
         setPasswordSuccess('');
 
-        // Validate all fields before API call
-        if (!passwordData.old_password) {
-            setPasswordError(t('modals.auth.errors.password_required'));
-            return;
-        }
-
-        if (!passwordData.new_password) {
-            setPasswordError(t('modals.auth.errors.password_required'));
-            return;
-        }
-
-        if (!passwordData.confirm_password) {
+        if (!passwordData.old_password || !passwordData.new_password || !passwordData.confirm_password) {
             setPasswordError(t('modals.auth.errors.password_required'));
             return;
         }
@@ -157,10 +156,18 @@ const Profile = () => {
 
         setPasswordLoading(true);
         try {
-            await usersAPI.changePassword(passwordData.old_password, passwordData.new_password);
-            setPasswordSuccess('Password changed successfully!');
+            const response = await usersAPI.changePassword(
+                passwordData.old_password,
+                passwordData.new_password,
+            );
+            // Save rotated DRF token returned by the backend after password change.
+            if (response?.key) {
+                setAuthToken(response.key);
+            }
+            setPasswordSuccess(response?.detail || response?.message || t('profile.save_success'));
             setPasswordData({ old_password: '', new_password: '', confirm_password: '' });
-            setTimeout(() => setPasswordSuccess(''), 5000);
+            if (passwordTimerRef.current) window.clearTimeout(passwordTimerRef.current);
+            passwordTimerRef.current = window.setTimeout(() => setPasswordSuccess(''), 5000);
         } catch (err) {
             setPasswordError(getErrorMessage(err.response?.data, t));
         } finally {
@@ -168,17 +175,39 @@ const Profile = () => {
         }
     };
 
+    const openDeleteModal = () => {
+        setDeleteError('');
+        setDeletePassword('');
+        setShowDeleteModal(true);
+    };
+
+    const closeDeleteModal = () => {
+        if (deleteLoading) return;
+        setShowDeleteModal(false);
+        setDeletePassword('');
+        setDeleteError('');
+    };
+
     const handleDeleteAccount = async () => {
+        if (hasUsablePassword && !deletePassword) {
+            setDeleteError(t('modals.auth.errors.password_required'));
+            return;
+        }
+
         setDeleteLoading(true);
         setDeleteError('');
 
         try {
-            await usersAPI.deleteAccount(deletePassword);
-            await logout();
-            navigate('/');
+            const confirmation = hasUsablePassword
+                ? { password: deletePassword }
+                : { confirm: true };
+            await usersAPI.deleteAccount(confirmation);
+            // The backend already revoked all tokens; clear local session state directly
+            // instead of firing a post-delete POST /auth/logout/.
+            clearSession();
+            navigate('/', { replace: true });
         } catch (err) {
             setDeleteError(getErrorMessage(err.response?.data, t));
-            setShowDeleteModal(false);
             setDeleteLoading(false);
         }
     };
@@ -189,14 +218,13 @@ const Profile = () => {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-primary-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800">
-            {/* Header */}
             <div className="bg-neutral-100 dark:bg-neutral-800 shadow-md">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
                     <div className="flex items-center gap-3">
-                        <button onClick={() => navigate('/')} className="cursor-pointer hover:opacity-80 transition">
+                        <button type="button" onClick={() => navigate('/')} className="cursor-pointer hover:opacity-80 transition">
                             <img
                                 src="/efli_small_logo.png"
-                                alt="EFLI"
+                                alt="efli"
                                 className="h-8 w-8 object-contain"
                             />
                         </button>
@@ -211,9 +239,7 @@ const Profile = () => {
                 </div>
             </div>
 
-
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                {/* User Statistics */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
                     <div className="bg-neutral-100 dark:bg-neutral-800 rounded-xl shadow-md p-6 text-center">
                         <div className="text-3xl font-bold text-primary-600 dark:text-primary-400 mb-2">{stats.listsCreated}</div>
@@ -235,10 +261,11 @@ const Profile = () => {
                     {profileSuccess && <Alert variant="success" className="mb-4">{profileSuccess}</Alert>}
                     <form onSubmit={handleProfileUpdate} className="space-y-4">
                         <div>
-                            <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+                            <label htmlFor="profile-email" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
                                 {t('profile.email')}
                             </label>
                             <input
+                                id="profile-email"
                                 type="email"
                                 value={formData.email}
                                 disabled
@@ -247,56 +274,34 @@ const Profile = () => {
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                                    {t('profile.first_name')}
-                                </label>
-                                <Input
-                                    type="text"
-                                    value={formData.first_name}
-                                    onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                                    {t('profile.last_name')}
-                                </label>
-                                <Input
-                                    type="text"
-                                    value={formData.last_name}
-                                    onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
-                                />
-                            </div>
+                            <Input
+                                label={t('profile.first_name')}
+                                type="text"
+                                value={formData.first_name}
+                                onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
+                                containerClassName="mb-0"
+                            />
+                            <Input
+                                label={t('profile.last_name')}
+                                type="text"
+                                value={formData.last_name}
+                                onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
+                                containerClassName="mb-0"
+                            />
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                                {t('profile.date_of_birth')}
-                            </label>
                             <Input
+                                label={t('profile.date_of_birth')}
                                 type="date"
                                 value={formData.date_of_birth}
                                 onChange={(e) => setFormData({ ...formData, date_of_birth: e.target.value })}
+                                containerClassName="mb-0"
                             />
                             <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
                                 {t('profile.date_of_birth_hint')}
                             </p>
                         </div>
-                        {/* 
-                        <div>
-                            <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                                {t('profile.visibility')}
-                            </label>
-                            <select
-                                value={formData.profile_visibility}
-                                onChange={(e) => setFormData({ ...formData, profile_visibility: e.target.value })}
-                                className="w-full px-4 py-2 border border-neutral-300 dark:border-neutral-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 bg-neutral-200 dark:bg-neutral-800"
-                            >
-                                <option value="public">{t('modals.common.public')}</option>
-                                <option value="friends">{t('modals.common.friends')}</option>
-                                <option value="private">{t('modals.common.private')}</option>
-                            </select>
-                        </div> */}
 
                         <div className="text-sm text-neutral-500 dark:text-neutral-400">
                             {t('profile.member_since')} {new Date(user.created_at).toLocaleDateString()}
@@ -308,42 +313,43 @@ const Profile = () => {
                     </form>
                 </div>
 
-                {/* Change Password */}
-                <div className="bg-neutral-100 dark:bg-neutral-800 rounded-xl shadow-md p-6 mb-6">
-                    <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-50 mb-4">{t('profile.change_password')}</h2>
-                    {passwordError && <Alert variant="error" className="mb-4">{passwordError}</Alert>}
-                    {passwordSuccess && <Alert variant="success" className="mb-4">{passwordSuccess}</Alert>}
-                    <form onSubmit={handlePasswordChange} className="space-y-4">
-                        <Input
-                            type="password"
-                            placeholder={t('profile.current_password')}
-                            value={passwordData.old_password}
-                            onChange={(e) => setPasswordData({ ...passwordData, old_password: e.target.value })}
-                            required
-                        />
-                        <Input
-                            type="password"
-                            placeholder={t('profile.new_password')}
-                            value={passwordData.new_password}
-                            onChange={(e) => setPasswordData({ ...passwordData, new_password: e.target.value })}
-                            required
-                        />
-                        <Input
-                            type="password"
-                            placeholder={t('profile.confirm_password')}
-                            value={passwordData.confirm_password}
-                            onChange={(e) => setPasswordData({ ...passwordData, confirm_password: e.target.value })}
-                            required
-                        />
-                        <Button type="submit" variant="primary" disabled={passwordLoading}>
-                            {passwordLoading ? t('profile.saving') : t('profile.change_password')}
-                        </Button>
-                    </form>
-                </div>
+                {hasUsablePassword && (
+                    <div className="bg-neutral-100 dark:bg-neutral-800 rounded-xl shadow-md p-6 mb-6">
+                        <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-50 mb-4">{t('profile.change_password')}</h2>
+                        {passwordError && <Alert variant="error" className="mb-4">{passwordError}</Alert>}
+                        {passwordSuccess && <Alert variant="success" className="mb-4">{passwordSuccess}</Alert>}
+                        <form onSubmit={handlePasswordChange} className="space-y-4">
+                            <Input
+                                type="password"
+                                placeholder={t('profile.current_password')}
+                                value={passwordData.old_password}
+                                onChange={(e) => setPasswordData({ ...passwordData, old_password: e.target.value })}
+                                required
+                            />
+                            <Input
+                                type="password"
+                                placeholder={t('profile.new_password')}
+                                value={passwordData.new_password}
+                                onChange={(e) => setPasswordData({ ...passwordData, new_password: e.target.value })}
+                                required
+                            />
+                            <Input
+                                type="password"
+                                placeholder={t('profile.confirm_password')}
+                                value={passwordData.confirm_password}
+                                onChange={(e) => setPasswordData({ ...passwordData, confirm_password: e.target.value })}
+                                required
+                            />
+                            <Button type="submit" variant="primary" disabled={passwordLoading}>
+                                {passwordLoading ? t('profile.saving') : t('profile.change_password')}
+                            </Button>
+                        </form>
+                    </div>
+                )}
 
-                {/* Delete Account - Danger Zone */}
                 <div className="bg-error-50 dark:bg-error-900/20 border border-error-200 dark:border-error-800 rounded-xl overflow-hidden">
                     <button
+                        type="button"
                         onClick={() => setShowDangerZone(!showDangerZone)}
                         className="w-full px-6 py-4 flex items-center justify-between hover:bg-error-100 dark:hover:bg-error-900/30 transition"
                     >
@@ -364,12 +370,15 @@ const Profile = () => {
                     </button>
                     {showDangerZone && (
                         <div className="px-6 pb-6 pt-2 border-t border-error-200 dark:border-error-800">
+                            {deleteError && !showDeleteModal && (
+                                <Alert variant="error" className="mb-4">{deleteError}</Alert>
+                            )}
                             <p className="text-sm text-error-700 dark:text-error-400 mb-4">
                                 {t('profile.delete_account_warning')}
                             </p>
                             <Button
                                 variant="danger"
-                                onClick={() => setShowDeleteModal(true)}
+                                onClick={openDeleteModal}
                             >
                                 {t('profile.delete_account')}
                             </Button>
@@ -378,29 +387,34 @@ const Profile = () => {
                 </div>
             </div>
 
-            {/* Delete Account Confirmation Modal */}
-
-            <Modal isOpen={showDeleteModal} onClose={() => setShowDeleteModal(false)} title={t('profile.delete_account')}>
+            <Modal isOpen={showDeleteModal} onClose={closeDeleteModal} title={t('profile.delete_account')}>
                 <div className="space-y-4">
+                    {deleteError && <Alert variant="error">{deleteError}</Alert>}
                     <p className="text-neutral-700 dark:text-neutral-300">
                         {t('profile.delete_account_confirm_msg')}
                     </p>
-                    <Input
-                        type="password"
-                        placeholder="Enter your password to confirm"
-                        value={deletePassword}
-                        onChange={(e) => setDeletePassword(e.target.value)}
-                    />
+                    {hasUsablePassword && (
+                        <Input
+                            type="password"
+                            placeholder={t('modals.auth.password_placeholder')}
+                            value={deletePassword}
+                            onChange={(e) => setDeletePassword(e.target.value)}
+                            containerClassName="mb-0"
+                        />
+                    )}
                     <div className="flex justify-end gap-3">
-                        <Button variant="secondary" onClick={() => setShowDeleteModal(false)} disabled={deleteLoading}>
+                        <Button variant="secondary" onClick={closeDeleteModal} disabled={deleteLoading}>
                             {t('modals.common.cancel')}
                         </Button>
-                        <Button variant="danger" onClick={handleDeleteAccount} disabled={deleteLoading}>
+                        <Button
+                            variant="danger"
+                            onClick={handleDeleteAccount}
+                            disabled={deleteLoading || (hasUsablePassword && !deletePassword)}
+                        >
                             {t('profile.delete_account')}
                         </Button>
                     </div>
                 </div>
-
             </Modal>
         </div>
     );

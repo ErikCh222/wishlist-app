@@ -1,27 +1,27 @@
+const primaryPalette = {
+    50: '#FFF9E6',
+    100: '#F5DEA9',
+    200: '#FFE199',
+    300: '#FFD166',
+    400: '#FFC233',
+    500: '#F5A623',
+    600: '#E09000',
+    700: '#AD7000',
+    800: '#7A5000',
+    900: '#4D3200',
+};
+
 /** @type {import('tailwindcss').Config} */
 export default {
     content: [
-        "./index.html",
-        "./src/**/*.{js,ts,jsx,tsx}",
+        './index.html',
+        './src/**/*.{js,ts,jsx,tsx}',
     ],
-    darkMode: 'class', // Enable dark mode with class strategy
+    darkMode: 'class',
     theme: {
         extend: {
             colors: {
-                // Primary - Golden/Amber (from logo)
-                primary: {
-                    50: '#FFF9E6',
-                    100: '#f5dea9ff',
-                    200: '#FFE199',
-                    300: '#FFD166',
-                    400: '#FFC233',
-                    500: '#F5A623', // Main logo color
-                    600: '#E09000',
-                    700: '#AD7000',
-                    800: '#7A5000',
-                    900: '#c58805ff',
-                },
-                // Neutral - Warm grays for minimalistic design
+                primary: primaryPalette,
                 neutral: {
                     50: '#FAFAF9',
                     100: '#F5F5F4',
@@ -31,80 +31,73 @@ export default {
                     500: '#78716C',
                     600: '#57534E',
                     700: '#44403C',
-                    800: '#312d2cff',
+                    800: '#312D2C',
                     900: '#1C1917',
                 },
-                // Semantic colors
                 success: {
                     50: '#F0FDF4',
                     100: '#DCFCE7',
+                    200: '#BBF7D0',
+                    300: '#86EFAC',
+                    400: '#4ADE80',
                     500: '#22C55E',
                     600: '#16A34A',
                     700: '#15803D',
+                    800: '#166534',
+                    900: '#14532D',
                 },
                 warning: {
                     50: '#FFF7ED',
                     100: '#FFEDD5',
+                    200: '#FED7AA',
+                    300: '#FDBA74',
+                    400: '#FB923C',
                     500: '#F97316',
                     600: '#EA580C',
                     700: '#C2410C',
+                    800: '#9A3412',
+                    900: '#7C2D12',
                 },
                 error: {
                     50: '#FEF2F2',
                     100: '#FEE2E2',
+                    200: '#FECACA',
+                    300: '#FCA5A5',
+                    400: '#F87171',
                     500: '#EF4444',
                     600: '#DC2626',
                     700: '#B91C1C',
-                    900: '#1C1917',
+                    800: '#991B1B',
+                    900: '#7F1D1D',
                 },
                 info: {
                     50: '#F0FDFA',
                     100: '#CCFBF1',
+                    200: '#99F6E4',
+                    300: '#5EEAD4',
+                    400: '#2DD4BF',
                     500: '#14B8A6',
                     600: '#0D9488',
                     700: '#0F766E',
+                    800: '#115E59',
+                    900: '#134E4A',
                 },
             },
             backgroundColor: {
-                // Surface colors for light/dark modes
                 'surface': 'var(--surface)',
                 'surface-elevated': 'var(--surface-elevated)',
             },
             textColor: {
-                'primary': 'var(--text-primary)',
-                'secondary': 'var(--text-secondary)',
-                'tertiary': 'var(--text-tertiary)',
-            },
-            animation: {
-                blob: "blob 7s infinite",
-                "pulse-slow": "pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-                heartbeat: "heartbeat 3s ease-in-out infinite",
-            },
-            keyframes: {
-                blob: {
-                    "0%": {
-                        transform: "translate(0px, 0px) scale(1)",
-                    },
-                    "33%": {
-                        transform: "translate(30px, -50px) scale(1.1)",
-                    },
-                    "66%": {
-                        transform: "translate(-20px, 20px) scale(0.9)",
-                    },
-                    "100%": {
-                        transform: "translate(0px, 0px) scale(1)",
-                    },
+                // Keep all `text-primary-{50..900}` brand shades working while
+                // allowing bare `text-primary` to use the theme CSS variable.
+                primary: {
+                    ...primaryPalette,
+                    DEFAULT: 'var(--text-primary)',
                 },
-                heartbeat: {
-                    "0%, 100%": {
-                        transform: "scale(1)",
-                    },
-                    "50%": {
-                        transform: "scale(1.02)",
-                    },
-                },
+                secondary: 'var(--text-secondary)',
+                tertiary: 'var(--text-tertiary)',
             },
         },
     },
     plugins: [],
-}
+};

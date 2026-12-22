@@ -3,77 +3,40 @@ import { useTranslation } from 'react-i18next';
 import Modal from './Modal';
 import EmojiPicker from './EmojiPicker';
 import { Button, Input, Alert } from './ui';
+import { getErrorMessage } from '../utils/errorUtils';
 
-const AddItemModal = ({ isOpen, onClose, onItemAdded, listId, listsAPI, ...props }) => {
+const createTempItemId = () =>
+    `temp-${globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2, 11)}`;
+
+const AddItemModal = ({
+    isOpen,
+    onClose,
+    onItemAdded,
+    onItemReplace,
+    onItemRemoveLocal,
+    onError,
+    listId,
+    listsAPI,
+}) => {
     const { t } = useTranslation();
     const [formData, setFormData] = useState({
         content: '',
         link: '',
     });
     const [error, setError] = useState('');
-    const [loading, setLoading] = useState(false);
 
     const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value,
-        });
-    };
-
-    const handleEmojiSelect = (emoji) => {
-        setFormData(prev => ({
+        setFormData((prev) => ({
             ...prev,
-            content: prev.content + emoji
+            [e.target.name]: e.target.value,
         }));
     };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setError('');
-
-        if (!formData.content.trim()) {
-            setError(t('modals.add_item.errors.content_required'));
-            return;
-        }
-
-        const tempId = `temp-${Date.now()}`;
-        const tempItem = {
-            id: tempId,
-            content: formData.content,
-            link: formData.link || null,
-            is_completed: false,
-            taken_by: null,
-            created_at: new Date().toISOString()
-        };
-
-        // Optimistic update
-        onItemAdded(tempItem);
-
-        // Close modal immediately
-        handleClose();
-
-        try {
-            // Perform actual API call
-            const newItem = await listsAPI.addItem(listId, {
-                content: formData.content,
-                link: formData.link || null
-            });
-
-            // Replace temp item with real item
-            if (props.onItemReplace) {
-                props.onItemReplace(tempId, newItem);
-            }
-        } catch (err) {
-            console.error('Add item error:', err);
-            // Remove the optimistic item
-            if (props.onItemRemoveLocal) {
-                props.onItemRemoveLocal(tempId);
-            }
-            // Notify parent of error since modal is closed
-            if (props.onError) {
-                props.onError(err.response?.data?.detail || t('list_detail.errors.add_item_failed'));
-            }
-        }
+    const handleEmojiSelect = (emoji) => {
+        setFormData((prev) => ({
+            ...prev,
+            content: prev.content + emoji,
+        }));
     };
 
     const handleClose = () => {
@@ -82,19 +45,63 @@ const AddItemModal = ({ isOpen, onClose, onItemAdded, listId, listsAPI, ...props
         onClose();
     };
 
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setError('');
+
+        const trimmedContent = formData.content.trim();
+        const trimmedLink = formData.link.trim();
+
+        if (!trimmedContent) {
+            setError(t('modals.add_item.errors.content_required'));
+            return;
+        }
+
+        const tempId = createTempItemId();
+        const tempItem = {
+            id: tempId,
+            content: trimmedContent,
+            link: trimmedLink || null,
+            is_completed: false,
+            is_taken: false,
+            taken_by: null,
+        };
+
+        onItemAdded(tempItem);
+        handleClose();
+
+        try {
+            const newItem = await listsAPI.addItem(listId, {
+                content: trimmedContent,
+                link: trimmedLink || null,
+            });
+
+            if (onItemReplace) {
+                onItemReplace(tempId, newItem);
+            }
+        } catch (err) {
+            if (onItemRemoveLocal) {
+                onItemRemoveLocal(tempId);
+            }
+            if (onError) {
+                onError(getErrorMessage(err.response?.data, t, 'list_detail.errors.add_item_failed'));
+            }
+        }
+    };
+
     return (
         <Modal isOpen={isOpen} onClose={handleClose} title={t('modals.add_item.title')}>
             <form onSubmit={handleSubmit}>
                 {error && <Alert variant="error" className="mb-4">{error}</Alert>}
 
                 <div className="mb-4">
-                    <label className="block text-neutral-700 dark:text-neutral-300 font-semibold mb-2">
+                    <label htmlFor="add-item-content" className="block text-neutral-700 dark:text-neutral-300 font-semibold mb-2">
                         {t('modals.add_item.content_label')} <span className="text-error-600 dark:text-error-400">*</span>
                     </label>
                     <div className="relative">
                         <input
                             type="text"
-                            id="content"
+                            id="add-item-content"
                             name="content"
                             value={formData.content}
                             onChange={handleChange}
@@ -113,7 +120,7 @@ const AddItemModal = ({ isOpen, onClose, onItemAdded, listId, listsAPI, ...props
                     <Input
                         label={t('modals.add_item.link_label')}
                         type="url"
-                        id="link"
+                        id="add-item-link"
                         name="link"
                         value={formData.link}
                         onChange={handleChange}
@@ -129,7 +136,6 @@ const AddItemModal = ({ isOpen, onClose, onItemAdded, listId, listsAPI, ...props
                         type="button"
                         onClick={handleClose}
                         variant="outline"
-                        disabled={loading}
                         className="flex-1"
                     >
                         {t('modals.common.cancel')}
@@ -137,10 +143,10 @@ const AddItemModal = ({ isOpen, onClose, onItemAdded, listId, listsAPI, ...props
                     <Button
                         type="submit"
                         variant="primary"
-                        disabled={loading || !formData.content.trim()}
+                        disabled={!formData.content.trim()}
                         className="flex-1"
                     >
-                        {loading ? t('modals.add_item.submitting') : t('modals.add_item.submit')}
+                        {t('modals.add_item.submit')}
                     </Button>
                 </div>
             </form>

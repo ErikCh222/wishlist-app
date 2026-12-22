@@ -1,23 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { listsAPI } from '../services/api';
+import { useAdaptivePolling } from '../hooks/useAdaptivePolling';
 import CreateListModal from '../components/CreateListModal';
 import AuthModal from '../components/AuthModal';
 import ProfileDropdown from '../components/ProfileDropdown';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import DarkModeToggle from '../components/DarkModeToggle';
 import { Button, Card, Alert } from '../components/ui';
-import { t } from 'i18next';
-// Sample data for preview
+
 const sampleLists = [
     {
         id: 'preview-1',
         title: '🎂 Birthday Wishlist',
-        description: 'Things I\'d love for my birthday',
+        description: "Things I'd love for my birthday",
         items_count: 12,
-        visibility: 'friends',
+        visibility: 'private',
         created_at: '2024-01-15T10:00:00Z',
     },
     {
@@ -25,10 +25,9 @@ const sampleLists = [
         title: '🎄 Christmas Wishlist',
         description: 'Holiday gift ideas for the family',
         items_count: 8,
-        visibility: 'family',
+        visibility: 'private',
         created_at: '2024-02-20T10:00:00Z',
     },
-
     {
         id: 'preview-3',
         title: 'Grocery List',
@@ -37,7 +36,6 @@ const sampleLists = [
         visibility: 'private',
         created_at: '2025-03-10T10:00:00Z',
     },
-
     {
         id: 'preview-4',
         title: '⚡ Dream Gadgets',
@@ -48,7 +46,12 @@ const sampleLists = [
     },
 ];
 
+const formatOwnerName = (createdBy) =>
+    [createdBy?.first_name, createdBy?.last_name].filter(Boolean).join(' ').trim();
+
 const ListGrid = ({ lists, title, emptyMessage, isPreviewMode }) => {
+    const { t } = useTranslation();
+
     if (lists.length === 0) {
         return (
             <div className="mb-12">
@@ -64,115 +67,105 @@ const ListGrid = ({ lists, title, emptyMessage, isPreviewMode }) => {
         <div className="mb-12">
             <h2 className="text-xl font-bold text-neutral-800 dark:text-neutral-100 mb-4">{title}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {lists.map((list) => (
-                    <Link key={list.id} to={isPreviewMode ? '#' : `/list/${list.id}`}>
-                        <Card variant="hover" className="p-6 h-full flex flex-col">
-                            <div className="flex justify-between items-start mb-2">
-                                <h3 className="text-xl font-bold text-neutral-900 dark:text-neutral-50 line-clamp-1" title={list.title}>
-                                    {list.title}
-                                </h3>
-                                {/* <span className={`px-2 py-1 rounded-full text-xs font-medium ${list.visibility === 'public' ? 'bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-400' :
-                                    list.visibility === 'private' ? 'bg-neutral-100 text-neutral-800 dark:bg-neutral-700 dark:text-neutral-300' :
-                                        'bg-primary-100 text-primary-800 dark:bg-primary-900/30 dark:text-primary-400'
-                                    }`}>
-                                    {list.visibility}
-                                </span> */}
-                            </div>
-                            <p className="text-neutral-600 dark:text-neutral-400 mb-4 line-clamp-2 flex-grow">
-                                {list.description || t('dashboard.no_description')}
-                            </p>
-                            <div className="flex justify-between items-center text-sm text-neutral-500 dark:text-neutral-400 mt-auto pt-4 border-t border-neutral-100 dark:border-neutral-400">
-                                <span className="flex items-center gap-1">
-                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                                    </svg>
-                                    {list.items_count || 0} {t('dashboard.items')}
-                                </span>
-                                {list.created_by && (
-                                    <span className="text-xs text-neutral-400 dark:text-neutral-500" title={`Created by ${list.created_by.first_name && list.created_by.last_name
-                                        ? `${list.created_by.first_name} ${list.created_by.last_name}`
-                                        : (list.created_by.email || 'Unknown')
-                                        }`}>
-                                        {
-                                            list.created_by.first_name && list.created_by.last_name
-                                                ? `${list.created_by.first_name} ${list.created_by.last_name}`
-                                                : (list.created_by.email || 'Unknown')
-                                        }
+                {lists.map((list) => {
+                    const ownerName = formatOwnerName(list.created_by);
+                    return (
+                        <Link key={list.id} to={isPreviewMode ? '#' : `/list/${list.id}`}>
+                            <Card variant="hover" className="p-6 h-full flex flex-col">
+                                <div className="flex justify-between items-start mb-2">
+                                    <h3 className="text-xl font-bold text-neutral-900 dark:text-neutral-50 line-clamp-1" title={list.title}>
+                                        {list.title}
+                                    </h3>
+                                </div>
+                                <p className="text-neutral-600 dark:text-neutral-400 mb-4 line-clamp-2 flex-grow">
+                                    {list.description || t('dashboard.no_description')}
+                                </p>
+                                <div className="flex justify-between items-center text-sm text-neutral-500 dark:text-neutral-400 mt-auto pt-4 border-t border-neutral-100 dark:border-neutral-400">
+                                    <span className="flex items-center gap-1">
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                        </svg>
+                                        {list.items_count || 0} {t('dashboard.items')}
                                     </span>
-                                )}
-                            </div>
-                        </Card>
-                    </Link>
-                ))}
+                                    {ownerName && (
+                                        <span className="text-xs text-neutral-400 dark:text-neutral-500 truncate max-w-[50%]" title={ownerName}>
+                                            {ownerName}
+                                        </span>
+                                    )}
+                                </div>
+                            </Card>
+                        </Link>
+                    );
+                })}
             </div>
         </div>
     );
 };
 
 const Dashboard = () => {
+    const { user, isAuthenticated } = useAuth();
     const [lists, setLists] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(() => Boolean(isAuthenticated));
     const [error, setError] = useState('');
     const [showCreateModal, setShowCreateModal] = useState(false);
-    const [showAuthModal, setShowAuthModal] = useState(false);
-    const [authMode, setAuthMode] = useState('login'); // 'signup' or 'login'
-    const { user, logout, isAuthenticated } = useAuth();
     const navigate = useNavigate();
     const { t, i18n } = useTranslation();
 
     useEffect(() => {
-        // Set title based on language
-        const currentLang = i18n.language;
-        if (currentLang === 'sk' || currentLang === 'cz') {
-            document.title = 'efli - Zoznamy';
-        } else {
-            document.title = 'efli - Lists';
-        }
-    }, [i18n.language]);
+        document.title = `efli - ${t('dashboard.title')}`;
+    }, [i18n.language, t]);
 
     useEffect(() => {
-        let intervalId;
-        if (isAuthenticated) {
-            fetchLists();
-            intervalId = setInterval(() => {
-                fetchLists(true);
-            }, 10000); // 10 seconds refresh
-        } else {
-            // Show preview for unauthenticated users
-            setLoading(false);
-            setShowAuthModal(true);
+        if (!isAuthenticated) {
+            return undefined;
         }
+
+        const controller = new AbortController();
+
+        listsAPI
+            .getLists({ signal: controller.signal })
+            .then((data) => {
+                if (controller.signal.aborted) return;
+                setLists(Array.isArray(data) ? data : data?.results || []);
+                setError('');
+            })
+            .catch((err) => {
+                if (controller.signal.aborted || err?.code === 'ERR_CANCELED') return;
+                setError(t('list_detail.errors.load_failed'));
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) {
+                    setLoading(false);
+                }
+            });
 
         return () => {
-            if (intervalId) clearInterval(intervalId);
+            controller.abort();
         };
-    }, [isAuthenticated]);
+    }, [isAuthenticated, t]);
 
-    const fetchLists = async (isBackground = false) => {
-        try {
-            const data = await listsAPI.getLists();
-            setLists(data);
-            if (!isBackground) setError('');
-        } catch (err) {
-            if (!isBackground) setError('Failed to load lists');
-            console.error(err);
-        } finally {
-            if (!isBackground) setLoading(false);
-        }
-    };
+    const pollLists = useCallback(async (signal) => {
+        const data = await listsAPI.getLists({ signal });
+        if (signal?.aborted) return;
+        setLists(Array.isArray(data) ? data : data?.results || []);
+    }, []);
+
+    useAdaptivePolling(pollLists, {
+        enabled: isAuthenticated,
+        paused: showCreateModal,
+        intervalMs: 25000,
+        resetKey: user?.id || 'anon',
+    });
 
     const handleListCreated = (newList) => {
-        setLists([newList, ...lists]);
+        setLists((prev) => [newList, ...prev]);
     };
 
-
     const isPreviewMode = !isAuthenticated;
+    const myLists = isAuthenticated ? lists.filter((l) => l.created_by?.id === user?.id) : [];
+    const sharedLists = isAuthenticated ? lists.filter((l) => l.is_shared && l.created_by?.id !== user?.id) : [];
 
-    // Filter lists - use is_shared flag from backend instead of checking collaborators
-    const myLists = isAuthenticated ? lists.filter(l => l.created_by?.id === user?.id) : [];
-    const sharedLists = isAuthenticated ? lists.filter(l => l.is_shared && l.created_by?.id !== user?.id) : [];
-
-    if (loading) {
+    if (isAuthenticated && loading) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800">
                 <div className="text-center">
@@ -185,39 +178,33 @@ const Dashboard = () => {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-primary-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800 relative">
-            {/* Header */}
             <div className={`bg-neutral-100 dark:bg-neutral-800 shadow-md ${isPreviewMode ? 'blur-[1px] pointer-events-none' : ''}`}>
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
                     <div className="flex items-center gap-3">
-                        <button onClick={() => navigate('/')} className="cursor-pointer hover:opacity-80 transition -my-2">
+                        <button type="button" onClick={() => navigate('/')} className="cursor-pointer hover:opacity-80 transition -my-2">
                             <img
                                 src="/efli_logo.png"
-                                alt="EFLI"
+                                alt="efli"
                                 className="h-20 w-20 object-contain dark:hidden"
                             />
                             <img
                                 src="/efli_logo_dark_mode.png"
-                                alt="EFLI"
+                                alt="efli"
                                 className="h-20 w-20 object-contain hidden dark:block"
                             />
                         </button>
-                        {/* <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-50">{t('dashboard.title')}</h1> */}
                     </div>
                     <div className="flex items-center gap-4">
                         <DarkModeToggle />
                         <LanguageSwitcher />
-                        {isAuthenticated && (
-                            <ProfileDropdown />
-                        )}
+                        {isAuthenticated && <ProfileDropdown />}
                     </div>
                 </div>
             </div>
 
-            {/* Main Content */}
             <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 ${isPreviewMode ? 'blur-[1px] pointer-events-none' : ''}`}>
                 {error && <Alert variant="error" className="mb-4">{error}</Alert>}
 
-                {/* Create Button */}
                 {isAuthenticated && (
                     <div className="mb-8 flex justify-end">
                         <Button
@@ -242,7 +229,7 @@ const Dashboard = () => {
                             emptyMessage={t('dashboard.empty_my_lists')}
                         />
 
-                        {(sharedLists.length > 0) && <hr className="my-8 border-neutral-200 dark:border-neutral-400" />}
+                        {sharedLists.length > 0 && <hr className="my-8 border-neutral-200 dark:border-neutral-400" />}
 
                         {sharedLists.length > 0 && (
                             <ListGrid
@@ -262,21 +249,18 @@ const Dashboard = () => {
                 )}
             </div>
 
-            {/* Preview Overlay for Unauthenticated Users */}
             {isPreviewMode && (
                 <div className="fixed inset-0 bg-black bg-opacity-20 backdrop-blur-[1px] z-40" />
             )}
 
-            {/* Auth Modal */}
             {isPreviewMode && (
                 <AuthModal
-                    isOpen={showAuthModal}
-                    onClose={() => { }} // Prevent closing
-                    initialMode={authMode}
+                    isOpen={true}
+                    onClose={() => navigate('/')}
+                    initialMode="login"
                 />
             )}
 
-            {/* Create List Modal (Authenticated Only) */}
             {isAuthenticated && (
                 <CreateListModal
                     isOpen={showCreateModal}
