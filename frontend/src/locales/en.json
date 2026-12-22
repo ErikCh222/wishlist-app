@@ -8,35 +8,21 @@
             "title": "How it works",
             "step1": {
                 "title": "Create a list",
-                "description": "Sign up and create a list for any occasion in seconds"
+                "description": "Sign up and create a list for any occasion in seconds."
             },
             "step2": {
                 "title": "Add items",
-                "description": "Paste links from any store, add notes, and organize your items"
+                "description": "Paste links from any store, add notes, and organize your items."
             },
             "step3": {
                 "title": "Share and receive",
-                "description": "Share your list with friends. They can reserve items so you don't get duplicates"
+                "description": "Share your list with friends. They can reserve items so you don't get duplicates."
             }
         },
         "instagram": {
             "title": "Join our community on Instagram",
-            "description": "See how others are using efli to organize their gifts. Tips, tricks, and inspiration await you",
+            "description": "See how others are using efli to organize their gifts. Tips, tricks, and inspiration await you.",
             "cta": "Follow @efli.sk"
-        },
-        "features": {
-            "organization": {
-                "title": "Simple organization",
-                "description": "Create multiple lists for different occasions and keep everything organized in one place"
-            },
-            "share": {
-                "title": "Easy sharing",
-                "description": "Share your lists with friends and family, or keep them to yourself. It's up to you"
-            },
-            "fast": {
-                "title": "Fast and minimalist",
-                "description": "Add items, links, and update your lists in seconds"
-            }
         },
         "footer": {
             "text": "Already have an account?",
@@ -54,13 +40,24 @@
         "featured_lists": "Featured lists",
         "items": "items",
         "empty_featured": "No lists available.",
-        "no_description": "No description"
+        "no_description": "No description",
+        "preview": {
+            "birthday_title": "🎂 Birthday Wishlist",
+            "birthday_desc": "Things I would love for my birthday",
+            "christmas_title": "🎄 Christmas Wishlist",
+            "christmas_desc": "Holiday gift ideas for the family",
+            "groceries_title": "🛒 Grocery List",
+            "groceries_desc": "Weekly grocery essentials",
+            "gadgets_title": "⚡ Dream Gadgets",
+            "gadgets_desc": "Tech I want to own someday"
+        }
     },
     "list_detail": {
         "back_to_dashboard": "Back to Dashboard",
         "edit": "Edit",
         "share": "Share",
         "delete": "Delete",
+        "reorder": "Drag to reorder",
         "items_count": "items",
         "add_item": "Add item",
         "add_first_item": "Add your first item",
@@ -95,20 +92,18 @@
             "collaborations": "Shared with me"
         },
         "personal_info": "Personal details",
-        "username": "Username",
         "email": "Email",
         "first_name": "First name",
         "last_name": "Last name",
         "date_of_birth": "Date of birth",
         "date_of_birth_hint": "Used for birthday reminders",
-        "visibility": "Profile visibility",
         "member_since": "Member since:",
         "save_changes": "Save changes",
         "save_success": "Profile updated successfully",
         "saving": "Saving...",
         "change_password": "Change password",
         "current_password": "Current password",
-        "new_password": "New password (min 8 characters)",
+        "new_password": "New password (min. 8 characters)",
         "confirm_password": "Confirm new password",
         "danger_zone": "Danger zone",
         "delete_account": "Delete account",
@@ -123,11 +118,11 @@
             "content_placeholder": "e.g., Wireless headphones",
             "link_label": "Link (optional)",
             "link_placeholder": "https://example.com/product",
-            "link_help": "Add a link to the product page.",
+            "link_help": "Add a valid http:// or https:// link to the product page.",
             "submit": "Add item",
-            "submitting": "Adding...",
             "errors": {
-                "content_required": "Item description is required"
+                "content_required": "Item description is required",
+                "invalid_link": "Please enter a valid http:// or https:// URL"
             }
         },
         "create_list": {
@@ -136,13 +131,15 @@
             "title_placeholder": "e.g., Birthday list",
             "desc_label": "Description",
             "desc_placeholder": "Optional description...",
-            "visibility_label": "Visibility",
             "submit": "Create list",
-            "submitting": "Creating..."
+            "submitting": "Creating...",
+            "errors": {
+                "title_required": "Title is required",
+                "create_failed": "Failed to create list"
+            }
         },
         "share_list": {
             "title": "Share list",
-            "visibility_section": "Visibility",
             "share_link_section": "Share via link",
             "share_link_desc": "Allow anyone with the link to view this list",
             "copy": "Copy",
@@ -152,14 +149,13 @@
             "add_button": "Add",
             "no_collaborators": "This list is not shared with anyone yet.",
             "remove": "Remove",
-            "success_visibility": "Visibility updated successfully",
-            "error_visibility": "Failed to update visibility",
             "success_collaborator_add": "Person added successfully",
             "error_collaborator_add": "Failed to add this person",
             "confirm_remove_collaborator": "Are you sure you want to remove this person?",
             "success_collaborator_remove": "Person removed successfully",
             "error_collaborator_remove": "Failed to remove this person",
             "success_link_copied": "Link copied to clipboard!",
+            "error_link_copy": "Could not copy link automatically. Please copy it manually.",
             "success_share_link_enabled": "Link sharing enabled",
             "success_share_link_disabled": "Link sharing disabled",
             "error_share_link": "Failed to update sharing settings",
@@ -193,8 +189,6 @@
             "first_name_placeholder": "John",
             "last_name_label": "Last name",
             "last_name_placeholder": "Doe",
-            "username_label": "Username",
-            "username_placeholder": "johndoe",
             "create_password_placeholder": "Create a strong password (min. 8 characters)",
             "confirm_password_label": "Confirm password",
             "confirm_password_placeholder": "Re-enter your password",
@@ -212,7 +206,6 @@
                 "password_too_common": "Password is too common",
                 "password_too_similar": "Password is too similar to your personal information",
                 "password_entirely_numeric": "Password cannot be entirely numeric",
-                "password_mismatch": "Passwords do not match",
                 "generic": "An error occurred",
                 "login_failed": "Invalid email or password"
             },
@@ -227,7 +220,21 @@
         }
     },
     "common": {
-        "back_to_home": "Back to home page"
+        "back_to_home": "Back to home page",
+        "close": "Close",
+        "loading": "Loading...",
+        "toggle_dark_mode": "Toggle dark mode",
+        "select_language": "Select language",
+        "add_emoji": "Add emoji"
+    },
+    "not_found": {
+        "title": "Page not found",
+        "description": "The page you are looking for does not exist or has been moved."
+    },
+    "error_boundary": {
+        "title": "Something went wrong",
+        "description": "An unexpected error occurred while rendering this page.",
+        "reload": "Reload page"
     },
     "join_list": {
         "joining": "Joining the list...",
@@ -258,7 +265,6 @@
     },
     "privacy": {
         "title": "Privacy policy",
-        "intro": "We take your privacy seriously. This app is a hobby project and serves for personal purposes.",
         "data_collection_title": "What data do we collect?",
         "data_collection_text": "We only collect data necessary for the app to function properly, such as your email address and lists you create.",
         "usage_title": "How do we use your data?",

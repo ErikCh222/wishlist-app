@@ -6,7 +6,7 @@
  * current tab) and are single-use: they are removed as soon as the callback
  * page consumes them.
  */
-import { safeSessionStorage } from './storage';
+import { safeSessionStorage } from './storage.js';
 
 const GOOGLE_AUTH_ENDPOINT = 'https://accounts.google.com/o/oauth2/v2/auth';
 const OAUTH_STORAGE_KEY = 'efli.oauth.google';

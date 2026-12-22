@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/ui';
 import LanguageSwitcher from '../components/LanguageSwitcher';
@@ -148,6 +148,7 @@ const LandingPage = () => {
                             <p className="text-base md:text-lg mb-2 md:mb-4 text-neutral-600 dark:text-neutral-400">
                                 {t('landing.footer.text')}{' '}
                                 <button
+                                    type="button"
                                     onClick={() => navigate('/dashboard')}
                                     className="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-bold underline decoration-2 underline-offset-4 decoration-primary-300 hover:decoration-primary-600 transition-all"
                                 >

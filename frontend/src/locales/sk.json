@@ -1,42 +1,28 @@
 {
     "landing": {
         "title": "Efektívne zoznamy",
-        "subtitle": "Dostávaš zbytočné darčeky? Na chatu donesie každý to isté? V obchode stále niečo zabudneš? Vytvor si zoznam, zdieľaj ho - menej chaosu, viac pohody.",
+        "subtitle": "Dostávaš zbytočné darčeky? Na chatu donesie každý to isté? V obchode stále niečo zabudneš? Vytvor si zoznam, zdieľaj ho – menej chaosu, viac pohody.",
         "description": "Vytváraj zoznamy, či už na každodenný nákup, zoznam prianí na narodeniny, Vianoce alebo na plánovanie akcií s priateľmi.",
         "cta": "VYTVORIŤ ZOZNAM",
         "howItWorks": {
             "title": "Ako to funguje",
             "step1": {
                 "title": "Vytvor zoznam",
-                "description": "Zaregistruj sa a vytvor zoznam želaní pre akúkoľvek príležitosť za pár sekúnd"
+                "description": "Zaregistruj sa a vytvor zoznam želaní pre akúkoľvek príležitosť za pár sekúnd."
             },
             "step2": {
                 "title": "Pridaj položky",
-                "description": "Vlož odkazy z akéhokoľvek obchodu a usporiadaj svoje želania"
+                "description": "Vlož odkazy z akéhokoľvek obchodu a usporiadaj svoje želania."
             },
             "step3": {
                 "title": "Zdieľaj a prijímaj",
-                "description": "Pošli zoznam priateľom, oni si rezervujú položky, takže nedostaneš to isté"
+                "description": "Pošli zoznam priateľom, oni si rezervujú položky, takže nedostaneš to isté."
             }
         },
         "instagram": {
             "title": "Pridaj sa k našej komunite na Instagrame",
-            "description": "Pozri sa ako ostatní používajú efli na organizáciu darčekov. Tipy, triky a inšpirácia na teba čakajú",
+            "description": "Pozri sa, ako ostatní používajú efli na organizáciu darčekov. Tipy, triky a inšpirácia na teba čakajú.",
             "cta": "Sledovať @efli.sk"
-        },
-        "features": {
-            "organization": {
-                "title": "Jednoduchá organizácia",
-                "description": "Vytvor viacero zoznamov pre rôzne príležitosti a maj všetko zorganizované na jednom mieste"
-            },
-            "share": {
-                "title": "Jednoduché zdieľanie",
-                "description": "Zdieľaj svoje zoznamy s priateľmi a rodinou alebo si ich nechaj pre seba Je to na tebe"
-            },
-            "fast": {
-                "title": "Rýchle a minimalistické",
-                "description": "Pridávaj položky odkazy a upravuj svoje zoznamy v priebehu pár sekúnd"
-            }
         },
         "footer": {
             "text": "Už máš účet?",
@@ -51,16 +37,27 @@
         "empty_my_lists": "Zatiaľ si nevytvoril žiadne zoznamy.",
         "shared_lists": "Zdieľané so mnou",
         "empty_shared_lists": "Neboli s tebou zdieľané žiadne zoznamy.",
-        "featured_lists": "Odporúčané zoznamy",
+        "featured_lists": "Ukážkové zoznamy",
         "items": "položky",
         "empty_featured": "Žiadne zoznamy nie sú k dispozícii.",
-        "no_description": "Žiadny popis"
+        "no_description": "Žiadny popis",
+        "preview": {
+            "birthday_title": "🎂 Narodeninový zoznam",
+            "birthday_desc": "Veci, ktoré by ma potešili na narodeniny",
+            "christmas_title": "🎄 Vianočné priania",
+            "christmas_desc": "Nápady na vianočné darčeky pre rodinu",
+            "groceries_title": "🛒 Nákupný zoznam",
+            "groceries_desc": "Týždenný nákup potravín",
+            "gadgets_title": "⚡ Vysnívaná technika",
+            "gadgets_desc": "Vychytávky, ktoré raz chcem mať"
+        }
     },
     "list_detail": {
         "back_to_dashboard": "Späť na zoznamy",
         "edit": "Upraviť",
         "share": "Zdieľať",
         "delete": "Vymazať",
+        "reorder": "Potiahni pre zmenu poradia",
         "items_count": "položky",
         "add_item": "Pridať položku",
         "add_first_item": "Pridaj svoju prvú položku",
@@ -72,9 +69,9 @@
         "take_hint": "Rezervuj, aby ostatní vedeli.",
         "release_item": "Uvoľniť túto položku",
         "delete_item_confirm_title": "Vymazať položku",
-        "delete_item_confirm_msg": "Si si istý, že chceš vymazať túto položku?",
+        "delete_item_confirm_msg": "Naozaj chceš vymazať túto položku?",
         "delete_list_confirm_title": "Vymazať zoznam",
-        "delete_list_confirm_msg": "Si si istý, že chceš vymazať tento zoznam? Táto akcia je nevratná.",
+        "delete_list_confirm_msg": "Naozaj chceš vymazať tento zoznam? Táto akcia je nevratná.",
         "list_not_found": "Zoznam nebol nájdený",
         "errors": {
             "load_failed": "Nepodarilo sa načítať detaily zoznamu",
@@ -95,20 +92,18 @@
             "collaborations": "Zdieľané so mnou"
         },
         "personal_info": "Osobné údaje",
-        "username": "Používateľské meno",
         "email": "Email",
         "first_name": "Meno",
         "last_name": "Priezvisko",
         "date_of_birth": "Dátum narodenia",
-        "date_of_birth_hint": "Používa sa na upozornenie narodenín",
-        "visibility": "Viditeľnosť profilu",
+        "date_of_birth_hint": "Používa sa na pripomenutie narodenín",
         "member_since": "Členom od:",
         "save_changes": "Uložiť zmeny",
         "save_success": "Profil úspešne aktualizovaný",
         "saving": "Ukladám...",
         "change_password": "Zmeniť heslo",
         "current_password": "Aktuálne heslo",
-        "new_password": "Nové heslo (min 8 znakov)",
+        "new_password": "Nové heslo (min. 8 znakov)",
         "confirm_password": "Potvrdiť nové heslo",
         "danger_zone": "Nebezpečná zóna",
         "delete_account": "Vymazať účet",
@@ -123,11 +118,11 @@
             "content_placeholder": "napr. Bezdrôtové slúchadlá",
             "link_label": "Odkaz (voliteľné)",
             "link_placeholder": "https://priklad.sk/produkt",
-            "link_help": "Pridaj odkaz na stránku produktu.",
+            "link_help": "Pridaj platný http:// alebo https:// odkaz na stránku produktu.",
             "submit": "Pridať položku",
-            "submitting": "Pridávam...",
             "errors": {
-                "content_required": "Popis položky je povinný"
+                "content_required": "Popis položky je povinný",
+                "invalid_link": "Zadaj platnú http:// alebo https:// adresu"
             }
         },
         "create_list": {
@@ -136,13 +131,15 @@
             "title_placeholder": "napr. Narodeninový zoznam",
             "desc_label": "Popis",
             "desc_placeholder": "Voliteľný popis...",
-            "visibility_label": "Viditeľnosť",
             "submit": "Vytvoriť zoznam",
-            "submitting": "Vytváram..."
+            "submitting": "Vytváram...",
+            "errors": {
+                "title_required": "Názov zoznamu je povinný",
+                "create_failed": "Nepodarilo sa vytvoriť zoznam"
+            }
         },
         "share_list": {
             "title": "Zdieľať zoznam",
-            "visibility_section": "Viditeľnosť",
             "share_link_section": "Zdieľať cez odkaz",
             "share_link_desc": "Povoliť komukoľvek s odkazom zobraziť tento zoznam",
             "copy": "Kopírovať",
@@ -152,14 +149,13 @@
             "add_button": "Pridať",
             "no_collaborators": "Tento zoznam zatiaľ nie je zdieľaný so žiadnymi osobami.",
             "remove": "Odstrániť",
-            "success_visibility": "Viditeľnosť bola úspešne aktualizovaná",
-            "error_visibility": "Nepodarilo sa aktualizovať viditeľnosť",
             "success_collaborator_add": "Osoba bola úspešne pridaná",
             "error_collaborator_add": "Nepodarilo sa pridať túto osobu",
             "confirm_remove_collaborator": "Naozaj chceš odobrať túto osobu?",
             "success_collaborator_remove": "Osoba bola úspešne odobraná",
             "error_collaborator_remove": "Nepodarilo sa odobrať túto osobu",
             "success_link_copied": "Odkaz skopírovaný do schránky!",
+            "error_link_copy": "Odkaz sa nepodarilo automaticky skopírovať. Skopíruj ho prosím ručne.",
             "success_share_link_enabled": "Zdieľanie odkazom povolené",
             "success_share_link_disabled": "Zdieľanie odkazom zakázané",
             "error_share_link": "Nepodarilo sa aktualizovať nastavenia zdieľania",
@@ -193,8 +189,6 @@
             "first_name_placeholder": "Ján",
             "last_name_label": "Priezvisko",
             "last_name_placeholder": "Novák",
-            "username_label": "Používateľské meno",
-            "username_placeholder": "jannovak",
             "create_password_placeholder": "Vytvor silné heslo (min. 8 znakov)",
             "confirm_password_label": "Potvrdenie hesla",
             "confirm_password_placeholder": "Znova zadaj heslo",
@@ -212,7 +206,6 @@
                 "password_too_common": "Heslo je príliš jednoduché",
                 "password_too_similar": "Heslo je príliš podobné osobným údajom",
                 "password_entirely_numeric": "Heslo nemôže pozostávať len z číslic",
-                "password_mismatch": "Heslá sa nezhodujú",
                 "generic": "Vyskytla sa chyba",
                 "login_failed": "Neplatný email alebo heslo"
             },
@@ -227,11 +220,25 @@
         }
     },
     "common": {
-        "back_to_home": "Späť na domovskú stránku"
+        "back_to_home": "Späť na domovskú stránku",
+        "close": "Zavrieť",
+        "loading": "Načítavam...",
+        "toggle_dark_mode": "Prepnúť tmavý režim",
+        "select_language": "Zmeniť jazyk",
+        "add_emoji": "Pridať emoji"
+    },
+    "not_found": {
+        "title": "Stránka sa nenašla",
+        "description": "Stránka, ktorú hľadáš, neexistuje alebo bola presunutá."
+    },
+    "error_boundary": {
+        "title": "Niečo sa pokazilo",
+        "description": "Pri zobrazovaní tejto stránky sa vyskytla neočakávaná chyba.",
+        "reload": "Obnoviť stránku"
     },
     "join_list": {
         "joining": "Pripájam sa k zoznamu...",
-        "go_dashboard": "Prejsť na nástenku",
+        "go_dashboard": "Prejsť na zoznamy",
         "invalid_link": "Neplatný alebo expirovaný odkaz"
     },
     "feedback": {
@@ -258,13 +265,12 @@
     },
     "privacy": {
         "title": "Ochrana osobných údajov",
-        "intro": "Tvoje súkromie berieme vážne. Táto aplikácia je hobby projekt a slúži na osobné účely.",
         "data_collection_title": "Aké údaje zbierame?",
         "data_collection_text": "Zbierame iba údaje potrebné na funkčnosť aplikácie, ako je emailová adresa a tebou vytvorené zoznamy.",
         "usage_title": "Ako údaje používame?",
         "usage_text": "Údaje používame výlučne na poskytovanie služby zdieľania zoznamov a vylepšovanie aplikácie. Žiadne údaje nepredávame tretím stranám.",
         "contact_title": "Kontakt",
         "contact_text": "V prípade otázok nás môžeš kontaktovať na",
-        "disclaimer": "Tento projekt je prevádzkovaný ako súkromná iniciatíva a nie je komerčnou zatiaľ službou."
+        "disclaimer": "Tento projekt je prevádzkovaný ako súkromná iniciatíva a zatiaľ nie je komerčnou službou."
     }
 }

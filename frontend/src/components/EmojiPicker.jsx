@@ -1,7 +1,9 @@
-import React, { useState, useRef, useEffect } from 'react';
-import EmojiPickerReact from 'emoji-picker-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import EmojiPickerReact, { Theme } from 'emoji-picker-react';
 
 const EmojiPicker = ({ onEmojiClick }) => {
+    const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
     const pickerRef = useRef(null);
 
@@ -11,10 +13,17 @@ const EmojiPicker = ({ onEmojiClick }) => {
                 setIsOpen(false);
             }
         };
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                setIsOpen(false);
+            }
+        };
 
         document.addEventListener('mousedown', handleClickOutside);
+        document.addEventListener('keydown', handleKeyDown);
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('keydown', handleKeyDown);
         };
     }, []);
 
@@ -23,25 +32,33 @@ const EmojiPicker = ({ onEmojiClick }) => {
         setIsOpen(false);
     };
 
+    const pickerTheme =
+        typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+            ? Theme.DARK
+            : Theme.LIGHT;
+
     return (
         <div className="relative inline-block" ref={pickerRef}>
             <button
                 type="button"
-                onClick={() => setIsOpen(!isOpen)}
+                onClick={() => setIsOpen((prev) => !prev)}
+                aria-label={t('common.add_emoji')}
+                aria-expanded={isOpen}
                 className="p-2 text-neutral-500 dark:text-neutral-400 hover:text-primary-500 dark:hover:text-primary-400 transition-colors rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-700"
-                title="Add Emoji"
+                title={t('common.add_emoji')}
             >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
             </button>
 
             {isOpen && (
-                <div className="absolute z-50 mt-2 shadow-xl rounded-xl">
+                <div className="absolute right-0 z-50 mt-2 shadow-xl rounded-xl max-w-[calc(100vw-2rem)] overflow-hidden">
                     <EmojiPickerReact
                         onEmojiClick={handleEmojiClick}
-                        width={300}
-                        height={400}
+                        theme={pickerTheme}
+                        width="min(300px, calc(100vw - 2.5rem))"
+                        height={360}
                         searchDisabled={false}
                         skinTonesDisabled={true}
                     />

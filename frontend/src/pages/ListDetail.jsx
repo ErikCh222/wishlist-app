@@ -15,6 +15,7 @@ import SortableWishlistItem from '../components/list/SortableWishlistItem';
 import { Alert, Button } from '../components/ui';
 import { getErrorMessage } from '../utils/errorUtils';
 import { getListShareToken, isValidShareToken, setListShareToken } from '../utils/storage';
+import { getSafeExternalUrl, isValidHttpUrl } from '../utils/urlUtils';
 
 const sortWishlistItems = (listItems) =>
     [...listItems].sort((a, b) => {
@@ -233,11 +234,18 @@ const ListDetail = () => {
         const trimmedLink = editLink.trim();
         if (!trimmedContent) return;
 
+        if (!isValidHttpUrl(trimmedLink)) {
+            setError(t('modals.add_item.errors.invalid_link'));
+            return;
+        }
+
+        const normalizedLink = trimmedLink ? getSafeExternalUrl(trimmedLink) : null;
+
         beginMutation();
         try {
             const updatedItem = await itemsAPI.updateItem(itemId, {
                 content: trimmedContent,
-                link: trimmedLink || null,
+                link: normalizedLink,
             });
             setItems((prev) => prev.map((item) => (item.id === itemId ? updatedItem : item)));
             setEditingItem(null);

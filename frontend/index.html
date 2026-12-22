@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="sk">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8" />
@@ -7,15 +7,14 @@
   <link rel="apple-touch-icon" href="/efli_small_logo.png" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Create, share, and organize collaborative wishlists and gift reservations effortlessly with efli." />
   <title>efli</title>
 
-  <!-- Hreflang for multi-language SEO -->
-  <link rel="alternate" hreflang="sk" href="https://www.efli.sk/" />
-  <link rel="alternate" hreflang="cs" href="https://www.efli.sk/" />
-  <link rel="alternate" hreflang="en" href="https://www.efli.sk/" />
+  <link rel="alternate" hreflang="en" href="https://www.efli.sk/?lng=en" />
+  <link rel="alternate" hreflang="sk" href="https://www.efli.sk/?lng=sk" />
+  <link rel="alternate" hreflang="cs" href="https://www.efli.sk/?lng=cs" />
   <link rel="alternate" hreflang="x-default" href="https://www.efli.sk/" />
 
-  <!-- Structured Data (JSON-LD) -->
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -24,12 +23,8 @@
           "@type": "WebSite",
           "name": "efli",
           "url": "https://www.efli.sk",
-          "inLanguage": ["sk", "cs", "en"],
-          "description": "Efektívna tvorba a zdieľanie zoznamov prianí a darčekov.",
-          "author": {
-            "@type": "Person",
-            "name": "Erik"
-          }
+          "inLanguage": ["en", "sk", "cs"],
+          "description": "Collaborative wishlist creation, sharing, and gift reservations."
         },
         {
           "@type": "SoftwareApplication",
@@ -41,24 +36,24 @@
             "price": "0",
             "priceCurrency": "EUR"
           },
-          "description": "Zdieľajte zoznamy prianí s rodinou a priateľmi. Ideálne na narodeniny, Vianoce či svadby.",
+          "description": "Share wishlists with family and friends and reserve gifts without duplicates.",
           "screenshot": "https://www.efli.sk/efli_black.png",
-          "featureList": "Vytváranie zoznamov, Zdieľanie zoznamov, Rezervácia darčekov",
           "url": "https://www.efli.sk"
         }
       ]
     }
   </script>
-  <!-- Dark mode script - runs before React to prevent flash -->
   <script>
     (function () {
-      const darkMode = localStorage.getItem('darkMode');
-      // Default to dark mode if no preference is saved
+      var darkMode = null;
+      try {
+        darkMode = window.localStorage.getItem('darkMode');
+      } catch (e) {
+        darkMode = null;
+      }
       if (darkMode === 'false') {
-        // Only remove dark class if user explicitly chose light mode
         document.documentElement.classList.remove('dark');
       } else {
-        // Apply dark mode by default or if user chose it
         document.documentElement.classList.add('dark');
       }
     })();

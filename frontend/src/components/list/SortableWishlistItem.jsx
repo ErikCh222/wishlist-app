@@ -5,6 +5,7 @@ import { CSS } from '@dnd-kit/utilities';
 import EmojiPicker from '../EmojiPicker';
 import ReservationBadge from '../ReservationBadge';
 import { Button } from '../ui';
+import { getSafeExternalUrl } from '../../utils/urlUtils';
 
 const SortableWishlistItem = ({
     item,
@@ -29,6 +30,7 @@ const SortableWishlistItem = ({
     const { t } = useTranslation();
     const isTempItem = String(item.id).startsWith('temp-');
     const canDrag = isEditor && !isTempItem && !isEditing;
+    const safeLink = getSafeExternalUrl(item.link);
 
     const {
         attributes,
@@ -71,10 +73,11 @@ const SortableWishlistItem = ({
                     data-drag-handle
                     {...attributes}
                     {...listeners}
-                    className="flex-shrink-0 mt-4 p-1 cursor-grab active:cursor-grabbing text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 touch-none"
-                    title="Drag to reorder"
+                    className="flex-shrink-0 mt-4 p-1 cursor-grab active:cursor-grabbing text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 touch-none animate-fadeIn"
+                    title={t('list_detail.reorder')}
+                    aria-label={t('list_detail.reorder')}
                 >
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                         <path d="M7 2a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 2zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 8zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 7 14zm6-8a2 2 0 1 0-.001-4.001A2 2 0 0 0 13 6zm0 2a2 2 0 1 0 .001 4.001A2 2 0 0 0 13 8zm0 6a2 2 0 1 0 .001 4.001A2 2 0 0 0 13 14z" />
                     </svg>
                 </button>
@@ -122,13 +125,15 @@ const SortableWishlistItem = ({
                                     onClick={() => onToggleComplete(item)}
                                     className="flex-shrink-0"
                                     disabled={!isEditor || isTempItem}
+                                    aria-pressed={Boolean(item.is_completed)}
+                                    aria-label={item.content}
                                 >
                                     {item.is_completed ? (
-                                        <svg className="w-6 h-6 text-success-600 dark:text-success-400" fill="currentColor" viewBox="0 0 20 20">
+                                        <svg className="w-6 h-6 text-success-600 dark:text-success-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                                         </svg>
                                     ) : (
-                                        <svg className="w-6 h-6 text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:hover:text-neutral-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg className="w-6 h-6 text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:hover:text-neutral-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                             <circle cx="12" cy="12" r="10" strokeWidth={2} />
                                         </svg>
                                     )}
@@ -138,17 +143,17 @@ const SortableWishlistItem = ({
                                     <span className={`block break-words overflow-hidden ${item.is_completed ? 'line-through text-neutral-500 dark:text-neutral-400' : 'text-neutral-900 dark:text-neutral-50'}`}>
                                         {item.content}
                                     </span>
-                                    {item.link && (
+                                    {safeLink && (
                                         <a
-                                            href={item.link}
+                                            href={safeLink}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 hover:underline flex items-center gap-1 mt-1"
                                         >
-                                            <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                                             </svg>
-                                            <span className="truncate block min-w-0">{item.link}</span>
+                                            <span className="truncate block min-w-0">{safeLink}</span>
                                         </a>
                                     )}
                                 </div>
@@ -167,8 +172,9 @@ const SortableWishlistItem = ({
                                                     }}
                                                     className="p-2 text-primary-600 dark:text-primary-400 rounded transition disabled:opacity-40"
                                                     title={t('list_detail.edit')}
+                                                    aria-label={t('list_detail.edit')}
                                                 >
-                                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                                     </svg>
                                                 </button>
@@ -182,8 +188,9 @@ const SortableWishlistItem = ({
                                                     }}
                                                     className="p-2 text-error-600 dark:text-error-400 hover:bg-error-50 dark:hover:bg-error-900/30 rounded transition disabled:opacity-40"
                                                     title={t('list_detail.delete')}
+                                                    aria-label={t('list_detail.delete')}
                                                 >
-                                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                                     </svg>
                                                 </button>

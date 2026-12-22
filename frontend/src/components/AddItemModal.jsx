@@ -4,6 +4,7 @@ import Modal from './Modal';
 import EmojiPicker from './EmojiPicker';
 import { Button, Input, Alert } from './ui';
 import { getErrorMessage } from '../utils/errorUtils';
+import { getSafeExternalUrl, isValidHttpUrl } from '../utils/urlUtils';
 
 const createTempItemId = () =>
     `temp-${globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2, 11)}`;
@@ -57,11 +58,17 @@ const AddItemModal = ({
             return;
         }
 
+        if (!isValidHttpUrl(trimmedLink)) {
+            setError(t('modals.add_item.errors.invalid_link'));
+            return;
+        }
+
+        const normalizedLink = trimmedLink ? getSafeExternalUrl(trimmedLink) : null;
         const tempId = createTempItemId();
         const tempItem = {
             id: tempId,
             content: trimmedContent,
-            link: trimmedLink || null,
+            link: normalizedLink,
             is_completed: false,
             is_taken: false,
             taken_by: null,
@@ -73,7 +80,7 @@ const AddItemModal = ({
         try {
             const newItem = await listsAPI.addItem(listId, {
                 content: trimmedContent,
-                link: trimmedLink || null,
+                link: normalizedLink,
             });
 
             if (onItemReplace) {
@@ -125,6 +132,7 @@ const AddItemModal = ({
                         value={formData.link}
                         onChange={handleChange}
                         placeholder={t('modals.add_item.link_placeholder')}
+                        containerClassName="mb-0"
                     />
                     <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
                         {t('modals.add_item.link_help')}
