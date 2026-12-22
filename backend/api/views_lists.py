@@ -37,7 +37,7 @@ class ListViewSet(viewsets.ModelViewSet):
         return queryset.select_related('created_by').prefetch_related(
             Prefetch(
                 'items',
-                queryset=ListItem.objects.select_related('list', 'list__created_by', 'created_by', 'taken_by'),
+                queryset=ListItem.objects.select_related('created_by', 'taken_by'),
             ),
             Prefetch('collaborators', queryset=ListCollaborator.objects.select_related('user')),
         )
@@ -431,7 +431,7 @@ class ListItemViewSet(viewsets.ModelViewSet):
             'list__created_by',
             'created_by',
             'taken_by',
-        )
+        ).prefetch_related('list__collaborators')
 
         if self.request.query_params.get('taken_by') == 'me':
             if not user.is_authenticated:

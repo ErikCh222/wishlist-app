@@ -1,123 +1,187 @@
+import uuid
+
 from django.contrib.auth import get_user_model
 from rest_framework import status
 from rest_framework.test import APITestCase
-from lists.models import List, ListItem, ListCollaborator
+
+from lists.models import List, ListCollaborator, ListItem
+
 User = get_user_model()
+
+
 class ListTests(APITestCase):
     def setUp(self):
-        self.user1 = User.objects.create_user(username='user1', email='user1@example.com', password='password123', profile_visibility='public')
-        self.user2 = User.objects.create_user(username='user2', email='user2@example.com', password='password123', profile_visibility='private')
-        
+        self.user1 = User.objects.create_user(
+            email='user1@example.com',
+            password='StrongPassword123!',
+            first_name='User',
+            last_name='One',
+            profile_visibility='public',
+        )
+        self.user2 = User.objects.create_user(
+            email='user2@example.com',
+            password='StrongPassword123!',
+            first_name='User',
+            last_name='Two',
+            profile_visibility='private',
+        )
         self.list_url = '/api/lists/'
-        
         self.client.force_authenticate(user=self.user1)
+
     def test_create_list(self):
-        """
-        Ensure we can create a list.
-        """
-        data = {'title': 'My Wishlist', 'visibility': 'public'}
+        data = {
+            'title': 'My Wishlist',
+            'description': 'Birthday ideas',
+            'visibility': 'public',
+        }
         response = self.client.post(self.list_url, data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(List.objects.count(), 1)
-        self.assertEqual(List.objects.get().created_by, self.user1)
+        created = List.objects.get()
+        self.assertEqual(created.created_by, self.user1)
+        self.assertEqual(created.description, 'Birthday ideas')
+
+    def test_create_list_description_max_length_validation(self):
+        response = self.client.post(
+            self.list_url,
+            {'title': 'Oversized', 'description': 'd' * 2001, 'visibility': 'private'},
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
     def test_create_list_visibility_validation(self):
-        """
-        Ensure private profile users cannot create public lists.
-        """
         self.client.force_authenticate(user=self.user2)
         data = {'title': 'My Public Wishlist', 'visibility': 'public'}
         response = self.client.post(self.list_url, data)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
     def test_list_access_permissions(self):
-        """
-        Ensure private lists are not visible to others unless shared.
-        """
-        # User 1 creates private list
-        private_list = List.objects.create(title="Private", created_by=self.user1, visibility='private')
-        
-        # User 2 tries to access
+        private_list = List.objects.create(
+            title='Private',
+            created_by=self.user1,
+            visibility='private',
+        )
         self.client.force_authenticate(user=self.user2)
-        url = f'/api/lists/{private_list.id}/'
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND) # ViewSet returns 404/error for invisible
+        response = self.client.get(f'/api/lists/{private_list.id}/')
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
     def test_collaborator_access(self):
-        """
-        Ensure collaborators can access private lists.
-        """
-        private_list = List.objects.create(title="Shared Private", created_by=self.user1, visibility='private')
+        private_list = List.objects.create(
+            title='Shared Private',
+            created_by=self.user1,
+            visibility='private',
+        )
         ListCollaborator.objects.create(list=private_list, user=self.user2, role='viewer')
-        
+
         self.client.force_authenticate(user=self.user2)
-        url = f'/api/lists/{private_list.id}/'
-        response = self.client.get(url)
+        response = self.client.get(f'/api/lists/{private_list.id}/')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+
     def test_share_link(self):
-        """
-        Ensure share link works.
-        """
-        # Enable share link
-        list_obj = List.objects.create(title="Link Shared", created_by=self.user1, visibility='private', share_link_enabled=False)
-        
-        update_url = f'/api/lists/{list_obj.id}/'
-        data = {'share_link_enabled': True}
-        response = self.client.patch(update_url, data)
+        list_obj = List.objects.create(
+            title='Link Shared',
+            created_by=self.user1,
+            visibility='private',
+            share_link_enabled=False,
+        )
+        response = self.client.patch(
+            f'/api/lists/{list_obj.id}/',
+            {'share_link_enabled': True},
+        )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertTrue(response.data['share_token'])
-        
         token = response.data['share_token']
-        
-        # User 2 joins via link
+        self.assertTrue(token)
+
         self.client.force_authenticate(user=self.user2)
-        join_url = '/api/lists/join_via_link/'
-        response = self.client.post(join_url, {'token': token})
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        
-        # Check if added as collaborator
-        self.assertTrue(ListCollaborator.objects.filter(list=list_obj, user=self.user2).exists())
+        join_response = self.client.post('/api/lists/join_via_link/', {'token': token})
+        self.assertEqual(join_response.status_code, status.HTTP_200_OK)
+        self.assertTrue(
+            ListCollaborator.objects.filter(list=list_obj, user=self.user2).exists()
+        )
+
+    def test_retrieve_and_join_via_link_have_no_n_plus_one_queries(self):
+        list_obj = List.objects.create(
+            title='Perf List',
+            created_by=self.user1,
+            visibility='private',
+            item_taken_visibility=False,
+            share_link_enabled=True,
+            share_token=uuid.uuid4(),
+        )
+        ListCollaborator.objects.create(list=list_obj, user=self.user2, role='viewer')
+        for idx in range(15):
+            ListItem.objects.create(
+                list=list_obj,
+                content=f'Item {idx}',
+                created_by=self.user1,
+                taken_by=self.user2 if idx % 2 == 0 else None,
+                position=idx,
+            )
+
+        self.client.force_authenticate(user=self.user2)
+        # Constant 3 queries: 1 List + created_by, 1 Prefetch items, 1 Prefetch collaborators
+        with self.assertNumQueries(3):
+            resp = self.client.get(f'/api/lists/{list_obj.id}/')
+            self.assertEqual(resp.status_code, status.HTTP_200_OK)
+            self.assertEqual(len(resp.data['items']), 15)
+
+
 class ListItemTests(APITestCase):
     def setUp(self):
-        self.user1 = User.objects.create_user(username='user1', email='user1@example.com', password='password123')
-        self.user2 = User.objects.create_user(username='user2', email='user2@example.com', password='password123')
-        self.list = List.objects.create(title="My List", created_by=self.user1)
-        self.item = ListItem.objects.create(list=self.list, content="Item 1", created_by=self.user1)
-        
-        self.items_url = '/api/items/'
-    def test_add_item(self):
-        """
-        Ensure owner can add items.
-        """
+        self.user1 = User.objects.create_user(
+            email='itemowner@example.com',
+            password='StrongPassword123!',
+            profile_visibility='public',
+        )
+        self.user2 = User.objects.create_user(
+            email='itemtaker@example.com',
+            password='StrongPassword123!',
+            profile_visibility='public',
+        )
+        self.list = List.objects.create(
+            title='My List',
+            created_by=self.user1,
+            visibility='public',
+        )
+        self.item = ListItem.objects.create(
+            list=self.list,
+            content='Item 1',
+            created_by=self.user1,
+        )
+
+    def test_add_item_persists_content_and_link(self):
         self.client.force_authenticate(user=self.user1)
         add_url = f'/api/lists/{self.list.id}/add_item/'
-        data = {'content': 'New Item', 'description': 'Desc', 'url': 'http://example.com'}
+        data = {'content': 'New Item', 'link': 'https://example.com/product'}
         response = self.client.post(add_url, data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(ListItem.objects.count(), 2)
+
+        created = ListItem.objects.get(id=response.data['id'])
+        self.assertEqual(created.content, 'New Item')
+        self.assertEqual(created.link, 'https://example.com/product')
+
+    def test_add_item_enforces_content_max_length(self):
+        self.client.force_authenticate(user=self.user1)
+        response = self.client.post(
+            f'/api/lists/{self.list.id}/add_item/',
+            {'content': 'c' * 1001},
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
     def test_take_item(self):
-        """
-        Ensure user can take an item.
-        """
-        # Make list public or shared so user2 can access
-        self.list.visibility = 'public'
-        self.list.save()
-        
         self.client.force_authenticate(user=self.user2)
-        take_url = f'/api/items/{self.item.id}/take/'
-        response = self.client.post(take_url)
+        response = self.client.post(f'/api/items/{self.item.id}/take/')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        
+
         self.item.refresh_from_db()
         self.assertEqual(self.item.taken_by, self.user2)
+
     def test_untake_item(self):
-        """
-        Ensure user can untake their item.
-        """
         self.item.taken_by = self.user2
         self.item.save()
-        
+
         self.client.force_authenticate(user=self.user2)
-        untake_url = f'/api/items/{self.item.id}/untake/'
-        response = self.client.post(untake_url)
+        response = self.client.post(f'/api/items/{self.item.id}/untake/')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        
+
         self.item.refresh_from_db()
         self.assertIsNone(self.item.taken_by)

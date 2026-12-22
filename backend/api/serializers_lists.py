@@ -13,6 +13,7 @@ class ListItemSerializer(serializers.ModelSerializer):
         queryset=List.objects.all(),
         required=False,
     )
+    content = serializers.CharField(max_length=1000)
     link = serializers.URLField(
         max_length=2000,
         required=False,
@@ -39,7 +40,14 @@ class ListItemSerializer(serializers.ModelSerializer):
             'created_at',
             'last_modified',
         )
-        read_only_fields = ('id', 'is_taken', 'created_by', 'taken_by', 'created_at', 'last_modified')
+        read_only_fields = (
+            'id',
+            'is_taken',
+            'created_by',
+            'taken_by',
+            'created_at',
+            'last_modified',
+        )
 
     def get_is_taken(self, obj) -> bool:
         return obj.taken_by_id is not None
@@ -94,6 +102,7 @@ class _ShareTokenPrivacyMixin:
 class ListSummarySerializer(_ShareTokenPrivacyMixin, serializers.ModelSerializer):
     """Summary serializer for List (without items)."""
 
+    description = serializers.CharField(required=False, allow_blank=True, max_length=2000)
     created_by = PublicUserSerializer(read_only=True)
     items_count = serializers.IntegerField(read_only=True)
     is_shared = serializers.BooleanField(read_only=True, default=False)
@@ -119,6 +128,7 @@ class ListSummarySerializer(_ShareTokenPrivacyMixin, serializers.ModelSerializer
 class ListSerializer(_ShareTokenPrivacyMixin, serializers.ModelSerializer):
     """Detailed serializer for List."""
 
+    description = serializers.CharField(required=False, allow_blank=True, max_length=2000)
     created_by = PublicUserSerializer(read_only=True)
     collaborators = ListCollaboratorSerializer(many=True, read_only=True)
     items = ListItemSerializer(many=True, read_only=True)
@@ -141,6 +151,15 @@ class ListSerializer(_ShareTokenPrivacyMixin, serializers.ModelSerializer):
             'collaborators',
         )
         read_only_fields = ('id', 'created_at', 'share_token')
+
+    def to_representation(self, instance):
+        # Bind parent List (including its prefetched collaborators) onto prefetched
+        # child items so ListItemSerializer never runs N+1 queries per item.
+        prefetched = getattr(instance, '_prefetched_objects_cache', {})
+        if 'items' in prefetched:
+            for item in prefetched['items']:
+                item.list = instance
+        return super().to_representation(instance)
 
     def get_items_count(self, obj):
         if hasattr(obj, 'items_count'):

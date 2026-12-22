@@ -1,4 +1,7 @@
+from allauth.account.adapter import get_adapter
+from allauth.account.utils import setup_user_email
 from dj_rest_auth.registration.serializers import RegisterSerializer
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from users.models import Follow, User
@@ -13,7 +16,6 @@ class PublicUserSerializer(serializers.ModelSerializer):
         read_only_fields = ('id', 'first_name', 'last_name')
 
 
-# Backwards-compatible alias
 UserSummarySerializer = PublicUserSerializer
 
 
@@ -66,17 +68,34 @@ class CustomRegisterSerializer(RegisterSerializer):
         })
         return data
 
-    def custom_signup(self, request, user):
-        user.first_name = self.validated_data.get('first_name', '')
-        user.last_name = self.validated_data.get('last_name', '')
-        user.date_of_birth = self.validated_data.get('date_of_birth', None)
-        user.save(update_fields=['first_name', 'last_name', 'date_of_birth'])
+    def save(self, request):
+        adapter = get_adapter()
+        user = adapter.new_user(request)
+        self.cleaned_data = self.get_cleaned_data()
+        user = adapter.save_user(request, user, self, commit=False)
+        user.username = None
+        user.first_name = self.cleaned_data.get('first_name', '')
+        user.last_name = self.cleaned_data.get('last_name', '')
+        user.date_of_birth = self.cleaned_data.get('date_of_birth')
+        if 'password1' in self.cleaned_data:
+            try:
+                adapter.clean_password(self.cleaned_data['password1'], user=user)
+            except DjangoValidationError as exc:
+                raise serializers.ValidationError(
+                    detail=serializers.as_serializer_error(exc)
+                )
+        user.save()
+        self.custom_signup(request, user)
+        setup_user_email(request, user, [])
+        return user
 
 
 class UserCreateSerializer(serializers.ModelSerializer):
     """Serializer for programmatic/admin user creation."""
 
     password = serializers.CharField(write_only=True, min_length=8)
+    first_name = serializers.CharField(required=False, allow_blank=True, max_length=150)
+    last_name = serializers.CharField(required=False, allow_blank=True, max_length=150)
 
     class Meta:
         model = User
@@ -86,9 +105,6 @@ class UserCreateSerializer(serializers.ModelSerializer):
         }
 
     def create(self, validated_data):
-        email = validated_data['email']
-        if 'username' not in validated_data:
-            validated_data['username'] = None
         return User.objects.create_user(**validated_data)
 
 
