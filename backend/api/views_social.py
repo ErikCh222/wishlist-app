@@ -28,6 +28,7 @@ class GoogleLoginView(APIView):
     user account. Returns a token for the frontend to use.
     """
     permission_classes = [AllowAny]
+    throttle_scope = 'auth'
     
     def post(self, request):
         """

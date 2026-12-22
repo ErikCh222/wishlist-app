@@ -1,10 +1,21 @@
-from django.shortcuts import render
-from rest_framework import generics, permissions
+from rest_framework import generics, permissions, status
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from .models import Feedback
 from .serializers import FeedbackSerializer
 
-# Create your views here.
+
+class HealthCheckView(APIView):
+    """Lightweight healthcheck endpoint for container probes."""
+
+    authentication_classes = []
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = []
+
+    def get(self, request):
+        return Response({'status': 'ok'}, status=status.HTTP_200_OK)
+
 
 class FeedbackCreateView(generics.CreateAPIView):
     queryset = Feedback.objects.all()
