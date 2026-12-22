@@ -10,6 +10,8 @@ from rest_framework import status
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APITestCase
 
+from api.views_social import GoogleOAuthError, _validate_oauth_request
+
 User = get_user_model()
 
 TEST_SOCIAL_PROVIDERS = {
@@ -277,3 +279,16 @@ class GoogleOAuthSecurityTests(APITestCase):
         )
         self.assertEqual(net_err.status_code, status.HTTP_502_BAD_GATEWAY)
         self.assertNotIn('sensitive-proxy-url-details', str(net_err.data))
+
+    def test_validate_oauth_request_helper_rejects_invalid_inputs(self):
+        with self.assertRaises(GoogleOAuthError):
+            _validate_oauth_request({'code': '   ', 'redirect_uri': self.valid_redirect_uri})
+        with self.assertRaises(GoogleOAuthError):
+            _validate_oauth_request({'code': 'ok', 'redirect_uri': self.valid_redirect_uri, 'code_verifier': ''})
+
+        code, uri, verifier = _validate_oauth_request({
+            'code': ' auth-code ',
+            'redirect_uri': f' {self.valid_redirect_uri} ',
+            'code_verifier': ' pkce-verifier ',
+        })
+        self.assertEqual((code, uri, verifier), ('auth-code', self.valid_redirect_uri, 'pkce-verifier'))

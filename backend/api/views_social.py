@@ -1,8 +1,9 @@
 """
-Social authentication views for Google OAuth 2.0.
+Social authentication views and helpers for Google OAuth 2.0.
 """
 
 import logging
+from dataclasses import dataclass
 
 import requests
 from allauth.account.models import EmailAddress
@@ -24,13 +25,47 @@ GOOGLE_USERINFO_URL = 'https://www.googleapis.com/oauth2/v2/userinfo'
 CALLBACK_PATH = '/auth/google/callback'
 
 
+class GoogleOAuthError(Exception):
+    """Controlled OAuth validation or upstream error mapped to an HTTP response."""
+
+    def __init__(self, detail: str, status_code: int = status.HTTP_400_BAD_REQUEST):
+        super().__init__(detail)
+        self.detail = detail
+        self.status_code = status_code
+
+    def to_response(self) -> Response:
+        return Response(
+            {'detail': self.detail, 'error': self.detail},
+            status=self.status_code,
+        )
+
+
+@dataclass(frozen=True)
+class GoogleUserProfile:
+    """Normalized, email-verified user profile returned by Google."""
+
+    google_id: str
+    email: str
+    first_name: str
+    last_name: str
+
+    def to_extra_data(self) -> dict:
+        return {
+            'id': self.google_id,
+            'email': self.email,
+            'verified_email': True,
+            'given_name': self.first_name,
+            'family_name': self.last_name,
+        }
+
+
 def get_allowed_google_redirect_uris() -> set[str]:
     """Build strict allowlist of permitted Google OAuth redirect URIs."""
-    origins = set()
-
-    for origin in getattr(settings, 'CORS_ALLOWED_ORIGINS', []):
-        if origin:
-            origins.add(origin.rstrip('/'))
+    origins = {
+        origin.rstrip('/')
+        for origin in getattr(settings, 'CORS_ALLOWED_ORIGINS', [])
+        if origin
+    }
 
     frontend_url = getattr(settings, 'FRONTEND_URL', '')
     if frontend_url:
@@ -51,302 +86,268 @@ def get_allowed_google_redirect_uris() -> set[str]:
     return allowed
 
 
+def _validate_oauth_request(data) -> tuple[str, str, str | None]:
+    """Validate incoming OAuth authorization code, redirect_uri, and optional PKCE verifier."""
+    code = data.get('code')
+    if not isinstance(code, str) or not code.strip():
+        raise GoogleOAuthError('Authorization code is required.')
+
+    redirect_uri = data.get('redirect_uri')
+    if not isinstance(redirect_uri, str) or not redirect_uri.strip():
+        raise GoogleOAuthError('Redirect URI is required.')
+
+    redirect_uri = redirect_uri.strip()
+    if redirect_uri not in get_allowed_google_redirect_uris():
+        raise GoogleOAuthError('Invalid redirect URI.')
+
+    code_verifier = data.get('code_verifier')
+    if code_verifier is not None:
+        if not isinstance(code_verifier, str) or not (1 <= len(code_verifier.strip()) <= 256):
+            raise GoogleOAuthError('Invalid PKCE code_verifier.')
+        code_verifier = code_verifier.strip()
+
+    return code.strip(), redirect_uri, code_verifier
+
+
+def _get_google_client_credentials() -> tuple[str, str]:
+    """Load configured Google OAuth client credentials from settings."""
+    google_app = (
+        getattr(settings, 'SOCIALACCOUNT_PROVIDERS', {})
+        .get('google', {})
+        .get('APP', {})
+    )
+    client_id = google_app.get('client_id', '')
+    client_secret = google_app.get('secret', '')
+    if not client_id or not client_secret:
+        logger.error('Google OAuth client credentials are not configured.')
+        raise GoogleOAuthError(
+            'Google OAuth is not configured on the server.',
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+    return client_id, client_secret
+
+
+def _exchange_code_for_access_token(
+    code: str,
+    redirect_uri: str,
+    code_verifier: str | None = None,
+) -> str:
+    """Exchange a Google authorization code for an OAuth access token."""
+    client_id, client_secret = _get_google_client_credentials()
+    payload = {
+        'client_id': client_id,
+        'client_secret': client_secret,
+        'code': code,
+        'grant_type': 'authorization_code',
+        'redirect_uri': redirect_uri,
+    }
+    if code_verifier:
+        payload['code_verifier'] = code_verifier
+
+    try:
+        response = requests.post(GOOGLE_TOKEN_URL, data=payload, timeout=10)
+    except requests.RequestException as exc:
+        logger.warning('Network error communicating with Google token endpoint.')
+        raise GoogleOAuthError(
+            'Unable to reach Google authentication service.',
+            status.HTTP_502_BAD_GATEWAY,
+        ) from exc
+
+    if response.status_code != 200:
+        logger.info('Google token exchange rejected with HTTP %s.', response.status_code)
+        raise GoogleOAuthError('Failed to exchange Google authorization code.')
+
+    try:
+        token_data = response.json()
+    except ValueError as exc:
+        raise GoogleOAuthError(
+            'Invalid response from Google authentication service.',
+            status.HTTP_502_BAD_GATEWAY,
+        ) from exc
+
+    access_token = token_data.get('access_token')
+    if not isinstance(access_token, str) or not access_token:
+        raise GoogleOAuthError('No access token received from Google.')
+    return access_token
+
+
+def _fetch_verified_google_profile(access_token: str) -> GoogleUserProfile:
+    """Fetch and validate a verified Google user profile using an access token."""
+    try:
+        response = requests.get(
+            GOOGLE_USERINFO_URL,
+            headers={'Authorization': f'Bearer {access_token}'},
+            timeout=10,
+        )
+    except requests.RequestException as exc:
+        logger.warning('Network error communicating with Google userinfo endpoint.')
+        raise GoogleOAuthError(
+            'Unable to retrieve user profile from Google.',
+            status.HTTP_502_BAD_GATEWAY,
+        ) from exc
+
+    if response.status_code != 200:
+        raise GoogleOAuthError('Failed to retrieve user profile from Google.')
+
+    try:
+        payload = response.json()
+    except ValueError as exc:
+        raise GoogleOAuthError(
+            'Invalid profile payload from Google.',
+            status.HTTP_502_BAD_GATEWAY,
+        ) from exc
+
+    email = str(payload.get('email') or '').strip().lower()
+    google_id = str(payload.get('id') or payload.get('sub') or '').strip()
+    is_verified = (
+        payload.get('verified_email') is True
+        or payload.get('email_verified') is True
+    )
+
+    if not email or not google_id:
+        raise GoogleOAuthError('Incomplete account profile returned by Google.')
+    if not is_verified:
+        raise GoogleOAuthError('Google email address must be verified.')
+
+    return GoogleUserProfile(
+        google_id=google_id,
+        email=email,
+        first_name=str(payload.get('given_name') or '').strip()[:150],
+        last_name=str(payload.get('family_name') or '').strip()[:150],
+    )
+
+
+def _ensure_active_user(user: User) -> None:
+    if not user.is_active:
+        raise GoogleOAuthError(
+            'This account has been deactivated.',
+            status.HTTP_403_FORBIDDEN,
+        )
+
+
+def _mark_email_verified(user: User, email: str) -> None:
+    email_obj = EmailAddress.objects.filter(user=user, email__iexact=email).first()
+    if email_obj is not None:
+        if not email_obj.verified or not email_obj.primary:
+            email_obj.verified = True
+            email_obj.primary = True
+            email_obj.save(update_fields=['verified', 'primary'])
+    else:
+        EmailAddress.objects.create(
+            user=user,
+            email=email,
+            verified=True,
+            primary=True,
+        )
+
+
+def _link_existing_local_user(user: User, profile: GoogleUserProfile) -> None:
+    """Safely link Google identity to an existing active account, preventing pre-hijacking."""
+    _ensure_active_user(user)
+
+    has_conflicting_google_link = (
+        SocialAccount.objects.filter(user=user, provider='google')
+        .exclude(uid=profile.google_id)
+        .exists()
+    )
+    if has_conflicting_google_link:
+        raise GoogleOAuthError(
+            'Account is already linked to a different Google identity.',
+            status.HTTP_409_CONFLICT,
+        )
+
+    has_verified_local_email = EmailAddress.objects.filter(
+        user=user,
+        email__iexact=profile.email,
+        verified=True,
+    ).exists()
+
+    if not has_verified_local_email:
+        user.set_unusable_password()
+        update_fields = ['password']
+        if profile.first_name and not user.first_name:
+            user.first_name = profile.first_name
+            update_fields.append('first_name')
+        if profile.last_name and not user.last_name:
+            user.last_name = profile.last_name
+            update_fields.append('last_name')
+        user.save(update_fields=update_fields)
+        Token.objects.filter(user=user).delete()
+
+    SocialAccount.objects.create(
+        user=user,
+        provider='google',
+        uid=profile.google_id,
+        extra_data=profile.to_extra_data(),
+    )
+    _mark_email_verified(user, user.email)
+
+
+def _create_google_user(profile: GoogleUserProfile) -> User:
+    """Create a new passwordless user linked to the verified Google profile."""
+    user = User(
+        email=profile.email,
+        first_name=profile.first_name,
+        last_name=profile.last_name,
+        username=None,
+    )
+    user.set_unusable_password()
+    user.save()
+
+    SocialAccount.objects.create(
+        user=user,
+        provider='google',
+        uid=profile.google_id,
+        extra_data=profile.to_extra_data(),
+    )
+    _mark_email_verified(user, profile.email)
+    return user
+
+
+def _resolve_or_link_google_user(profile: GoogleUserProfile) -> tuple[User, Token, bool]:
+    """Atomically resolve or create the user and issue a DRF token."""
+    with transaction.atomic():
+        social_account = (
+            SocialAccount.objects.select_related('user')
+            .filter(provider='google', uid=profile.google_id)
+            .first()
+        )
+        if social_account is not None:
+            user = social_account.user
+            _ensure_active_user(user)
+            is_new_user = False
+        else:
+            user = (
+                User.objects.select_for_update()
+                .filter(email__iexact=profile.email)
+                .first()
+            )
+            if user is not None:
+                _link_existing_local_user(user, profile)
+                is_new_user = False
+            else:
+                user = _create_google_user(profile)
+                is_new_user = True
+
+        token, _ = Token.objects.get_or_create(user=user)
+    return user, token, is_new_user
+
+
 class GoogleLoginView(APIView):
-    """
-    Exchange a Google authorization code (with optional PKCE code_verifier) for
-    a verified Google identity and return a DRF authentication token.
-    """
+    """Exchange a Google authorization code (with optional PKCE) for a DRF auth token."""
 
     authentication_classes = []
     permission_classes = [AllowAny]
     throttle_scope = 'auth'
 
     def post(self, request):
-        code = request.data.get('code')
-        redirect_uri = request.data.get('redirect_uri')
-        code_verifier = request.data.get('code_verifier')
-
-        if not code or not isinstance(code, str) or not code.strip():
-            return Response(
-                {
-                    'detail': 'Authorization code is required.',
-                    'error': 'Authorization code is required',
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if not redirect_uri or not isinstance(redirect_uri, str):
-            return Response(
-                {
-                    'detail': 'Redirect URI is required.',
-                    'error': 'Redirect URI is required',
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        redirect_uri = redirect_uri.strip()
-        if redirect_uri not in get_allowed_google_redirect_uris():
-            return Response(
-                {
-                    'detail': 'Invalid redirect URI.',
-                    'error': 'Invalid redirect URI',
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if code_verifier is not None:
-            if not isinstance(code_verifier, str) or not (1 <= len(code_verifier.strip()) <= 256):
-                return Response(
-                    {
-                        'detail': 'Invalid PKCE code_verifier.',
-                        'error': 'Invalid PKCE code_verifier',
-                    },
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-            code_verifier = code_verifier.strip()
-
-        google_app = (
-            getattr(settings, 'SOCIALACCOUNT_PROVIDERS', {})
-            .get('google', {})
-            .get('APP', {})
-        )
-        google_client_id = google_app.get('client_id', '')
-        google_client_secret = google_app.get('secret', '')
-
-        if not google_client_id or not google_client_secret:
-            logger.error('Google OAuth client credentials are not configured.')
-            return Response(
-                {
-                    'detail': 'Google OAuth is not configured on the server.',
-                    'error': 'Google OAuth not configured on server',
-                },
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
-            )
-
-        token_payload = {
-            'client_id': google_client_id,
-            'client_secret': google_client_secret,
-            'code': code.strip(),
-            'grant_type': 'authorization_code',
-            'redirect_uri': redirect_uri,
-        }
-        if code_verifier:
-            token_payload['code_verifier'] = code_verifier
-
         try:
-            token_response = requests.post(
-                GOOGLE_TOKEN_URL,
-                data=token_payload,
-                timeout=10,
-            )
-        except requests.RequestException:
-            logger.warning('Network error communicating with Google token endpoint.')
-            return Response(
-                {
-                    'detail': 'Unable to reach Google authentication service.',
-                    'error': 'Unable to reach Google authentication service',
-                },
-                status=status.HTTP_502_BAD_GATEWAY,
-            )
-
-        if token_response.status_code != 200:
-            logger.info(
-                'Google token exchange rejected with HTTP %s.',
-                token_response.status_code,
-            )
-            return Response(
-                {
-                    'detail': 'Failed to exchange Google authorization code.',
-                    'error': 'Failed to exchange Google authorization code',
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        try:
-            token_data = token_response.json()
-        except ValueError:
-            return Response(
-                {
-                    'detail': 'Invalid response from Google authentication service.',
-                    'error': 'Invalid response from Google authentication service',
-                },
-                status=status.HTTP_502_BAD_GATEWAY,
-            )
-
-        access_token = token_data.get('access_token')
-        if not access_token or not isinstance(access_token, str):
-            return Response(
-                {
-                    'detail': 'No access token received from Google.',
-                    'error': 'No access token received from Google',
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        try:
-            user_info_response = requests.get(
-                GOOGLE_USERINFO_URL,
-                headers={'Authorization': f'Bearer {access_token}'},
-                timeout=10,
-            )
-        except requests.RequestException:
-            logger.warning('Network error communicating with Google userinfo endpoint.')
-            return Response(
-                {
-                    'detail': 'Unable to retrieve user profile from Google.',
-                    'error': 'Unable to retrieve user profile from Google',
-                },
-                status=status.HTTP_502_BAD_GATEWAY,
-            )
-
-        if user_info_response.status_code != 200:
-            return Response(
-                {
-                    'detail': 'Failed to retrieve user profile from Google.',
-                    'error': 'Failed to get user info from Google',
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        try:
-            user_info = user_info_response.json()
-        except ValueError:
-            return Response(
-                {
-                    'detail': 'Invalid profile payload from Google.',
-                    'error': 'Invalid profile payload from Google',
-                },
-                status=status.HTTP_502_BAD_GATEWAY,
-            )
-
-        email = str(user_info.get('email') or '').strip().lower()
-        google_id = str(user_info.get('id') or user_info.get('sub') or '').strip()
-        is_verified = (
-            user_info.get('verified_email') is True
-            or user_info.get('email_verified') is True
-        )
-        first_name = str(user_info.get('given_name') or '').strip()[:150]
-        last_name = str(user_info.get('family_name') or '').strip()[:150]
-
-        if not email or not google_id:
-            return Response(
-                {
-                    'detail': 'Incomplete account profile returned by Google.',
-                    'error': 'Incomplete account profile returned by Google',
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if not is_verified:
-            return Response(
-                {
-                    'detail': 'Google email address must be verified.',
-                    'error': 'Google email address must be verified',
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        extra_data = {
-            'id': google_id,
-            'email': email,
-            'verified_email': True,
-            'given_name': first_name,
-            'family_name': last_name,
-        }
-
-        try:
-            with transaction.atomic():
-                social_account = (
-                    SocialAccount.objects.select_related('user')
-                    .filter(provider='google', uid=google_id)
-                    .first()
-                )
-
-                if social_account is not None:
-                    user = social_account.user
-                    if not user.is_active:
-                        return Response(
-                            {
-                                'detail': 'This account has been deactivated.',
-                                'error': 'This account has been deactivated',
-                            },
-                            status=status.HTTP_403_FORBIDDEN,
-                        )
-                    is_new_user = False
-                else:
-                    user = (
-                        User.objects.select_for_update()
-                        .filter(email__iexact=email)
-                        .first()
-                    )
-                    if user is not None:
-                        if not user.is_active:
-                            return Response(
-                                {
-                                    'detail': 'This account has been deactivated.',
-                                    'error': 'This account has been deactivated',
-                                },
-                                status=status.HTTP_403_FORBIDDEN,
-                            )
-
-                        if SocialAccount.objects.filter(user=user, provider='google').exclude(uid=google_id).exists():
-                            return Response(
-                                {
-                                    'detail': 'Account is already linked to a different Google identity.',
-                                    'error': 'Account is already linked to a different Google identity',
-                                },
-                                status=status.HTTP_409_CONFLICT,
-                            )
-
-                        has_verified_local_email = EmailAddress.objects.filter(
-                            user=user,
-                            email__iexact=email,
-                            verified=True,
-                        ).exists()
-
-                        # Prevent pre-hijacking: if an unverified local password account
-                        # claimed this email before the real Gmail owner signed in with Google,
-                        # wipe the password and revoke any pre-existing DRF tokens.
-                        if not has_verified_local_email:
-                            user.set_unusable_password()
-                            update_fields = ['password']
-                            if first_name and not user.first_name:
-                                user.first_name = first_name
-                                update_fields.append('first_name')
-                            if last_name and not user.last_name:
-                                user.last_name = last_name
-                                update_fields.append('last_name')
-                            user.save(update_fields=update_fields)
-                            Token.objects.filter(user=user).delete()
-
-                        SocialAccount.objects.create(
-                            user=user,
-                            provider='google',
-                            uid=google_id,
-                            extra_data=extra_data,
-                        )
-                        self._mark_email_verified(user, user.email)
-                        is_new_user = False
-                    else:
-                        user = User(
-                            email=email,
-                            first_name=first_name,
-                            last_name=last_name,
-                            username=None,
-                        )
-                        user.set_unusable_password()
-                        user.save()
-
-                        SocialAccount.objects.create(
-                            user=user,
-                            provider='google',
-                            uid=google_id,
-                            extra_data=extra_data,
-                        )
-                        self._mark_email_verified(user, email)
-                        is_new_user = True
-
-                token, _ = Token.objects.get_or_create(user=user)
+            code, redirect_uri, code_verifier = _validate_oauth_request(request.data)
+            access_token = _exchange_code_for_access_token(code, redirect_uri, code_verifier)
+            profile = _fetch_verified_google_profile(access_token)
+            user, token, is_new_user = _resolve_or_link_google_user(profile)
+        except GoogleOAuthError as exc:
+            return exc.to_response()
         except Exception:
             logger.exception('Unexpected error completing Google OAuth login.')
             return Response(
@@ -367,19 +368,3 @@ class GoogleLoginView(APIView):
             },
             'is_new_user': is_new_user,
         })
-
-    @staticmethod
-    def _mark_email_verified(user: User, email: str) -> None:
-        email_obj = EmailAddress.objects.filter(user=user, email__iexact=email).first()
-        if email_obj is not None:
-            if not email_obj.verified or not email_obj.primary:
-                email_obj.verified = True
-                email_obj.primary = True
-                email_obj.save(update_fields=['verified', 'primary'])
-        else:
-            EmailAddress.objects.create(
-                user=user,
-                email=email,
-                verified=True,
-                primary=True,
-            )
