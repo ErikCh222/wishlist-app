@@ -54,7 +54,7 @@ This app uses a modern token-based authentication system:
 ## Project Structure
 
 ```
-whislistApp-AntiGravity/
+wishlist-app/
 ├── backend/
 │   ├── users/              # User model and Follow relationships
 │   ├── lists/              # Lists, items, collaborators models
@@ -240,7 +240,7 @@ Features:
    - Family zone? 
 - Rework Authentication mechanism - change to JWT? if needed
 
-- List item link inforamtion gathering (photo, price, etc.) (MAYBE later now it is quite shit) - adding photo (show just smaller icon - and detials on item)
+- List item link information gathering (photo, price, etc.) - adding photo (show just smaller icon - and details on item)
 
 
  
