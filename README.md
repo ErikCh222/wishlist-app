@@ -35,23 +35,14 @@ flowchart LR
     Django -- "Code + code_verifier exchange" --> Google
 ```
 
-### Security Highlights
-
-- **PKCE + Anti-CSRF OAuth**: The SPA generates a high-entropy `state` and PKCE `code_verifier` in `sessionStorage` (10-minute TTL, single-use) and validates `state` on `/auth/google/callback` before posting `code`, `redirect_uri`, and `code_verifier` to `/api/auth/google/`. The backend enforces a strict `redirect_uri` allowlist derived from `CORS_ALLOWED_ORIGINS` and `FRONTEND_URL`, requires `verified_email` from Google, and resolves accounts atomically (`SELECT ... FOR UPDATE`), invalidating unverified pre-registered local passwords and tokens on first Google link to prevent pre-hijack account takeover.
-- **Concurrency-Safe Mutations**: Item reservation (`take`/`untake`), bulk item reordering, collaborator linking, password rotation, and OAuth account resolution run inside `transaction.atomic()` blocks with row-level locks.
-- **Privacy-Preserving Access Control**: Unauthorized requests to private lists return `404 Not Found` rather than `403 Forbidden` to prevent resource enumeration. Public serializers expose only `id`, `first_name`, and `last_name` (never `email` or `date_of_birth`), hide `share_token` from non-owners/non-editors, and mask `taken_by` according to `item_taken_visibility`.
-- **Defense-in-Depth URL & Storage Hardening**: Both backend (`URLValidator(schemes=['http', 'https'])`) and frontend (`getSafeExternalUrl`) enforce `http:` / `https:` schemes on item links before persistence and before rendering `<a href>`. Web Storage access is wrapped in defensive helpers that reject malformed tokens and survive restricted browser storage contexts.
-- **Rate Limiting**: DRF throttling enforces `600/hour` anonymous, `3000/hour` authenticated, and `20/minute` scoped limits on authentication endpoints (`login`, `registration`, `auth/google`), paired with visibility-aware adaptive polling (`AbortController`, `document.hidden` pause, terminal-status halt) on the frontend.
-- **Transport & Container Hardening**: Production runs behind Caddy 2.9 with automatic TLS, `Strict-Transport-Security` (`max-age=31536000; includeSubDomains; preload`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and a 10 MB request body cap (mirrored by security headers in `frontend/vercel.json`). The backend container runs as a non-root system user with `SECURE_SSL_REDIRECT` and secure cookies.
-
 ## Tech Stack
 
 | Layer | Technologies |
 | --- | --- |
-| **Backend** | Python 3.12, Django 5.2, Django REST Framework 3.16, `dj-rest-auth` 7, `django-allauth` 65, `django-cors-headers`, WhiteNoise, Gunicorn 23, `psycopg2-binary` |
-| **Database** | PostgreSQL 16 (UUIDv4 primary keys on `users`, BigInt primary keys on relational tables; in-memory SQLite supported automatically for hermetic test runs) |
+| **Backend** | Python 3.12, Django 5.2, Django REST Framework 3.18, `dj-rest-auth` 7, `django-allauth` 65, `django-cors-headers`, WhiteNoise, Gunicorn 27, `psycopg2-binary` |
+| **Database** | PostgreSQL 16 (managed on Supabase in production; UUIDv4 primary keys on `users`, BigInt primary keys on relational tables; in-memory SQLite supported automatically for hermetic test runs) |
 | **Frontend** | React 19, Vite 7, React Router 7, Tailwind CSS 3, Axios, `@dnd-kit` (`core`, `sortable`, `utilities`), `i18next` + `react-i18next`, `emoji-picker-react` |
-| **Infrastructure & CI/CD** | Docker & Docker Compose, Caddy 2.9 reverse proxy, GitHub Actions (backend test + frontend lint/build gates, multi-arch GHCR builds, automated OCI deployment), Vercel SPA hosting |
+| **Infrastructure & CI/CD** | Vercel (frontend hosting), Supabase (managed PostgreSQL), Oracle Cloud Infrastructure (OCI) free-tier VM running Docker & Docker Compose with Caddy 2.9 reverse proxy, GitHub Actions (backend test + frontend lint/build gates, multi-arch GHCR builds, automated OCI deployment) |
 
 ## Local Development
 
@@ -106,9 +97,13 @@ docker compose up --build
 
 `docker-compose.yml` exposes PostgreSQL on `localhost:5432` and the Django development server on `http://localhost:8000`. Run the frontend alongside it via `npm run dev` in `frontend/`.
 
-### Production Deployment (`docker-compose.prod.yml`)
+## Deployment Setup
 
-Production runs Caddy 2.9 (`Caddyfile`) in front of the Gunicorn backend image (`ghcr.io/erikch222/wishlist-app-backend:<tag>`), connected to an external/managed PostgreSQL database:
+The production environment runs across three free-tier services:
+
+- **Frontend:** Deployed on **Vercel** (free plan) using `frontend/vercel.json` for SPA routing and response headers.
+- **Database:** Managed PostgreSQL hosted on **Supabase** (free tier).
+- **Backend:** Deployed as a **Docker container image** (`ghcr.io/erikch222/wishlist-app-backend:<tag>`) behind a **Caddy 2.9** reverse proxy (`Caddyfile`) on an **Oracle Cloud Infrastructure (OCI) free-tier VM** via `docker-compose.prod.yml`.
 
 ```bash
 export IMAGE_TAG=latest
