@@ -1,12 +1,11 @@
 # Robots.txt for efli.sk
-# Allows all search engines to crawl the site
-
 User-agent: *
 Allow: /
 Disallow: /dashboard
-Disallow: /app
-Disallow: /reset-password
+Disallow: /list/
+Disallow: /join/
+Disallow: /profile
+Disallow: /auth/
 Disallow: /privacy
 
-# Sitemap location
 Sitemap: https://www.efli.sk/sitemap.xml

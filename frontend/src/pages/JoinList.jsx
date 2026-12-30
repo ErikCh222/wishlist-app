@@ -3,39 +3,51 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { listsAPI } from '../services/api';
 import { Button, Alert } from '../components/ui';
+import { getErrorMessage } from '../utils/errorUtils';
+import { setListShareToken } from '../utils/storage';
 
 const JoinList = () => {
     const { token } = useParams();
     const navigate = useNavigate();
     const { t } = useTranslation();
     const [error, setError] = useState('');
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(() => Boolean(token));
 
     useEffect(() => {
         document.title = 'efli - join list';
     }, []);
 
     useEffect(() => {
-        const joinViaLink = async () => {
-            try {
-                const response = await listsAPI.joinViaLink(token);
-                // Redirect to list detail page
-                navigate(`/list/${response.id}`);
-            } catch (err) {
-                setError(err.response?.data?.error || t('join_list.invalid_link'));
-                setLoading(false);
-            }
-        };
-
-        if (token) {
-            joinViaLink();
-        } else {
-            setError(t('join_list.invalid_link'));
-            setLoading(false);
+        if (!token) {
+            return undefined;
         }
+
+        const controller = new AbortController();
+
+        listsAPI
+            .joinViaLink(token, { signal: controller.signal })
+            .then((response) => {
+                if (controller.signal.aborted) return;
+                setListShareToken(response.id, token);
+                navigate(`/list/${response.id}`, {
+                    replace: true,
+                    state: { shareToken: token, joined: true },
+                });
+            })
+            .catch((err) => {
+                if (controller.signal.aborted || err?.code === 'ERR_CANCELED') return;
+                setError(getErrorMessage(err.response?.data, t, 'join_list.invalid_link'));
+                setLoading(false);
+            });
+
+        return () => {
+            controller.abort();
+        };
     }, [token, navigate, t]);
 
-    if (loading) {
+    const displayError = !token ? t('join_list.invalid_link') : error;
+
+    if (token && loading) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800">
                 <div className="text-center">
@@ -49,7 +61,7 @@ const JoinList = () => {
     return (
         <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800">
             <div className="max-w-md w-full mx-auto p-6">
-                <Alert variant="error">{error}</Alert>
+                <Alert variant="error">{displayError}</Alert>
                 <div className="text-center mt-4">
                     <Button
                         variant="primary"

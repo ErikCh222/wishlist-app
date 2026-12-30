@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import Drawer from './Drawer';
 import { Button, Input, Alert } from './ui';
 import { getErrorMessage } from '../utils/errorUtils';
+import { buildGoogleAuthUrl, getGoogleRedirectUri } from '../utils/oauth';
 
 const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
     const { t } = useTranslation();
@@ -12,21 +13,16 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
-    // Google OAuth configuration
     const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-    const GOOGLE_REDIRECT_URI = `${window.location.origin}/auth/google/callback`;
 
-    // Login State
     const [loginData, setLoginData] = useState({ email: '', password: '' });
-
-    // Signup State
     const [signupData, setSignupData] = useState({
         email: '',
         password: '',
         password2: '',
         first_name: '',
         last_name: '',
-        date_of_birth: ''
+        date_of_birth: '',
     });
 
     useEffect(() => {
@@ -39,7 +35,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
             password2: '',
             first_name: '',
             last_name: '',
-            date_of_birth: ''
+            date_of_birth: '',
         });
     }, [isOpen, initialMode]);
 
@@ -60,9 +56,9 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
             if (result.success) {
                 onClose();
             } else {
-                setError(t('modals.auth.errors.login_failed'));
+                setError(getErrorMessage(result.error, t, 'modals.auth.errors.login_failed'));
             }
-        } catch (err) {
+        } catch {
             setError(t('modals.auth.unexpected_error'));
         } finally {
             setLoading(false);
@@ -80,10 +76,9 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
 
         setLoading(true);
         try {
-            // Prepare payload - convert empty string date to null
             const payload = {
                 ...signupData,
-                date_of_birth: signupData.date_of_birth || null
+                date_of_birth: signupData.date_of_birth || null,
             };
             const result = await register(payload);
             if (result.success) {
@@ -91,37 +86,37 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
             } else {
                 setError(getErrorMessage(result.error, t));
             }
-        } catch (err) {
+        } catch {
             setError(t('modals.auth.unexpected_error'));
         } finally {
             setLoading(false);
         }
     };
 
-    const handleGoogleLogin = () => {
+    const handleGoogleLogin = async () => {
         if (!GOOGLE_CLIENT_ID) {
             setError(t('modals.auth.google_not_configured'));
             return;
         }
 
-        const googleAuthUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
-        googleAuthUrl.searchParams.set('client_id', GOOGLE_CLIENT_ID);
-        googleAuthUrl.searchParams.set('redirect_uri', GOOGLE_REDIRECT_URI);
-        googleAuthUrl.searchParams.set('response_type', 'code');
-        googleAuthUrl.searchParams.set('scope', 'profile email');
-        googleAuthUrl.searchParams.set('access_type', 'online');
-        googleAuthUrl.searchParams.set('prompt', 'select_account');
-
-        // Close modal and redirect to Google
-        onClose();
-        window.location.href = googleAuthUrl.toString();
+        try {
+            const googleAuthUrl = await buildGoogleAuthUrl({
+                clientId: GOOGLE_CLIENT_ID,
+                redirectUri: getGoogleRedirectUri(),
+                returnTo: `${window.location.pathname}${window.location.search}`,
+            });
+            onClose();
+            window.location.assign(googleAuthUrl);
+        } catch {
+            setError(t('modals.auth.google_error'));
+        }
     };
 
     return (
         <Drawer isOpen={isOpen} onClose={onClose}>
-            {/* Toggle Header */}
             <div className="flex border-b border-gray-200 dark:border-neutral-400 mb-6">
                 <button
+                    type="button"
                     className={`flex-1 pb-3 text-lg font-semibold transition-colors ${mode === 'login'
                         ? 'border-b-2 border-primary-600 text-primary-600'
                         : 'text-gray-500 dark:text-neutral-200 hover:text-gray-700 dark:hover:text-neutral-200'
@@ -134,6 +129,7 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
                     {t('modals.auth.login_tab')}
                 </button>
                 <button
+                    type="button"
                     className={`flex-1 pb-3 text-lg font-semibold transition-colors ${mode === 'signup'
                         ? 'border-b-2 border-primary-600 text-primary-600'
                         : 'text-gray-500 dark:text-neutral-200 hover:text-gray-700 dark:hover:text-neutral-200'
@@ -176,20 +172,19 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
                         </Button>
                     </div>
 
-                    {/* Divider */}
                     <div className="flex items-center gap-3 my-4">
                         <div className="flex-1 h-px bg-gray-200 dark:bg-neutral-600"></div>
                         <span className="text-sm text-gray-500 dark:text-neutral-400">{t('modals.auth.or_divider')}</span>
                         <div className="flex-1 h-px bg-gray-200 dark:bg-neutral-600"></div>
                     </div>
 
-                    {/* Google Sign-In Button */}
                     <button
                         type="button"
                         onClick={handleGoogleLogin}
+                        disabled={loading}
                         className="w-full flex items-center justify-center gap-3 px-4 py-2.5 border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-600 transition-colors"
                     >
-                        <svg className="w-5 h-5" viewBox="0 0 24 24">
+                        <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
                             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                             <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
                             <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
@@ -265,20 +260,19 @@ const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
                         </Button>
                     </div>
 
-                    {/* Divider */}
                     <div className="flex items-center gap-3 my-4">
                         <div className="flex-1 h-px bg-gray-200 dark:bg-neutral-600"></div>
                         <span className="text-sm text-gray-500 dark:text-neutral-400">{t('modals.auth.or_divider')}</span>
                         <div className="flex-1 h-px bg-gray-200 dark:bg-neutral-600"></div>
                     </div>
 
-                    {/* Google Sign-Up Button */}
                     <button
                         type="button"
                         onClick={handleGoogleLogin}
+                        disabled={loading}
                         className="w-full flex items-center justify-center gap-3 px-4 py-2.5 border border-gray-300 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-700 hover:bg-gray-50 dark:hover:bg-neutral-600 transition-colors"
                     >
-                        <svg className="w-5 h-5" viewBox="0 0 24 24">
+                        <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
                             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                             <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
                             <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />

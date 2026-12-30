@@ -1,26 +1,29 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import ErrorBoundary from './components/ErrorBoundary';
 import LandingPage from './pages/LandingPage';
 import Dashboard from './pages/Dashboard';
 import ListDetail from './pages/ListDetail';
 import Profile from './pages/Profile';
 import JoinList from './pages/JoinList';
 import GoogleCallback from './pages/GoogleCallback';
+import NotFound from './pages/NotFound';
 import FeedbackButton from './components/FeedbackButton';
 import Footer from './components/Footer';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 
 function AppRoutes() {
   const { loading } = useAuth();
+  const { t } = useTranslation();
 
-  // Show loading screen while checking authentication
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-primary-50 to-neutral-100 dark:from-neutral-900 dark:to-neutral-800 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-primary-500 mx-auto mb-4"></div>
-          <p className="text-neutral-600 dark:text-neutral-300">Loading...</p>
+          <p className="text-neutral-600 dark:text-neutral-300">{t('common.loading')}</p>
         </div>
       </div>
     );
@@ -39,6 +42,7 @@ function AppRoutes() {
           <Route path="/auth/google/callback" element={<GoogleCallback />} />
           <Route path="/login" element={<Navigate to="/dashboard" replace />} />
           <Route path="/signup" element={<Navigate to="/dashboard" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
       <Footer />
@@ -47,31 +51,15 @@ function AppRoutes() {
   );
 }
 
-
 function App() {
-  React.useEffect(() => {
-    // Keep alive ping every 30 seconds
-    const interval = setInterval(() => {
-      // Using a lightweight endpoint. The root API endpoint is usually safe.
-      // We use import('./services/api').then to avoid circular dependency issues if any,
-      // though direct import is likely fine. We'll stick to direct import at top level.
-      import('./services/api').then(({ default: api }) => {
-        api.get('/').catch(err => {
-          // Silently fail or debug log
-          console.debug('Keep alive ping failed:', err);
-        });
-      });
-    }, 30000);
-
-    return () => clearInterval(interval);
-  }, []);
-
   return (
-    <AuthProvider>
-      <Router>
-        <AppRoutes />
-      </Router>
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <Router>
+          <AppRoutes />
+        </Router>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }
 

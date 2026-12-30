@@ -1,57 +1,85 @@
 import axios from 'axios';
+import { clearAuthToken, getAuthToken } from '../utils/storage';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+const REQUEST_TIMEOUT_MS = 15000;
 
-// Create axios instance with default config
+export const AUTH_EXPIRED_EVENT = 'efli:auth-expired';
+
 const api = axios.create({
     baseURL: API_BASE_URL,
+    timeout: REQUEST_TIMEOUT_MS,
     headers: {
         'Content-Type': 'application/json',
     },
 });
 
-// Add auth token to requests if available
 api.interceptors.request.use(
     (config) => {
-        const token = localStorage.getItem('authToken');
-        if (token) {
-            config.headers.Authorization = `Token ${token}`;
+        if (!config.skipAuth) {
+            const token = getAuthToken();
+            if (token) {
+                config.headers.Authorization = `Token ${token}`;
+            }
         }
         return config;
     },
-    (error) => Promise.reject(error)
+    (error) => Promise.reject(error),
 );
 
-// Auth API
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error.response?.status === 401 && !error.config?.skipAuth) {
+            const hadToken = Boolean(error.config?.headers?.Authorization || getAuthToken());
+            if (hadToken) {
+                clearAuthToken();
+                if (typeof window !== 'undefined') {
+                    window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT));
+                }
+            }
+        }
+        return Promise.reject(error);
+    },
+);
+
+const buildShareParams = (shareToken) => (shareToken ? { share_token: shareToken } : undefined);
+
 export const authAPI = {
     login: async (email, password) => {
-        const response = await axios.post(`${API_BASE_URL}/auth/login/`, {
-            email,
-            password
-        });
+        const response = await api.post(
+            '/auth/login/',
+            { email, password },
+            { skipAuth: true },
+        );
         return response.data;
     },
 
     register: async (userData) => {
-        const response = await axios.post(`${API_BASE_URL}/auth/registration/`, {
-            email: userData.email,
-            password1: userData.password,
-            password2: userData.password,
-            first_name: userData.first_name,
-            last_name: userData.last_name,
-            date_of_birth: userData.date_of_birth,
-        });
+        const response = await api.post(
+            '/auth/registration/',
+            {
+                email: userData.email,
+                password1: userData.password,
+                password2: userData.password,
+                first_name: userData.first_name,
+                last_name: userData.last_name,
+                date_of_birth: userData.date_of_birth,
+            },
+            { skipAuth: true },
+        );
         return response.data;
     },
 
     logout: async () => {
         try {
-            await api.post('/auth/logout/');
-        } catch (err) {
-            console.error('Logout error:', err);
+            if (getAuthToken()) {
+                await api.post('/auth/logout/');
+            }
+        } catch {
+            // Clear local credentials even if server-side token revocation fails.
         } finally {
-            localStorage.removeItem('authToken');
-            localStorage.removeItem('user');
+            clearAuthToken();
         }
     },
 
@@ -60,43 +88,22 @@ export const authAPI = {
         return response.data;
     },
 
-    googleLogin: async (code, redirectUri) => {
-        const response = await axios.post(`${API_BASE_URL}/auth/google/`, {
+    googleLogin: async (code, redirectUri, codeVerifier) => {
+        const payload = {
             code,
             redirect_uri: redirectUri,
-        });
+        };
+        if (codeVerifier) {
+            payload.code_verifier = codeVerifier;
+        }
+        const response = await api.post('/auth/google/', payload, { skipAuth: true });
         return response.data;
     },
 };
 
-// Users API
 export const usersAPI = {
-    getUsers: async () => {
-        const response = await api.get('/users/');
-        return response.data;
-    },
-
-    getUser: async (id) => {
-        const response = await api.get(`/users/${id}/`);
-        return response.data;
-    },
-
-    followUser: async (id) => {
-        const response = await api.post(`/users/${id}/follow/`);
-        return response.data;
-    },
-    unfollowUser: async (id) => {
-        const response = await api.post(`/users/${id}/unfollow/`);
-        return response.data;
-    },
-
-    getFollowers: async (id) => {
-        const response = await api.get(`/users/${id}/followers/`);
-        return response.data;
-    },
-
-    getFollowing: async (id) => {
-        const response = await api.get(`/users/${id}/following/`);
+    getStats: async ({ signal } = {}) => {
+        const response = await api.get('/users/me/stats/', { signal });
         return response.data;
     },
 
@@ -108,34 +115,42 @@ export const usersAPI = {
     changePassword: async (oldPassword, newPassword) => {
         const response = await api.post('/users/change_password/', {
             old_password: oldPassword,
-            new_password: newPassword
+            new_password: newPassword,
         });
         return response.data;
     },
 
-    deleteAccount: async (password) => {
-        const response = await api.post('/users/delete_account/', { password });
+    deleteAccount: async (confirmation) => {
+        const payload =
+            typeof confirmation === 'string'
+                ? { password: confirmation }
+                : confirmation || {};
+        const response = await api.post('/users/delete_account/', payload);
         return response.data;
     },
 };
 
-// Core API
 export const coreAPI = {
     submitFeedback: async (feedbackData) => {
-        const response = await api.post(`/core/feedback/`, feedbackData);
+        const response = await api.post('/core/feedback/', feedbackData);
         return response.data;
     },
 };
 
-// Lists API
 export const listsAPI = {
-    getLists: async () => {
-        const response = await api.get('/lists/');
+    getLists: async ({ signal, scope } = {}) => {
+        const response = await api.get('/lists/', {
+            params: scope ? { scope } : undefined,
+            signal,
+        });
         return response.data;
     },
 
-    getList: async (id) => {
-        const response = await api.get(`/lists/${id}/`);
+    getList: async (id, { shareToken, signal } = {}) => {
+        const response = await api.get(`/lists/${id}/`, {
+            params: buildShareParams(shareToken),
+            signal,
+        });
         return response.data;
     },
 
@@ -168,8 +183,8 @@ export const listsAPI = {
         return response.data;
     },
 
-    joinViaLink: async (token) => {
-        const response = await api.post('/lists/join_via_link/', { token });
+    joinViaLink: async (token, { signal } = {}) => {
+        const response = await api.post('/lists/join_via_link/', { token }, { signal });
         return response.data;
     },
 
@@ -179,23 +194,7 @@ export const listsAPI = {
     },
 };
 
-// Items API
 export const itemsAPI = {
-    getItems: async () => {
-        const response = await api.get('/items/');
-        return response.data;
-    },
-
-    getItem: async (id) => {
-        const response = await api.get(`/items/${id}/`);
-        return response.data;
-    },
-
-    createItem: async (itemData) => {
-        const response = await api.post('/items/', itemData);
-        return response.data;
-    },
-
     updateItem: async (id, itemData) => {
         const response = await api.patch(`/items/${id}/`, itemData);
         return response.data;
@@ -205,13 +204,17 @@ export const itemsAPI = {
         await api.delete(`/items/${id}/`);
     },
 
-    takeItem: async (id) => {
-        const response = await api.post(`/items/${id}/take/`);
+    takeItem: async (id, { shareToken } = {}) => {
+        const response = await api.post(`/items/${id}/take/`, null, {
+            params: buildShareParams(shareToken),
+        });
         return response.data;
     },
 
-    untakeItem: async (id) => {
-        const response = await api.post(`/items/${id}/untake/`);
+    untakeItem: async (id, { shareToken } = {}) => {
+        const response = await api.post(`/items/${id}/untake/`, null, {
+            params: buildShareParams(shareToken),
+        });
         return response.data;
     },
 };

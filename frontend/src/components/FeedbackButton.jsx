@@ -41,6 +41,7 @@ const FeedbackButton = () => {
     return (
         <>
             <button
+                type="button"
                 onClick={() => setIsOpen(true)}
                 className={`fixed bottom-6 right-6 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 shadow-lg rounded-full px-4 py-3 flex items-center gap-2 hover:bg-neutral-50 dark:hover:bg-neutral-700 transition-all duration-300 hover:scale-105 z-40 border border-neutral-200 dark:border-neutral-400 font-medium ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-20 opacity-0 pointer-events-none'
                     }`}

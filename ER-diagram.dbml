@@ -1,138 +1,135 @@
-// Use DBML to define your database structure
+// efli (wishlist-app) — Entity-Relationship Schema (DBML)
+// Source of truth: backend/users/models.py, backend/lists/models.py, backend/core/models.py
+// Migrations applied: users 0004, lists 0006, core 0002 (PostgreSQL 16)
+// Note: physical table names follow each model's Meta.db_table setting
+// (users.User -> users, users.Follow -> follows, lists.List -> lists,
+//  lists.ListItem -> list_items, lists.ListCollaborator -> list_collaborators,
+//  core.Feedback -> core_feedback).
 // Docs: https://dbml.dbdiagram.io/docs
 
-Table follows {
-  following_user_id integer
-  followed_user_id integer
-  created_at timestamp
+Project efli {
+  database_type: 'PostgreSQL'
+  Note: 'Collaborative wishlist platform with atomic item reservations, role-based access control, and token-gated share links.'
+}
+
+Enum visibility_choice {
+  public
+  friends
+  private
+}
+
+Enum collaborator_role {
+  owner
+  editor
+  viewer
+}
+
+Enum feedback_type_choice {
+  bug
+  feature
+  general
 }
 
 Table users {
-  id uuid [primary key, default: 'gen_random_uuid()']
-  first_name varchar
-  last_name varchar
-  email varchar [unique]
-  date_of_birth date
-  profile_visibilty varchar
-  is_active boolean
-  created_at timestamp [default: `now()`]
+  id uuid [pk, note: 'UUIDv4 primary key (users.User, extends AbstractUser)']
+  password varchar(128) [not null]
+  last_login timestamptz [null]
+  is_superuser boolean [not null, default: false]
+  username varchar(150) [null, note: 'Optional display handle; email is USERNAME_FIELD']
+  first_name varchar(150) [not null, default: '']
+  last_name varchar(150) [not null, default: '']
+  email varchar(254) [not null, unique, note: 'Login identifier; stored normalized lowercase']
+  is_staff boolean [not null, default: false]
+  is_active boolean [not null, default: true]
+  date_joined timestamptz [not null]
+  date_of_birth date [null]
+  profile_visibility visibility_choice [not null, default: 'public', note: 'varchar(20)']
+  created_at timestamptz [not null, note: 'auto_now_add']
+
+  Note: 'Django model: users.User (Meta.db_table = "users"). Supports email/password and Google OAuth 2.0 accounts.'
 }
 
-
-
-Table lists {
-  id integer [primary key, increment]
-  title varchar
-  description text [note: 'Content of the post']
-  created_by integer [ref: > users.id]
-  visibility varchar
-  item_taken_visibility boolean
-  created_at timestamp [default: `now()`]
-}
-
-
-
-Table list_collaborators {
-  list_id integer [ref: > lists.id]
-  user_id integer [ref: > users.id]
-  role varchar(50) [note: 'owner, editor, viewer']
-  added_at timestamp [default: `now()`]
-
-  indexes {
-    (list_id, user_id) [unique]
-  }
-
-  Note: "Junction table for many-to-many relationship between users and lists."
-}
-
-
-Ref: users.id < follows.following_user_id
-
-Ref: users.id < follows.followed_user_id
-
-
-Table auth_methods {
-  id uuid [pk, default: 'gen_random_uuid()']
-  user_id uuid [not null, ref: > users.id]
-  provider varchar(50) [not null, note: 'e.g., local, google, microsoft, github, saml']
-  provider_user_id varchar(255) [not null]
-  created_at timestamp [default: 'now()']
+Table follows {
+  id bigint [pk, increment]
+  following_user_id uuid [not null, ref: > users.id, note: 'ON DELETE CASCADE; user initiating the follow']
+  followed_user_id uuid [not null, ref: > users.id, note: 'ON DELETE CASCADE; user being followed']
+  created_at timestamptz [not null, note: 'auto_now_add']
 
   Indexes {
-    (provider, provider_user_id) [unique]
-    (user_id)
+    (following_user_id, followed_user_id) [unique, name: 'unique_user_follow']
+    following_user_id [note: 'Django FK index']
+    followed_user_id [note: 'Django FK index']
   }
+
+  Note: 'Django model: users.Follow (Meta.db_table = "follows"). CheckConstraint prevent_self_follow: following_user_id <> followed_user_id.'
 }
 
-Table auth_local {
-  method_id uuid [pk, ref: > auth_methods.id]
-  password_hash varchar(255) [not null]
-  password_salt varchar(255)
-}
+Table lists {
+  id bigint [pk, increment]
+  title varchar(255) [not null]
+  description text [not null, default: '']
+  created_by_id uuid [not null, ref: > users.id, note: 'List owner; ON DELETE CASCADE']
+  visibility visibility_choice [not null, default: 'private', note: 'varchar(20); public requires owner profile_visibility = public']
+  item_taken_visibility boolean [not null, default: true, note: 'false enables surprise mode (hides reservations from owner and non-reservers)']
+  share_token uuid [null, unique, note: 'Secret token for /join/<uuid>; rotated via POST /api/lists/{id}/rotate_share_token/']
+  share_link_enabled boolean [not null, default: false]
+  created_at timestamptz [not null, note: 'auto_now_add']
 
-Table auth_oauth {
-  method_id uuid [pk, ref: > auth_methods.id]
-  access_token text [note: 'Encrypted if stored']
-  refresh_token text [note: 'Encrypted if stored']
-  expires_at timestamp
-  scopes text
-}
+  Indexes {
+    created_at [name: 'lists_created_223981_idx']
+    created_by_id [note: 'Django FK index']
+  }
 
-Table user_sessions {
-  id uuid [pk, default: 'gen_random_uuid()']
-  user_id uuid [not null, ref: > users.id]
-  session_token varchar(255) [unique, not null]
-  expires_at timestamp
-  ip_address varchar(50)
-  user_agent varchar(255)
-  created_at timestamp [default: 'now()']
+  Note: 'Django model: lists.List (Meta.db_table = "lists", ordering = ["-created_at"]).'
 }
-
 
 Table list_items {
-  id integer [pk, increment]
-  list_id integer [ref: > lists.id]
-  content text
-  is_completed boolean [default: false]
-  position integer
-  created_by integer [ref: > users.id]
-  taken_by integer [ref: > users.id]
-  created_at timestamp [default: `now()`]
-  last_modified timestamp
+  id bigint [pk, increment]
+  list_id bigint [not null, ref: > lists.id, note: 'ON DELETE CASCADE']
+  content text [not null]
+  link varchar(2000) [null, note: 'Optional http/https product or reference URL (URLField)']
+  is_completed boolean [not null, default: false]
+  position integer [not null, default: 0, note: 'Zero-based sort index updated atomically via reorder_items']
+  created_by_id uuid [not null, ref: > users.id, note: 'ON DELETE CASCADE']
+  taken_by_id uuid [null, ref: > users.id, note: 'Reserver; ON DELETE SET NULL']
+  created_at timestamptz [not null, note: 'auto_now_add']
+  last_modified timestamptz [not null, note: 'auto_now']
 
-  indexes {
-    list_id
+  Indexes {
+    list_id [note: 'Django FK index']
+    created_by_id [note: 'Django FK index']
+    taken_by_id [note: 'Django FK index']
   }
 
-  Note: "Active items belonging to lists."
+  Note: 'Django model: lists.ListItem (Meta.db_table = "list_items", ordering = ["position", "created_at"]). Reservations lock rows via SELECT ... FOR UPDATE.'
 }
 
+Table list_collaborators {
+  id bigint [pk, increment]
+  list_id bigint [not null, ref: > lists.id, note: 'ON DELETE CASCADE']
+  user_id uuid [not null, ref: > users.id, note: 'ON DELETE CASCADE']
+  role collaborator_role [not null, default: 'viewer', note: 'varchar(50): owner | editor | viewer']
+  added_at timestamptz [not null, note: 'auto_now_add']
 
-Table archived_lists {
-  id integer [pk]
-  original_list_id integer [ref: > lists.id, note: "Original ID before archiving"]
-  title varchar(255)
-  description text
-  created_by integer [ref: > users.id]
-  created_at timestamp
-  deleted_at timestamp [default: `now()`]
-  deleted_by integer [ref: > users.id, note: "Who deleted the list"]
+  Indexes {
+    (list_id, user_id) [unique, name: 'unique_list_collaborator']
+    list_id [note: 'Django FK index']
+    user_id [note: 'Django FK index']
+  }
 
-  Note: "Stores deleted lists for analytics and recovery."
+  Note: 'Django model: lists.ListCollaborator (Meta.db_table = "list_collaborators").'
 }
 
-Table archived_list_items {
-  id integer [pk]
-  original_item_id integer [ref: > list_items.id, note: "Original ID before archiving"]
-  list_id integer [ref: > archived_lists.id]
-  content text
-  is_completed boolean
-  position integer
-  created_by integer [ref: > users.id]
-  taken_by integer [ref: > users.id]
-  created_at timestamp
-  last_modified timestamp
-  deleted_at timestamp [default: `now()`]
+Table core_feedback {
+  id bigint [pk, increment]
+  user_id uuid [null, ref: > users.id, note: 'ON DELETE SET NULL']
+  message text [not null]
+  feedback_type feedback_type_choice [not null, default: 'general', note: 'varchar(20): bug | feature | general']
+  created_at timestamptz [not null, note: 'auto_now_add']
 
-  Note: "Stores deleted list items for analytics."
+  Indexes {
+    user_id [note: 'Django FK index']
+  }
+
+  Note: 'Django model: core.Feedback (default table "core_feedback", ordering = ["-created_at"]).'
 }

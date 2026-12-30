@@ -1,0 +1,276 @@
+{
+    "landing": {
+        "title": "Efektivní seznamy",
+        "subtitle": "Dostáváte zbytečné dárky? Na chatu donese každý to samé? V obchodě pořád něco zapomenete? Vytvořte si seznam a sdílejte ho – méně chaosu, více pohody.",
+        "description": "Vytvářej seznamy, ať už na každodenní nákup, seznam přání na narozeniny, Vánoce nebo na plánování akce s přáteli.",
+        "cta": "VYTVOŘIT SEZNAM",
+        "howItWorks": {
+            "title": "Jak to funguje",
+            "step1": {
+                "title": "Vytvoř seznam",
+                "description": "Zaregistruj se a vytvoř seznam pro jakoukoliv příležitost za pár sekund."
+            },
+            "step2": {
+                "title": "Přidej položky",
+                "description": "Vlož odkazy z jakéhokoliv obchodu a uspořádej svá přání."
+            },
+            "step3": {
+                "title": "Sdílej a přijímej",
+                "description": "Pošli seznam přátelům, oni si rezervují položky, takže nedostaneš to samé."
+            }
+        },
+        "instagram": {
+            "title": "Přidej se k naší komunitě na Instagramu",
+            "description": "Podívej se, jak ostatní používají efli pro organizaci dárků. Tipy, triky a inspirace na tebe čekají.",
+            "cta": "Sledovat @efli.sk"
+        },
+        "footer": {
+            "text": "Už máš účet?",
+            "signin": "Přihlásit se"
+        }
+    },
+    "dashboard": {
+        "loading": "Načítám tvoje seznamy...",
+        "title": "Seznamy",
+        "create_button": "Vytvořit nový seznam",
+        "my_lists": "Moje seznamy",
+        "empty_my_lists": "Zatím jsi nevytvořil žádné seznamy.",
+        "shared_lists": "Sdílené se mnou",
+        "empty_shared_lists": "Nebyly s tebou sdíleny žádné seznamy.",
+        "featured_lists": "Ukázkové seznamy",
+        "items": "položky",
+        "empty_featured": "Žádné seznamy nejsou k dispozici.",
+        "no_description": "Žádný popis",
+        "preview": {
+            "birthday_title": "🎂 Narozeninový seznam",
+            "birthday_desc": "Věci, které by mě potěšily k narozeninám",
+            "christmas_title": "🎄 Vánoční přání",
+            "christmas_desc": "Nápady na vánoční dárky pro rodinu",
+            "groceries_title": "🛒 Nákupní seznam",
+            "groceries_desc": "Týdenní nákup potravin",
+            "gadgets_title": "⚡ Vysněná technika",
+            "gadgets_desc": "Vychytávky, které jednou chci mít"
+        }
+    },
+    "list_detail": {
+        "back_to_dashboard": "Zpět na seznamy",
+        "edit": "Upravit",
+        "share": "Sdílet",
+        "delete": "Smazat",
+        "reorder": "Přetáhni pro změnu pořadí",
+        "items_count": "položky",
+        "add_item": "Přidat položku",
+        "add_first_item": "Přidej svou první položku",
+        "no_items_title": "Zatím nemáš žádné položky",
+        "no_items_desc": "Přidej svou první položku do tohoto seznamu!",
+        "taken_by": "Rezervoval",
+        "untake": "Zrušit rezervaci",
+        "take": "Rezervovat",
+        "take_hint": "Rezervuj, aby ostatní věděli.",
+        "release_item": "Uvolnit tuto položku",
+        "delete_item_confirm_title": "Smazat položku",
+        "delete_item_confirm_msg": "Opravdu chceš smazat tuto položku?",
+        "delete_list_confirm_title": "Smazat seznam",
+        "delete_list_confirm_msg": "Opravdu chceš smazat tento seznam? Tato akce je nevratná.",
+        "list_not_found": "Seznam nebyl nalezen",
+        "errors": {
+            "load_failed": "Nepodařilo se načíst detaily seznamu",
+            "update_item_failed": "Nepodařilo se aktualizovat položku",
+            "delete_item_failed": "Nepodařilo se smazat položku",
+            "update_list_failed": "Nepodařilo se aktualizovat detaily seznamu",
+            "take_item_failed": "Nepodařilo se rezervovat položku",
+            "untake_item_failed": "Nepodařilo se zrušit rezervaci",
+            "delete_list_failed": "Nepodařilo se smazat seznam",
+            "add_item_failed": "Nepodařilo se přidat položku"
+        }
+    },
+    "profile": {
+        "title": "Profil",
+        "stats": {
+            "created": "Vytvořené seznamy",
+            "taken": "Rezervované položky",
+            "collaborations": "Sdílené se mnou"
+        },
+        "personal_info": "Osobní údaje",
+        "email": "Email",
+        "first_name": "Jméno",
+        "last_name": "Příjmení",
+        "date_of_birth": "Datum narození",
+        "date_of_birth_hint": "Používá se pro připomenutí narozenin",
+        "member_since": "Členem od:",
+        "save_changes": "Uložit změny",
+        "save_success": "Profil úspěšně aktualizován",
+        "saving": "Ukládám...",
+        "change_password": "Změnit heslo",
+        "current_password": "Aktuální heslo",
+        "new_password": "Nové heslo (min. 8 znaků)",
+        "confirm_password": "Potvrdit nové heslo",
+        "danger_zone": "Nebezpečná zóna",
+        "delete_account": "Smazat účet",
+        "delete_account_warning": "Po smazání se už účet nedá obnovit. Potvrď, že chceš pokračovat v tomto kroku.",
+        "delete_account_confirm_msg": "Tato akce je nenávratná. Všechny tvé seznamy a údaje budou trvale smazány.",
+        "logout": "Odhlásit se"
+    },
+    "modals": {
+        "add_item": {
+            "title": "Přidat novou položku",
+            "content_label": "Popis položky",
+            "content_placeholder": "např. Bezdrátová sluchátka",
+            "link_label": "Odkaz (volitelné)",
+            "link_placeholder": "https://priklad.cz/produkt",
+            "link_help": "Přidej platný http:// nebo https:// odkaz na stránku produktu.",
+            "submit": "Přidat položku",
+            "errors": {
+                "content_required": "Popis položky je povinný",
+                "invalid_link": "Zadej platnou http:// nebo https:// adresu"
+            }
+        },
+        "create_list": {
+            "title": "Vytvořit nový seznam",
+            "title_label": "Název",
+            "title_placeholder": "např. Narozeninový seznam",
+            "desc_label": "Popis",
+            "desc_placeholder": "Volitelný popis...",
+            "submit": "Vytvořit seznam",
+            "submitting": "Vytvářím...",
+            "errors": {
+                "title_required": "Název seznamu je povinný",
+                "create_failed": "Nepodařilo se vytvořit seznam"
+            }
+        },
+        "share_list": {
+            "title": "Sdílet seznam",
+            "share_link_section": "Sdílet přes odkaz",
+            "share_link_desc": "Povolit komukoliv s odkazem zobrazit tento seznam",
+            "copy": "Kopírovat",
+            "collaborators_section": "Sdílet s",
+            "collaborators_desc": "Osoby s přístupem k seznamu",
+            "add_placeholder": "Zadej email",
+            "add_button": "Přidat",
+            "no_collaborators": "Tento seznam zatím není sdílený se žádnými osobami.",
+            "remove": "Odstranit",
+            "success_collaborator_add": "Osoba byla úspěšně přidána",
+            "error_collaborator_add": "Nepodařilo se přidat tuto osobu",
+            "confirm_remove_collaborator": "Opravdu chceš odebrat tuto osobu?",
+            "success_collaborator_remove": "Osoba byla úspěšně odebrána",
+            "error_collaborator_remove": "Nepodařilo se odebrat tuto osobu",
+            "success_link_copied": "Odkaz zkopírován do schránky!",
+            "error_link_copy": "Odkaz se nepodařilo automaticky zkopírovat. Zkopíruj jej prosím ručně.",
+            "success_share_link_enabled": "Sdílení odkazem povoleno",
+            "success_share_link_disabled": "Sdílení odkazem zakázáno",
+            "error_share_link": "Nepodařilo se aktualizovat nastavení sdílení",
+            "errors": {
+                "user_not_found": "Uživatel nebyl nalezen",
+                "self_collaborator": "Nemůžeš přidat sám sebe jako spolupracovníka",
+                "already_collaborator": "Uživatel již je spolupracovníkem",
+                "invalid_role": "Neplatná role"
+            }
+        },
+        "common": {
+            "cancel": "Zrušit",
+            "save": "Uložit",
+            "delete": "Smazat",
+            "public": "Veřejný",
+            "friends": "Jen přátelé",
+            "private": "Soukromý",
+            "viewer": "Divák",
+            "editor": "Editor"
+        },
+        "auth": {
+            "login_tab": "Přihlášení",
+            "signup_tab": "Registrace",
+            "email_label": "Email",
+            "email_placeholder": "Zadej svůj email",
+            "password_label": "Heslo",
+            "password_placeholder": "Zadej své heslo",
+            "login_button": "Přihlásit se",
+            "logging_in": "Přihlašuji...",
+            "first_name_label": "Jméno",
+            "first_name_placeholder": "Jan",
+            "last_name_label": "Příjmení",
+            "last_name_placeholder": "Novák",
+            "create_password_placeholder": "Vytvoř silné heslo (min. 8 znaků)",
+            "confirm_password_label": "Potvrzení hesla",
+            "confirm_password_placeholder": "Znovu zadej heslo",
+            "signup_button": "Vytvořit účet",
+            "signing_up": "Vytvářím účet...",
+            "passwords_mismatch": "Hesla se neshodují",
+            "unexpected_error": "Vyskytla se neočekávaná chyba",
+            "signup_failed": "Registrace selhala. Zkus to prosím znovu.",
+            "errors": {
+                "email_required": "Email je povinný",
+                "email_invalid": "Neplatný formát emailu",
+                "email_in_use": "Tento email se již používá",
+                "password_required": "Heslo je povinné",
+                "password_too_short": "Heslo je příliš krátké (min. 8 znaků)",
+                "password_too_common": "Heslo je příliš jednoduché",
+                "password_too_similar": "Heslo je příliš podobné osobním údajům",
+                "password_entirely_numeric": "Heslo nemůže obsahovat pouze číslice",
+                "generic": "Vyskytla se neočekávaná chyba",
+                "login_failed": "Neplatný email nebo heslo"
+            },
+            "or_divider": "nebo",
+            "google_signin": "Přihlásit se přes Google",
+            "google_signup": "Registrovat se přes Google",
+            "google_not_configured": "Přihlášení přes Google není nakonfigurováno",
+            "google_cancelled": "Přihlášení přes Google bylo zrušeno",
+            "google_error": "Nepodařilo se přihlásit přes Google",
+            "google_processing": "Přihlašuji přes Google...",
+            "google_failed": "Přihlášení selhalo"
+        }
+    },
+    "common": {
+        "back_to_home": "Zpět na domovskou stránku",
+        "close": "Zavřít",
+        "loading": "Načítám...",
+        "toggle_dark_mode": "Přepnout tmavý režim",
+        "select_language": "Změnit jazyk",
+        "add_emoji": "Přidat emoji"
+    },
+    "not_found": {
+        "title": "Stránka nenalezena",
+        "description": "Stránka, kterou hledáš, neexistuje nebo byla přesunuta."
+    },
+    "error_boundary": {
+        "title": "Něco se pokazilo",
+        "description": "Při vykreslování této stránky došlo k neočekávané chybě.",
+        "reload": "Obnovit stránku"
+    },
+    "join_list": {
+        "joining": "Připojuji se k seznamu...",
+        "go_dashboard": "Přejít na seznamy",
+        "invalid_link": "Neplatný nebo expirovaný odkaz"
+    },
+    "feedback": {
+        "button": "Zpětná vazba",
+        "title": "Odeslat zpětnou vazbu",
+        "success_title": "Děkujeme!",
+        "success_desc": "Tvoje zpětná vazba nám pomáhá se zlepšovat.",
+        "type_label": "Typ zpětné vazby",
+        "types": {
+            "general": "Obecná zpětná vazba",
+            "bug": "Nahlášení chyby",
+            "feature": "Žádost o funkci"
+        },
+        "message_label": "Zpráva",
+        "message_placeholder": "Řekni nám, co si myslíš...",
+        "cancel": "Zrušit",
+        "submit": "Odeslat zpětnou vazbu",
+        "submitting": "Odesílám...",
+        "error": "Nepodařilo se odeslat zpětnou vazbu. Zkus to prosím znovu."
+    },
+    "footer": {
+        "contact": "Kontakt",
+        "privacy_policy": "Ochrana soukromí"
+    },
+    "privacy": {
+        "title": "Ochrana osobních údajů",
+        "data_collection_title": "Jaké údaje sbíráme?",
+        "data_collection_text": "Sbíráme jen údaje potřebné na funkčnost aplikace, jako je emailová adresa a tebou vytvořené seznamy.",
+        "usage_title": "Jak údaje používáme?",
+        "usage_text": "Údaje používáme výlučně k poskytování služby sdílení seznamů a vylepšování aplikace. Žádné údaje neprodáváme třetím stranám.",
+        "contact_title": "Kontakt",
+        "contact_text": "V případě dotazů nás můžeš kontaktovat na",
+        "disclaimer": "Tento projekt je provozován jako soukromá iniciativa a zatím není komerční službou."
+    }
+}

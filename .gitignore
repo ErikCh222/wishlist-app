@@ -1,29 +1,57 @@
-# Python
-*.py[cod]
-__pycache__/
-venv/
-env/
-
-# Node
-node_modules/
-
-# Environment
+# Environment variables
 .env
+.env.*
+!.env.example
 
-# IDE
-.vscode/
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+venv/
+.venv/
+env/
+ENV/
+Lib/
+Scripts/
+pyvenv.cfg
+
+# Databases
+*.sqlite3
+*.sqlite3-journal
+
+# Node & Frontend build artifacts
+node_modules/
+dist/
+dist-ssr/
+build/
+
+# Django static/media & debug logs
+staticfiles/
+media/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+migration_error.txt
+error_log.txt
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDEs & Editors
+.vscode/*
+!.vscode/extensions.json
 .idea/
 *.swp
 *.swo
 *~
 
-# OS
+# OS metadata
 .DS_Store
 Thumbs.db
-
-# Logs
-*.log
-
-# Build
-dist/
-build/
