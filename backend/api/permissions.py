@@ -53,6 +53,9 @@ def get_user_list_role(list_obj, user):
     if list_obj.created_by_id == user.id:
         return 'owner'
 
+    if hasattr(list_obj, '_user_role'):
+        return list_obj._user_role
+
     prefetched = getattr(list_obj, '_prefetched_objects_cache', {})
     if 'collaborators' in prefetched:
         for collab in prefetched['collaborators']:

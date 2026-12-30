@@ -138,8 +138,11 @@ export const coreAPI = {
 };
 
 export const listsAPI = {
-    getLists: async ({ signal } = {}) => {
-        const response = await api.get('/lists/', { signal });
+    getLists: async ({ signal, scope } = {}) => {
+        const response = await api.get('/lists/', {
+            params: scope ? { scope } : undefined,
+            signal,
+        });
         return response.data;
     },
 

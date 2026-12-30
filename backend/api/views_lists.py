@@ -50,18 +50,23 @@ class ListViewSet(viewsets.ModelViewSet):
             queryset = queryset.annotate(items_count=models.Count('items'))
             if user.is_authenticated:
                 queryset = queryset.annotate(
-                    is_shared=models.Exists(
+                    _user_role=models.Subquery(
                         ListCollaborator.objects.filter(
                             list_id=models.OuterRef('id'),
                             user=user,
-                        )
-                    )
+                        ).values('role')[:1]
+                    ),
                 )
-        elif self.action in ('retrieve', 'update', 'partial_update'):
+        elif self.action in ('retrieve', 'update', 'partial_update', 'rotate_share_token'):
             queryset = self._with_detail_prefetches(queryset)
 
         if user.is_authenticated:
             collaborated_lists = ListCollaborator.objects.filter(user=user).values('list_id')
+            if self.action == 'list' and self.request.query_params.get('scope') == 'mine':
+                return queryset.filter(
+                    models.Q(created_by=user)
+                    | models.Q(id__in=collaborated_lists)
+                )
             return queryset.filter(
                 models.Q(visibility='public')
                 | models.Q(created_by=user)
@@ -127,7 +132,10 @@ class ListViewSet(viewsets.ModelViewSet):
         save_kwargs = {'created_by': self.request.user}
         if serializer.validated_data.get('share_link_enabled'):
             save_kwargs['share_token'] = uuid.uuid4()
-        serializer.save(**save_kwargs)
+        instance = serializer.save(**save_kwargs)
+        # Newly created lists have no items or collaborators; avoid 3 redundant SELECTs.
+        instance._prefetched_objects_cache = {'items': [], 'collaborators': []}
+        instance.items_count = 0
 
     def perform_update(self, serializer):
         if 'visibility' in serializer.validated_data:
@@ -177,7 +185,7 @@ class ListViewSet(viewsets.ModelViewSet):
             )
 
         try:
-            list_obj = self._with_detail_prefetches(List.objects.all()).get(
+            list_obj = List.objects.only('id', 'created_by_id').get(
                 share_token=token,
                 share_link_enabled=True,
             )
@@ -189,14 +197,13 @@ class ListViewSet(viewsets.ModelViewSet):
 
         if request.user.is_authenticated and list_obj.created_by_id != request.user.id:
             with transaction.atomic():
-                _, created = ListCollaborator.objects.get_or_create(
+                ListCollaborator.objects.get_or_create(
                     list=list_obj,
                     user=request.user,
                     defaults={'role': 'viewer'},
                 )
-            if created:
-                list_obj = self._with_detail_prefetches(List.objects.all()).get(pk=list_obj.pk)
 
+        list_obj = self._with_detail_prefetches(List.objects.all()).get(pk=list_obj.pk)
         serializer = self.get_serializer(list_obj)
         return Response(serializer.data)
 
@@ -488,7 +495,7 @@ class ListItemViewSet(viewsets.ModelViewSet):
         with transaction.atomic():
             try:
                 item = (
-                    ListItem.objects.select_for_update()
+                    ListItem.objects.select_for_update(of=('self',))
                     .select_related('list', 'list__created_by', 'created_by', 'taken_by')
                     .get(pk=item_pk)
                 )
@@ -522,7 +529,7 @@ class ListItemViewSet(viewsets.ModelViewSet):
         with transaction.atomic():
             try:
                 item = (
-                    ListItem.objects.select_for_update()
+                    ListItem.objects.select_for_update(of=('self',))
                     .select_related('list', 'list__created_by', 'created_by', 'taken_by')
                     .get(pk=item_pk)
                 )

@@ -56,13 +56,19 @@ const translateGeneralError = (message, t) => {
     return message;
 };
 
+const isHtmlErrorResponse = (value) =>
+    /^\s*<!doctype\s+html/i.test(value) ||
+    /^\s*<html[\s>]/i.test(value) ||
+    /<body[\s>]/i.test(value);
+
 export const getErrorMessage = (errorData, t, fallbackKey = 'modals.auth.errors.generic') => {
     const fallback = typeof t === 'function' ? t(fallbackKey) : 'An error occurred';
     if (!errorData) return fallback;
 
     if (typeof errorData === 'string') {
         const trimmed = errorData.trim();
-        return trimmed ? translateGeneralError(trimmed, t) : fallback;
+        if (!trimmed || isHtmlErrorResponse(trimmed)) return fallback;
+        return translateGeneralError(trimmed, t);
     }
 
     if (Array.isArray(errorData)) {

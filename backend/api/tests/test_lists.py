@@ -34,11 +34,71 @@ class ListTests(APITestCase):
             'description': 'Birthday ideas',
             'visibility': 'public',
         }
-        response = self.client.post(self.list_url, data)
+        with self.assertNumQueries(1):
+            response = self.client.post(self.list_url, data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data['items'], [])
+        self.assertEqual(response.data['items_count'], 0)
+        self.assertEqual(response.data['collaborators'], [])
         created = List.objects.get()
         self.assertEqual(created.created_by, self.user1)
         self.assertEqual(created.description, 'Birthday ideas')
+
+    def test_list_endpoint_avoids_n_plus_one_and_respects_scope_mine(self):
+        owned = List.objects.create(
+            title='Owned',
+            created_by=self.user1,
+            visibility='private',
+            share_link_enabled=True,
+            share_token=uuid.uuid4(),
+        )
+        shared_editor = List.objects.create(
+            title='Shared Editor',
+            created_by=self.user2,
+            visibility='private',
+            share_link_enabled=True,
+            share_token=uuid.uuid4(),
+        )
+        ListCollaborator.objects.create(list=shared_editor, user=self.user1, role='editor')
+
+        shared_viewer = List.objects.create(
+            title='Shared Viewer',
+            created_by=self.user2,
+            visibility='private',
+            share_link_enabled=True,
+            share_token=uuid.uuid4(),
+        )
+        ListCollaborator.objects.create(list=shared_viewer, user=self.user1, role='viewer')
+
+        other_public = List.objects.create(
+            title='Stranger Public',
+            created_by=self.user2,
+            visibility='public',
+            share_link_enabled=True,
+            share_token=uuid.uuid4(),
+        )
+
+        # Single query regardless of number of non-owned lists (no N+1 on list_collaborators).
+        with self.assertNumQueries(1):
+            resp = self.client.get(self.list_url)
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        by_id = {item['id']: item for item in resp.data}
+        self.assertEqual(set(by_id.keys()), {owned.id, shared_editor.id, shared_viewer.id, other_public.id})
+        self.assertIn('share_token', by_id[owned.id])
+        self.assertIn('share_token', by_id[shared_editor.id])
+        self.assertNotIn('share_token', by_id[shared_viewer.id])
+        self.assertNotIn('share_token', by_id[other_public.id])
+        self.assertFalse(by_id[owned.id]['is_shared'])
+        self.assertTrue(by_id[shared_editor.id]['is_shared'])
+        self.assertTrue(by_id[shared_viewer.id]['is_shared'])
+        self.assertFalse(by_id[other_public.id]['is_shared'])
+
+        # scope=mine excludes strangers' public lists.
+        with self.assertNumQueries(1):
+            mine_resp = self.client.get(f'{self.list_url}?scope=mine')
+        self.assertEqual(mine_resp.status_code, status.HTTP_200_OK)
+        mine_ids = {item['id'] for item in mine_resp.data}
+        self.assertEqual(mine_ids, {owned.id, shared_editor.id, shared_viewer.id})
 
     def test_create_list_description_max_length_validation(self):
         response = self.client.post(

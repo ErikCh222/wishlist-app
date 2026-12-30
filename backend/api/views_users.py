@@ -157,8 +157,13 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
             partial=True,
         )
         serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(UserSerializer(request.user, context=self.get_serializer_context()).data)
+        with transaction.atomic():
+            user = serializer.save()
+            if user.profile_visibility != 'public':
+                List.objects.filter(created_by=user, visibility='public').update(
+                    visibility='private',
+                )
+        return Response(UserSerializer(user, context=self.get_serializer_context()).data)
 
     @action(detail=False, methods=['post'], permission_classes=[permissions.IsAuthenticated])
     def change_password(self, request):
@@ -268,6 +273,15 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
             Token.objects.filter(user=user).delete()
             SocialAccount.objects.filter(user=user).delete()
             EmailAddress.objects.filter(user=user).delete()
+            ListItem.objects.filter(taken_by=user).update(taken_by=None)
+            List.objects.filter(created_by=user).update(
+                visibility='private',
+                share_link_enabled=False,
+                share_token=None,
+            )
+            Follow.objects.filter(
+                models.Q(following_user=user) | models.Q(followed_user=user)
+            ).delete()
 
             user.is_active = False
             user.email = f'deleted_{user.id}@deleted.invalid'

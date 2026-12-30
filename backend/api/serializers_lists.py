@@ -105,7 +105,7 @@ class ListSummarySerializer(_ShareTokenPrivacyMixin, serializers.ModelSerializer
     description = serializers.CharField(required=False, allow_blank=True, max_length=2000)
     created_by = PublicUserSerializer(read_only=True)
     items_count = serializers.IntegerField(read_only=True)
-    is_shared = serializers.BooleanField(read_only=True, default=False)
+    is_shared = serializers.SerializerMethodField()
 
     class Meta:
         model = List
@@ -123,6 +123,9 @@ class ListSummarySerializer(_ShareTokenPrivacyMixin, serializers.ModelSerializer
             'is_shared',
         )
         read_only_fields = ('id', 'created_at', 'share_token')
+
+    def get_is_shared(self, obj) -> bool:
+        return getattr(obj, '_user_role', None) is not None
 
 
 class ListSerializer(_ShareTokenPrivacyMixin, serializers.ModelSerializer):

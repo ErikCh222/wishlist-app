@@ -45,6 +45,7 @@ class List(models.Model):
         ordering = ['-created_at']
         indexes = [
             models.Index(fields=['created_at']),
+            models.Index(fields=['visibility']),
         ]
 
     def __str__(self):
@@ -92,6 +93,9 @@ class ListItem(models.Model):
         verbose_name = 'List Item'
         verbose_name_plural = 'List Items'
         ordering = ['position', 'created_at']
+        indexes = [
+            models.Index(fields=['list', 'position', 'created_at']),
+        ]
 
     def __str__(self):
         return f'{self.list.title} - {self.content[:50]}'

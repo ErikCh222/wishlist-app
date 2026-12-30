@@ -139,6 +139,27 @@ class UserTests(APITestCase):
         self.assertTrue(login_success)
 
     def test_delete_account(self):
+        from lists.models import List, ListItem
+
+        own_list = List.objects.create(
+            title='Public List',
+            created_by=self.user1,
+            visibility='public',
+            share_link_enabled=True,
+        )
+        other_list = List.objects.create(
+            title='Friend List',
+            created_by=self.user2,
+            visibility='public',
+        )
+        reserved_item = ListItem.objects.create(
+            list=other_list,
+            content='Gift',
+            created_by=self.user2,
+            taken_by=self.user1,
+        )
+        Follow.objects.create(following_user=self.user1, followed_user=self.user2)
+
         response = self.client.post(
             '/api/users/delete_account/',
             {'password': 'StrongPassword123!'},
@@ -146,4 +167,27 @@ class UserTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
         self.user1.refresh_from_db()
+        own_list.refresh_from_db()
+        reserved_item.refresh_from_db()
         self.assertFalse(self.user1.is_active)
+        self.assertIsNone(reserved_item.taken_by_id)
+        self.assertEqual(own_list.visibility, 'private')
+        self.assertFalse(own_list.share_link_enabled)
+        self.assertIsNone(own_list.share_token)
+        self.assertFalse(Follow.objects.filter(following_user=self.user1).exists())
+
+    def test_update_profile_private_downgrades_public_lists(self):
+        from lists.models import List
+
+        public_list = List.objects.create(
+            title='My Public List',
+            created_by=self.user1,
+            visibility='public',
+        )
+        response = self.client.patch(
+            '/api/users/update_profile/',
+            {'profile_visibility': 'private'},
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        public_list.refresh_from_db()
+        self.assertEqual(public_list.visibility, 'private')

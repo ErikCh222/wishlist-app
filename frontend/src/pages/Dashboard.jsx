@@ -77,7 +77,7 @@ const Dashboard = () => {
     const { user, isAuthenticated } = useAuth();
     const [lists, setLists] = useState([]);
     const [loading, setLoading] = useState(() => Boolean(isAuthenticated));
-    const [error, setError] = useState('');
+    const [loadFailed, setLoadFailed] = useState(false);
     const [showCreateModal, setShowCreateModal] = useState(false);
     const navigate = useNavigate();
     const { t, i18n } = useTranslation();
@@ -128,15 +128,15 @@ const Dashboard = () => {
         const controller = new AbortController();
 
         listsAPI
-            .getLists({ signal: controller.signal })
+            .getLists({ scope: 'mine', signal: controller.signal })
             .then((data) => {
                 if (controller.signal.aborted) return;
                 setLists(Array.isArray(data) ? data : data?.results || []);
-                setError('');
+                setLoadFailed(false);
             })
             .catch((err) => {
                 if (controller.signal.aborted || err?.code === 'ERR_CANCELED') return;
-                setError(t('list_detail.errors.load_failed'));
+                setLoadFailed(true);
             })
             .finally(() => {
                 if (!controller.signal.aborted) {
@@ -147,10 +147,10 @@ const Dashboard = () => {
         return () => {
             controller.abort();
         };
-    }, [isAuthenticated, t]);
+    }, [isAuthenticated]);
 
     const pollLists = useCallback(async (signal) => {
-        const data = await listsAPI.getLists({ signal });
+        const data = await listsAPI.getLists({ scope: 'mine', signal });
         if (signal?.aborted) return;
         setLists(Array.isArray(data) ? data : data?.results || []);
     }, []);
@@ -208,7 +208,7 @@ const Dashboard = () => {
             </div>
 
             <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-24 ${isPreviewMode ? 'blur-[1px] pointer-events-none select-none' : ''}`}>
-                {error && <Alert variant="error" className="mb-4">{error}</Alert>}
+                {loadFailed && <Alert variant="error" className="mb-4">{t('list_detail.errors.load_failed')}</Alert>}
 
                 {isAuthenticated && (
                     <div className="mb-8 flex justify-end">

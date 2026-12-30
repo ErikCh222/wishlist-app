@@ -31,7 +31,7 @@ const JoinList = () => {
                 setListShareToken(response.id, token);
                 navigate(`/list/${response.id}`, {
                     replace: true,
-                    state: { shareToken: token },
+                    state: { shareToken: token, joined: true },
                 });
             })
             .catch((err) => {

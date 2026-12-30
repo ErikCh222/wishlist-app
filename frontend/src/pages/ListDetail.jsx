@@ -54,6 +54,11 @@ const ListDetail = () => {
     const [pendingMutations, setPendingMutations] = useState(0);
     const pendingMutationsRef = useRef(0);
     const joinedShareKeyRef = useRef(null);
+    const tRef = useRef(t);
+
+    useEffect(() => {
+        tRef.current = t;
+    }, [t]);
 
     const [confirmModal, setConfirmModal] = useState({
         isOpen: false,
@@ -65,6 +70,7 @@ const ListDetail = () => {
 
     const queryShareToken = searchParams.get('share_token');
     const stateShareToken = location.state?.shareToken;
+    const alreadyJoined = Boolean(location.state?.joined);
     const shareToken = useMemo(() => {
         if (isValidShareToken(queryShareToken)) return queryShareToken.trim();
         if (isValidShareToken(stateShareToken)) return stateShareToken.trim();
@@ -117,7 +123,9 @@ const ListDetail = () => {
                 // complete `joinViaLink` so they become a collaborator on the list.
                 if (isAuthenticated && user?.id && shareToken) {
                     const joinKey = `${user.id}:${id}:${shareToken}`;
-                    if (joinedShareKeyRef.current !== joinKey) {
+                    if (alreadyJoined) {
+                        joinedShareKeyRef.current = joinKey;
+                    } else if (joinedShareKeyRef.current !== joinKey) {
                         joinedShareKeyRef.current = joinKey;
                         try {
                             await listsAPI.joinViaLink(shareToken, { signal: controller.signal });
@@ -141,7 +149,7 @@ const ListDetail = () => {
                 if (!isAuthenticated && (status === 401 || status === 403)) {
                     navigate('/dashboard');
                 } else {
-                    setError(t('list_detail.errors.load_failed'));
+                    setError(tRef.current('list_detail.errors.load_failed'));
                 }
             } finally {
                 if (!controller.signal.aborted) {
@@ -155,7 +163,7 @@ const ListDetail = () => {
         return () => {
             controller.abort();
         };
-    }, [id, isAuthenticated, user?.id, shareToken, navigate, t]);
+    }, [id, isAuthenticated, user?.id, shareToken, alreadyJoined, navigate]);
 
     const pollListDetails = useCallback(
         async (signal) => {
@@ -260,14 +268,12 @@ const ListDetail = () => {
 
     const handleDeleteItem = useCallback(
         async (itemId) => {
-            let removedEntry = null;
-            setItems((prev) => {
-                const index = prev.findIndex((item) => item.id === itemId);
-                if (index !== -1) {
-                    removedEntry = { item: prev[index], index };
-                }
-                return prev.filter((item) => item.id !== itemId);
-            });
+            const existingIndex = items.findIndex((item) => item.id === itemId);
+            const removedEntry = existingIndex !== -1
+                ? { item: items[existingIndex], index: existingIndex }
+                : null;
+
+            setItems((prev) => prev.filter((item) => item.id !== itemId));
             setConfirmModal({ isOpen: false, title: '', message: '', onConfirm: () => {}, loading: false });
 
             beginMutation();
@@ -287,7 +293,7 @@ const ListDetail = () => {
                 endMutation();
             }
         },
-        [beginMutation, endMutation, t],
+        [items, beginMutation, endMutation, t],
     );
 
     const confirmDeleteItem = (itemId) => {
@@ -369,7 +375,9 @@ const ListDetail = () => {
             return;
         }
 
-        let previousSnapshot = null;
+        const previousSnapshot = items.find((item) => item.id === itemId);
+        if (!previousSnapshot) return;
+
         const optimisticTaker = {
             id: user.id,
             first_name: user.first_name,
@@ -377,13 +385,12 @@ const ListDetail = () => {
         };
 
         setItems((prev) =>
-            prev.map((item) => {
-                if (item.id !== itemId) return item;
-                previousSnapshot = item;
-                return { ...item, taken_by: optimisticTaker, is_taken: true };
-            }),
+            prev.map((item) =>
+                item.id === itemId
+                    ? { ...item, taken_by: optimisticTaker, is_taken: true }
+                    : item,
+            ),
         );
-        if (!previousSnapshot) return;
 
         beginMutation();
         try {
@@ -403,15 +410,16 @@ const ListDetail = () => {
     };
 
     const handleUntakeItem = async (itemId) => {
-        let previousSnapshot = null;
-        setItems((prev) =>
-            prev.map((item) => {
-                if (item.id !== itemId) return item;
-                previousSnapshot = item;
-                return { ...item, taken_by: null, is_taken: false };
-            }),
-        );
+        const previousSnapshot = items.find((item) => item.id === itemId);
         if (!previousSnapshot) return;
+
+        setItems((prev) =>
+            prev.map((item) =>
+                item.id === itemId
+                    ? { ...item, taken_by: null, is_taken: false }
+                    : item,
+            ),
+        );
 
         beginMutation();
         try {
