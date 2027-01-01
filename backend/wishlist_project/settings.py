@@ -157,20 +157,28 @@ def _build_logging_config(debug: bool) -> dict:
     }
 
 
+def _build_allowed_hosts() -> list[str]:
+    """Return ALLOWED_HOSTS, always preserving internal 'backend' hostname for Docker/MCP."""
+    hosts = _env_list('ALLOWED_HOSTS') or [
+        'efli.sk',
+        'www.efli.sk',
+        'api.efli.sk',
+        'backend',
+        'localhost',
+        '127.0.0.1',
+    ]
+    if 'backend' not in hosts:
+        hosts.append('backend')
+    return hosts
+
+
 DEBUG = _env_bool('DEBUG', default=False)
 IS_TESTING = 'test' in sys.argv
 
 SECRET_KEY = _resolve_secret_key(DEBUG)
 MCP_INTERNAL_SECRET = _resolve_mcp_internal_secret(DEBUG, IS_TESTING)
 
-ALLOWED_HOSTS = _env_list('ALLOWED_HOSTS') or [
-    'efli.sk',
-    'www.efli.sk',
-    'api.efli.sk',
-    'backend',
-    'localhost',
-    '127.0.0.1',
-]
+ALLOWED_HOSTS = _build_allowed_hosts()
 
 if not DEBUG:
     SECURE_SSL_REDIRECT = True

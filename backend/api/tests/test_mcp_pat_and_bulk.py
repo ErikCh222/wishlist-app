@@ -14,7 +14,7 @@ from rest_framework.test import APITestCase
 
 from lists.models import List, ListCollaborator, ListItem
 from users.models import PersonalAccessToken, User
-from wishlist_project.settings import _resolve_mcp_internal_secret
+from wishlist_project.settings import _build_allowed_hosts, _resolve_mcp_internal_secret
 
 TEST_MCP_SECRET = 'test-mcp-internal-secret-value-123456'
 
@@ -50,6 +50,12 @@ class MCPSettingsAndConfigTests(APITestCase):
 
     def test_backend_host_allowed(self):
         self.assertIn('backend', settings.ALLOWED_HOSTS)
+        with patch.dict(os.environ, {'ALLOWED_HOSTS': 'localhost,127.0.0.1,testserver'}, clear=False):
+            hosts = _build_allowed_hosts()
+            self.assertEqual(hosts, ['localhost', '127.0.0.1', 'testserver', 'backend'])
+        with patch.dict(os.environ, {'ALLOWED_HOSTS': 'api.efli.sk,backend'}, clear=False):
+            hosts = _build_allowed_hosts()
+            self.assertEqual(hosts.count('backend'), 1)
 
 
 @override_settings(MCP_INTERNAL_SECRET=TEST_MCP_SECRET)
