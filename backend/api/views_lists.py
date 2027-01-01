@@ -3,11 +3,17 @@ import uuid
 from django.db import models, transaction
 from django.db.models import Prefetch
 from django.http import Http404
+from django.utils import timezone
 from rest_framework import permissions, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
+from api.authentication import (
+    PersonalAccessTokenScopePermission,
+    forbid_pat_auth,
+    pat_tier,
+)
 from api.permissions import (
     IsListOwnerOrEditor,
     can_view_list,
@@ -25,13 +31,20 @@ from api.serializers_lists import (
 from lists.models import List, ListCollaborator, ListItem
 from users.models import User
 
+MAX_BULK_ITEMS = 200
+BULK_UPDATE_ALLOWED_FIELDS = frozenset({'id', 'content', 'link', 'is_completed', 'position'})
+
 
 class ListViewSet(viewsets.ModelViewSet):
     """ViewSet for wishlists with strict share-token and role-based authorization."""
 
     queryset = List.objects.all()
     serializer_class = ListSerializer
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsListOwnerOrEditor]
+    permission_classes = [
+        permissions.IsAuthenticatedOrReadOnly,
+        IsListOwnerOrEditor,
+        PersonalAccessTokenScopePermission,
+    ]
 
     def _with_detail_prefetches(self, queryset):
         return queryset.select_related('created_by').prefetch_related(
@@ -149,7 +162,12 @@ class ListViewSet(viewsets.ModelViewSet):
         else:
             serializer.save()
 
-    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    @forbid_pat_auth
+    @action(
+        detail=True,
+        methods=['post'],
+        permission_classes=[permissions.IsAuthenticated, PersonalAccessTokenScopePermission],
+    )
     def rotate_share_token(self, request, pk=None):
         """Rotate the list's share_token (owner only)."""
         list_obj = self.get_object()
@@ -167,7 +185,11 @@ class ListViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(list_obj)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
-    @action(detail=False, methods=['post'], permission_classes=[permissions.AllowAny])
+    @action(
+        detail=False,
+        methods=['post'],
+        permission_classes=[permissions.AllowAny, PersonalAccessTokenScopePermission],
+    )
     def join_via_link(self, request):
         """Join (if authenticated) or inspect a shared list using its UUID share token."""
         raw_token = request.data.get('token')
@@ -207,7 +229,11 @@ class ListViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(list_obj)
         return Response(serializer.data)
 
-    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    @action(
+        detail=True,
+        methods=['post'],
+        permission_classes=[permissions.IsAuthenticated, PersonalAccessTokenScopePermission],
+    )
     def add_item(self, request, pk=None):
         """Add an item to the list (owner or editor only)."""
         list_obj = self.get_object()
@@ -225,7 +251,62 @@ class ListViewSet(viewsets.ModelViewSet):
         serializer.save(list=list_obj, created_by=request.user)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
-    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    @pat_tier('write')
+    @action(
+        detail=True,
+        methods=['post'],
+        permission_classes=[permissions.IsAuthenticated, PersonalAccessTokenScopePermission],
+    )
+    def bulk_add_items(self, request, pk=None):
+        """Atomically validate and add 1..200 items to the list (owner or editor only)."""
+        list_obj = self.get_object()
+        if not is_list_owner_or_editor(list_obj, request.user):
+            return Response(
+                {
+                    'detail': 'You do not have permission to add items to this list.',
+                    'error': 'You do not have permission to add items to this list',
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        items_data = request.data.get('items')
+        if not isinstance(items_data, list) or not (1 <= len(items_data) <= MAX_BULK_ITEMS):
+            return Response(
+                {'detail': f'items must be a list containing 1 to {MAX_BULK_ITEMS} entries.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if any(not isinstance(entry, dict) for entry in items_data):
+            return Response(
+                {'detail': 'Each item entry must be an object.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        context = self.get_serializer_context()
+        serializer = ListItemSerializer(data=items_data, many=True, context=context)
+        serializer.is_valid(raise_exception=True)
+
+        with transaction.atomic():
+            items_to_create = [
+                ListItem(
+                    list=list_obj,
+                    created_by=request.user,
+                    content=item_data['content'],
+                    link=item_data.get('link'),
+                    is_completed=item_data.get('is_completed', False),
+                    position=item_data.get('position', 0),
+                )
+                for item_data in serializer.validated_data
+            ]
+            created_items = ListItem.objects.bulk_create(items_to_create)
+
+        output = ListItemSerializer(created_items, many=True, context=context)
+        return Response(output.data, status=status.HTTP_201_CREATED)
+
+    @action(
+        detail=True,
+        methods=['post'],
+        permission_classes=[permissions.IsAuthenticated, PersonalAccessTokenScopePermission],
+    )
     def add_collaborator(self, request, pk=None):
         """Add or update a collaborator on the list (owner only)."""
         list_obj = self.get_object()
@@ -310,7 +391,12 @@ class ListViewSet(viewsets.ModelViewSet):
         serializer = ListCollaboratorSerializer(collaborator)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
-    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    @pat_tier('delete')
+    @action(
+        detail=True,
+        methods=['post'],
+        permission_classes=[permissions.IsAuthenticated, PersonalAccessTokenScopePermission],
+    )
     def remove_collaborator(self, request, pk=None):
         """Remove a collaborator from the list (owner only)."""
         list_obj = self.get_object()
@@ -349,7 +435,11 @@ class ListViewSet(viewsets.ModelViewSet):
 
         return Response({'message': 'Collaborator removed'}, status=status.HTTP_200_OK)
 
-    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    @action(
+        detail=True,
+        methods=['post'],
+        permission_classes=[permissions.IsAuthenticated, PersonalAccessTokenScopePermission],
+    )
     def reorder_items(self, request, pk=None):
         """Validate and atomically reorder items belonging to this list."""
         list_obj = self.get_object()
@@ -428,7 +518,11 @@ class ListItemViewSet(viewsets.ModelViewSet):
 
     queryset = ListItem.objects.all()
     serializer_class = ListItemSerializer
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsListOwnerOrEditor]
+    permission_classes = [
+        permissions.IsAuthenticatedOrReadOnly,
+        IsListOwnerOrEditor,
+        PersonalAccessTokenScopePermission,
+    ]
 
     def get_queryset(self):
         user = self.request.user
@@ -484,7 +578,11 @@ class ListItemViewSet(viewsets.ModelViewSet):
 
         serializer.save(created_by=self.request.user)
 
-    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    @action(
+        detail=True,
+        methods=['post'],
+        permission_classes=[permissions.IsAuthenticated, PersonalAccessTokenScopePermission],
+    )
     def take(self, request, pk=None):
         """Atomically reserve an item if accessible and not already reserved by another user."""
         try:
@@ -518,7 +616,11 @@ class ListItemViewSet(viewsets.ModelViewSet):
         serializer = self.get_serializer(item)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
-    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    @action(
+        detail=True,
+        methods=['post'],
+        permission_classes=[permissions.IsAuthenticated, PersonalAccessTokenScopePermission],
+    )
     def untake(self, request, pk=None):
         """Release a reserved item (only allowed for the reserver or the list owner)."""
         try:
@@ -556,3 +658,163 @@ class ListItemViewSet(viewsets.ModelViewSet):
 
         serializer = self.get_serializer(item)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+    @pat_tier('write')
+    @action(
+        detail=False,
+        methods=['post'],
+        permission_classes=[permissions.IsAuthenticated, PersonalAccessTokenScopePermission],
+    )
+    def bulk_update(self, request):
+        """Atomically update 1..200 items across lists where the caller is owner or editor."""
+        items_data = request.data.get('items')
+        if not isinstance(items_data, list) or not (1 <= len(items_data) <= MAX_BULK_ITEMS):
+            return Response(
+                {'detail': f'items must be a list containing 1 to {MAX_BULK_ITEMS} entries.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        ordered_ids = []
+        entries_by_id = {}
+        for entry in items_data:
+            if not isinstance(entry, dict):
+                return Response(
+                    {'detail': 'Each item entry must be an object with an integer id.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            raw_id = entry.get('id')
+            if isinstance(raw_id, bool) or not isinstance(raw_id, int) or raw_id <= 0:
+                return Response(
+                    {'detail': 'Each item must specify a positive integer id.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if raw_id in entries_by_id:
+                return Response(
+                    {'detail': 'Duplicate item IDs are not allowed.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            disallowed = set(entry.keys()) - BULK_UPDATE_ALLOWED_FIELDS
+            if disallowed:
+                return Response(
+                    {'detail': f'Unsupported fields in bulk_update: {", ".join(sorted(disallowed))}.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            ordered_ids.append(raw_id)
+            entries_by_id[raw_id] = {k: v for k, v in entry.items() if k != 'id'}
+
+        context = self.get_serializer_context()
+        with transaction.atomic():
+            locked_items = list(
+                ListItem.objects.select_for_update(of=('self',))
+                .select_related('list', 'list__created_by', 'created_by', 'taken_by')
+                .prefetch_related('list__collaborators')
+                .filter(id__in=ordered_ids)
+            )
+            items_by_id = {item.id: item for item in locked_items}
+            if len(items_by_id) != len(ordered_ids):
+                return Response(
+                    {'detail': 'One or more items were not found.'},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+
+            ordered_items = [items_by_id[item_id] for item_id in ordered_ids]
+            for item in ordered_items:
+                if not is_list_owner_or_editor(item.list, request.user):
+                    return Response(
+                        {'detail': 'You do not have permission to update one or more items.'},
+                        status=status.HTTP_403_FORBIDDEN,
+                    )
+
+            validated_updates = []
+            errors = {}
+            for idx, item in enumerate(ordered_items):
+                item_serializer = ListItemSerializer(
+                    item,
+                    data=entries_by_id[item.id],
+                    partial=True,
+                    context=context,
+                )
+                if not item_serializer.is_valid():
+                    errors[str(idx)] = item_serializer.errors
+                else:
+                    validated_updates.append((item, item_serializer.validated_data))
+
+            if errors:
+                raise serializers.ValidationError({'items': errors})
+
+            now = timezone.now()
+            for item, data in validated_updates:
+                for field in ('content', 'link', 'is_completed', 'position'):
+                    if field in data:
+                        setattr(item, field, data[field])
+                item.last_modified = now
+
+            ListItem.objects.bulk_update(
+                ordered_items,
+                ['content', 'link', 'is_completed', 'position', 'last_modified'],
+            )
+
+        output = ListItemSerializer(ordered_items, many=True, context=context)
+        return Response(output.data, status=status.HTTP_200_OK)
+
+    @pat_tier('delete')
+    @action(
+        detail=False,
+        methods=['post'],
+        permission_classes=[permissions.IsAuthenticated, PersonalAccessTokenScopePermission],
+    )
+    def bulk_delete(self, request):
+        """Atomically delete 1..200 items across lists where the caller is owner or editor."""
+        if 'ids' in request.data:
+            raw_ids = request.data.get('ids')
+        else:
+            raw_ids = request.data.get('item_ids')
+
+        if not isinstance(raw_ids, list) or not (1 <= len(raw_ids) <= MAX_BULK_ITEMS):
+            return Response(
+                {'detail': f'ids must be a list containing 1 to {MAX_BULK_ITEMS} integer IDs.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        ordered_ids = []
+        seen_ids = set()
+        for raw_id in raw_ids:
+            if isinstance(raw_id, bool) or not isinstance(raw_id, int) or raw_id <= 0:
+                return Response(
+                    {'detail': 'All item IDs must be positive integers.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            if raw_id in seen_ids:
+                return Response(
+                    {'detail': 'Duplicate item IDs are not allowed.'},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            seen_ids.add(raw_id)
+            ordered_ids.append(raw_id)
+
+        with transaction.atomic():
+            locked_items = list(
+                ListItem.objects.select_for_update(of=('self',))
+                .select_related('list', 'list__created_by')
+                .prefetch_related('list__collaborators')
+                .filter(id__in=ordered_ids)
+            )
+            if len(locked_items) != len(ordered_ids):
+                return Response(
+                    {'detail': 'One or more items were not found.'},
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+
+            for item in locked_items:
+                if not is_list_owner_or_editor(item.list, request.user):
+                    return Response(
+                        {'detail': 'You do not have permission to delete one or more items.'},
+                        status=status.HTTP_403_FORBIDDEN,
+                    )
+
+            ListItem.objects.filter(id__in=ordered_ids).delete()
+
+        return Response(
+            {'deleted_count': len(ordered_ids), 'deleted_ids': ordered_ids},
+            status=status.HTTP_200_OK,
+        )

@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
-from .models import Follow, User
+from .models import Follow, PersonalAccessToken, User
 
 
 @admin.register(User)
@@ -64,3 +64,14 @@ class FollowAdmin(admin.ModelAdmin):
     date_hierarchy = 'created_at'
     readonly_fields = ('created_at',)
     raw_id_fields = ('following_user', 'followed_user')
+
+
+@admin.register(PersonalAccessToken)
+class PersonalAccessTokenAdmin(admin.ModelAdmin):
+    """Admin for PersonalAccessToken (never exposes plaintext secrets)."""
+
+    list_display = ('name', 'user', 'prefix', 'tier', 'expires_at', 'last_used_at', 'revoked_at', 'created_at')
+    list_filter = ('tier', 'revoked_at', 'created_at')
+    search_fields = ('name', 'prefix', 'user__email')
+    readonly_fields = ('id', 'prefix', 'token_hash', 'last_used_at', 'created_at')
+    raw_id_fields = ('user',)

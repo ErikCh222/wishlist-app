@@ -2,6 +2,7 @@ from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from api.authentication import PersonalAccessTokenScopePermission
 from .models import Feedback
 from .serializers import FeedbackSerializer
 
@@ -20,4 +21,4 @@ class HealthCheckView(APIView):
 class FeedbackCreateView(generics.CreateAPIView):
     queryset = Feedback.objects.all()
     serializer_class = FeedbackSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, PersonalAccessTokenScopePermission]

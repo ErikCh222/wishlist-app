@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from allauth.account.models import EmailAddress
 from allauth.socialaccount.models import SocialAccount
 from django.contrib.auth import update_session_auth_hash
@@ -5,20 +7,24 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import models, transaction
 from django.http import Http404
+from django.utils import timezone
 from rest_framework import permissions, status, viewsets
 from rest_framework.authtoken.models import Token
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from api.authentication import PersonalAccessTokenScopePermission, forbid_pat_auth
 from api.permissions import parse_uuid
 from api.serializers_users import (
     FollowSerializer,
+    PersonalAccessTokenCreateSerializer,
+    PersonalAccessTokenSerializer,
     PublicUserSerializer,
     UserProfileUpdateSerializer,
     UserSerializer,
 )
 from lists.models import List, ListCollaborator, ListItem
-from users.models import Follow, User
+from users.models import Follow, PersonalAccessToken, User
 
 
 class UserViewSet(viewsets.ReadOnlyModelViewSet):
@@ -28,7 +34,7 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
     """
 
     serializer_class = PublicUserSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAuthenticated, PersonalAccessTokenScopePermission]
 
     def get_queryset(self):
         user = self.request.user
@@ -60,7 +66,7 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
             raise Http404
         return super().get_object()
 
-    @action(detail=False, methods=['get'], permission_classes=[permissions.IsAuthenticated])
+    @action(detail=False, methods=['get'])
     def me(self, request):
         """Return the authenticated user's own profile."""
         serializer = UserSerializer(request.user, context=self.get_serializer_context())
@@ -70,7 +76,6 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
         detail=False,
         methods=['get'],
         url_path='me/stats',
-        permission_classes=[permissions.IsAuthenticated],
     )
     def me_stats(self, request):
         """Return accurate dashboard/profile counts for the authenticated user."""
@@ -88,7 +93,82 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
             'collaborations': collaborations,
         })
 
-    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    @forbid_pat_auth
+    @action(
+        detail=False,
+        methods=['get', 'post'],
+        url_path='me/api-keys',
+    )
+    def api_keys(self, request):
+        """List active Personal Access Tokens or create a new one (web Token/Session auth only)."""
+        if request.method == 'GET':
+            tokens = PersonalAccessToken.active_for_user(request.user)
+            serializer = PersonalAccessTokenSerializer(tokens, many=True)
+            return Response(serializer.data)
+
+        serializer = PersonalAccessTokenCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        validated = serializer.validated_data
+
+        with transaction.atomic():
+            User.objects.select_for_update().get(pk=request.user.pk)
+            active_count = PersonalAccessToken.active_for_user(request.user).count()
+            if active_count >= PersonalAccessToken.MAX_ACTIVE_TOKENS_PER_USER:
+                return Response(
+                    {
+                        'detail': (
+                            f'Maximum of {PersonalAccessToken.MAX_ACTIVE_TOKENS_PER_USER} '
+                            'active API keys allowed. Revoke an existing key first.'
+                        ),
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            raw_token, prefix, token_hash = PersonalAccessToken.generate_token()
+            expiry_days = validated['expiry_days']
+            expires_at = (
+                timezone.now() + timedelta(days=expiry_days)
+                if expiry_days is not None
+                else None
+            )
+            pat = PersonalAccessToken.objects.create(
+                user=request.user,
+                name=validated['name'],
+                prefix=prefix,
+                token_hash=token_hash,
+                tier=validated['tier'],
+                expires_at=expires_at,
+            )
+
+        data = PersonalAccessTokenSerializer(pat).data
+        data['token'] = raw_token
+        return Response(data, status=status.HTTP_201_CREATED)
+
+    @forbid_pat_auth
+    @action(
+        detail=False,
+        methods=['delete'],
+        url_path=r'me/api-keys/(?P<token_id>[^/.]+)',
+    )
+    def api_key_detail(self, request, token_id=None):
+        """Revoke one of the authenticated user's Personal Access Tokens."""
+        parsed_id = parse_uuid(token_id)
+        if parsed_id is None:
+            return Response({'detail': 'Not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        pat = PersonalAccessToken.objects.filter(
+            id=parsed_id,
+            user=request.user,
+            revoked_at__isnull=True,
+        ).first()
+        if pat is None:
+            return Response({'detail': 'Not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        pat.revoked_at = timezone.now()
+        pat.save(update_fields=['revoked_at'])
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=True, methods=['post'])
     def follow(self, request, pk=None):
         """Follow an active visible user."""
         user_to_follow = self.get_object()
@@ -110,7 +190,7 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
 
         return Response({'status': 'following'}, status=status.HTTP_201_CREATED)
 
-    @action(detail=True, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    @action(detail=True, methods=['post'])
     def unfollow(self, request, pk=None):
         """Unfollow a user."""
         user_to_unfollow = self.get_object()
@@ -126,7 +206,7 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
-    @action(detail=True, methods=['get'], permission_classes=[permissions.IsAuthenticated])
+    @action(detail=True, methods=['get'])
     def followers(self, request, pk=None):
         """Return a visible user's followers without exposing PII."""
         user = self.get_object()
@@ -137,7 +217,7 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
         serializer = FollowSerializer(followers, many=True)
         return Response(serializer.data)
 
-    @action(detail=True, methods=['get'], permission_classes=[permissions.IsAuthenticated])
+    @action(detail=True, methods=['get'])
     def following(self, request, pk=None):
         """Return active users followed by a visible user without exposing PII."""
         user = self.get_object()
@@ -148,7 +228,7 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
         serializer = FollowSerializer(following, many=True)
         return Response(serializer.data)
 
-    @action(detail=False, methods=['patch'], permission_classes=[permissions.IsAuthenticated])
+    @action(detail=False, methods=['patch'])
     def update_profile(self, request):
         """Validate and update the authenticated user's profile fields."""
         serializer = UserProfileUpdateSerializer(
@@ -165,7 +245,8 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
                 )
         return Response(UserSerializer(user, context=self.get_serializer_context()).data)
 
-    @action(detail=False, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    @forbid_pat_auth
+    @action(detail=False, methods=['post'])
     def change_password(self, request):
         """Validate new password, update credentials, and rotate DRF token."""
         user = request.user
@@ -225,7 +306,8 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
             'key': new_token.key,
         })
 
-    @action(detail=False, methods=['post'], permission_classes=[permissions.IsAuthenticated])
+    @forbid_pat_auth
+    @action(detail=False, methods=['post'])
     def delete_account(self, request):
         """
         Soft-deactivate and anonymize the authenticated user's account, revoking tokens
@@ -271,6 +353,7 @@ class UserViewSet(viewsets.ReadOnlyModelViewSet):
 
         with transaction.atomic():
             Token.objects.filter(user=user).delete()
+            PersonalAccessToken.objects.filter(user=user).delete()
             SocialAccount.objects.filter(user=user).delete()
             EmailAddress.objects.filter(user=user).delete()
             ListItem.objects.filter(taken_by=user).update(taken_by=None)

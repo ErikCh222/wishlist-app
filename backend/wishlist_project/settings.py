@@ -40,6 +40,18 @@ def _resolve_secret_key(debug: bool) -> str:
     )
 
 
+def _resolve_mcp_internal_secret(debug: bool, is_testing: bool) -> str:
+    """Require MCP_INTERNAL_SECRET in production; allow dev/test fallback otherwise."""
+    secret = os.getenv('MCP_INTERNAL_SECRET', '').strip()
+    if secret:
+        return secret
+    if debug or is_testing:
+        return 'mcp-insecure-dev-only-internal-secret-do-not-use-in-prod'
+    raise ImproperlyConfigured(
+        'MCP_INTERNAL_SECRET environment variable is required when DEBUG is False.'
+    )
+
+
 def _build_database_config(debug: bool, is_testing: bool) -> dict:
     """Build DATABASES config: SQLite in-memory for tests by default, PostgreSQL otherwise."""
     if is_testing and not _env_bool('TEST_USE_POSTGRES', default=False):
@@ -149,11 +161,13 @@ DEBUG = _env_bool('DEBUG', default=False)
 IS_TESTING = 'test' in sys.argv
 
 SECRET_KEY = _resolve_secret_key(DEBUG)
+MCP_INTERNAL_SECRET = _resolve_mcp_internal_secret(DEBUG, IS_TESTING)
 
 ALLOWED_HOSTS = _env_list('ALLOWED_HOSTS') or [
     'efli.sk',
     'www.efli.sk',
     'api.efli.sk',
+    'backend',
     'localhost',
     '127.0.0.1',
 ]
@@ -285,23 +299,29 @@ if DEBUG:
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
+        'api.authentication.PersonalAccessTokenAuthentication',
         'rest_framework.authentication.TokenAuthentication',
         'rest_framework.authentication.SessionAuthentication',
     ],
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
+        'api.authentication.PersonalAccessTokenScopePermission',
     ],
     'DEFAULT_RENDERER_CLASSES': DEFAULT_RENDERER_CLASSES,
     'DEFAULT_THROTTLE_CLASSES': [
         'rest_framework.throttling.AnonRateThrottle',
         'rest_framework.throttling.UserRateThrottle',
         'rest_framework.throttling.ScopedRateThrottle',
+        'api.throttling.MCPPatMinuteThrottle',
+        'api.throttling.MCPPatHourThrottle',
     ],
     'DEFAULT_THROTTLE_RATES': {
         'anon': '600/hour',
         'user': '3000/hour',
         'auth': '20/minute',
         'dj_rest_auth': '20/minute',
+        'mcp_pat_minute': os.getenv('MCP_PAT_THROTTLE_MINUTE', '30/minute'),
+        'mcp_pat_hour': os.getenv('MCP_PAT_THROTTLE_HOUR', '300/hour'),
     },
 }
 
