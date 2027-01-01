@@ -19,6 +19,24 @@
                 "description": "Share your list with friends. They can reserve items so you don't get duplicates."
             }
         },
+        "mcp": {
+            "badge": "AI Agents · MCP",
+            "title": "Control with AI Agents (MCP)",
+            "description": "Connect Claude, Cursor, Antigravity, or any MCP-compatible assistant directly to your efli wishlists using a personal access token.",
+            "highlight1": {
+                "title": "Natural-language lists",
+                "description": "Ask your AI assistant to browse lists, add gift ideas in bulk, or check reservations."
+            },
+            "highlight2": {
+                "title": "Scoped permissions",
+                "description": "Choose Read-only, Read + Write, or Full access per token and revoke anytime."
+            },
+            "highlight3": {
+                "title": "Instant setup",
+                "description": "Hosted Streamable HTTP endpoint — copy one config snippet and start in seconds."
+            },
+            "cta": "Set up AI access"
+        },
         "instagram": {
             "title": "Join our community on Instagram",
             "description": "See how others are using efli to organize their gifts. Tips, tricks, and inspiration await you.",
@@ -109,7 +127,77 @@
         "delete_account": "Delete account",
         "delete_account_warning": "Once deleted, the account cannot be recovered. Please confirm if you wish to proceed.",
         "delete_account_confirm_msg": "This action cannot be undone. All your lists and data will be permanently deleted.",
-        "logout": "Log out"
+        "logout": "Log out",
+        "mcp": {
+            "title": "AI Agents & MCP Access",
+            "description": "Create personal access tokens to connect Claude, Cursor, Antigravity, or other MCP clients to your wishlists.",
+            "counter": "{{count}} / {{max}} active",
+            "setup_guide_button": "Setup Guide",
+            "created_title": "Token created — copy it now",
+            "created_warning": "This token will not be shown again. Store it safely or paste it into your MCP client right away.",
+            "copy": "Copy",
+            "copied": "Copied!",
+            "copy_failed": "Could not copy automatically. Please copy it manually.",
+            "open_guide_with_token": "Setup Guide",
+            "create_title": "Create new token",
+            "name_label": "Token name",
+            "name_placeholder": "e.g., Claude Desktop",
+            "tier_label": "Permissions",
+            "tiers": {
+                "read": "Read-only",
+                "write": "Read + Write",
+                "delete": "Full access"
+            },
+            "expiry_label": "Expiration",
+            "expiry_options": {
+                "days_30": "30 days",
+                "days_90": "90 days",
+                "year_1": "1 year",
+                "never": "Never"
+            },
+            "limit_reached": "Maximum of {{max}} active tokens reached. Revoke an existing token to create a new one.",
+            "rate_limit_hint": "Rate limits: 30 requests/min and 300 requests/hour per token.",
+            "create_button": "Create token",
+            "creating": "Creating...",
+            "empty": "You don't have any active MCP tokens yet.",
+            "expires_label": "Expires",
+            "last_used_label": "Last used",
+            "never": "Never",
+            "never_used": "Never used",
+            "revoke": "Revoke",
+            "revoke_confirm_title": "Revoke access token",
+            "revoke_confirm_msg": "Are you sure you want to revoke \"{{name}}\"? Any AI client using this token will immediately lose access.",
+            "errors": {
+                "load_failed": "Failed to load access tokens",
+                "create_failed": "Failed to create access token",
+                "revoke_failed": "Failed to revoke access token"
+            },
+            "guide": {
+                "title": "MCP Setup Guide",
+                "intro": "Connect your favorite AI client to efli over Streamable HTTP using your personal access token.",
+                "token_prefilled": "Your newly created token is prefilled in the snippets below.",
+                "endpoint_label": "MCP Server URL",
+                "tabs": {
+                    "claude": "Claude Desktop / Code",
+                    "cursor": "Cursor",
+                    "antigravity": "Antigravity",
+                    "generic": "Generic HTTP JSON"
+                },
+                "claude_desc": "Run the CLI command in Claude Code, or add the JSON block to your Claude configuration.",
+                "claude_cli_label": "Claude Code CLI",
+                "claude_json_label": "Claude Desktop / .mcp.json",
+                "cursor_desc": "Add this server entry to ~/.cursor/mcp.json (global) or .cursor/mcp.json (project).",
+                "antigravity_desc": "Add this server entry to your Antigravity mcp_config.json file.",
+                "generic_desc": "Use these Streamable HTTP connection settings in any MCP-compatible client.",
+                "generic_json_label": "Streamable HTTP JSON",
+                "tiers_title": "Permission tiers",
+                "tier_read_note": "Browse lists, items, reservations, and profile.",
+                "tier_write_note": "Create/edit lists & items (including bulk), reserve items, and manage collaborators.",
+                "tier_delete_note": "Includes all write actions plus deleting lists, items, and removing collaborators.",
+                "limits_title": "Rate limits",
+                "limits_note": "Each token is limited to 30 requests per minute and 300 requests per hour. Use bulk operations when adding or updating multiple items."
+            }
+        }
     },
     "modals": {
         "add_item": {

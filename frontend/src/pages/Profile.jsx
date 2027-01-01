@@ -6,6 +6,7 @@ import { usersAPI } from '../services/api';
 import { Button, Input, Alert } from '../components/ui';
 import ProfileDropdown from '../components/ProfileDropdown';
 import Modal from '../components/Modal';
+import McpAccessSection from '../components/McpAccessSection';
 import { getErrorMessage } from '../utils/errorUtils';
 import { setAuthToken } from '../utils/storage';
 
@@ -346,6 +347,8 @@ const Profile = () => {
                         </form>
                     </div>
                 )}
+
+                <McpAccessSection />
 
                 <div className="bg-error-50 dark:bg-error-900/20 border border-error-200 dark:border-error-800 rounded-xl overflow-hidden">
                     <button

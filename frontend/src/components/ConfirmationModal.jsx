@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import Modal from './Modal';
 import { Button } from './ui';
 
-const ConfirmationModal = ({ isOpen, onClose, onConfirm, title, message, loading }) => {
+const ConfirmationModal = ({ isOpen, onClose, onConfirm, title, message, loading, confirmLabel }) => {
     const { t } = useTranslation();
 
     return (
@@ -15,7 +15,7 @@ const ConfirmationModal = ({ isOpen, onClose, onConfirm, title, message, loading
                         {t('modals.common.cancel')}
                     </Button>
                     <Button variant="danger" onClick={onConfirm} disabled={loading}>
-                        {loading ? '...' : t('modals.common.delete')}
+                        {loading ? '...' : (confirmLabel || t('modals.common.delete'))}
                     </Button>
                 </div>
             </div>

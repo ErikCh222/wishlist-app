@@ -19,6 +19,24 @@
                 "description": "Pošli zoznam priateľom, oni si rezervujú položky, takže nedostaneš to isté."
             }
         },
+        "mcp": {
+            "badge": "AI agenti · MCP",
+            "title": "Ovládaj zoznamy cez AI agentov (MCP)",
+            "description": "Pripoj Claude, Cursor, Antigravity alebo akéhokoľvek MCP asistenta priamo k svojim zoznamom v efli pomocou osobného prístupového tokenu.",
+            "highlight1": {
+                "title": "Zoznamy prirodzeným jazykom",
+                "description": "Požiadaj AI asistenta o prehľad zoznamov, hromadné pridanie nápadov na darčeky alebo kontrolu rezervácií."
+            },
+            "highlight2": {
+                "title": "Presné oprávnenia",
+                "description": "Vyber si prístup Len na čítanie, Čítanie + zápis alebo Plný prístup pre každý token a kedykoľvek ho zruš."
+            },
+            "highlight3": {
+                "title": "Okamžité nastavenie",
+                "description": "Hostovaný Streamable HTTP endpoint – skopíruj konfiguráciu a začni za pár sekúnd."
+            },
+            "cta": "Nastaviť AI prístup"
+        },
         "instagram": {
             "title": "Pridaj sa k našej komunite na Instagrame",
             "description": "Pozri sa, ako ostatní používajú efli na organizáciu darčekov. Tipy, triky a inšpirácia na teba čakajú.",
@@ -109,7 +127,77 @@
         "delete_account": "Vymazať účet",
         "delete_account_warning": "Po vymazaní sa už účet nedá obnoviť. Potvrď, že chceš pokračovať v tomto kroku.",
         "delete_account_confirm_msg": "Táto akcia je nenávratná. Všetky tvoje zoznamy a údaje budú natrvalo vymazané.",
-        "logout": "Odhlásiť sa"
+        "logout": "Odhlásiť sa",
+        "mcp": {
+            "title": "AI agenti a MCP prístup",
+            "description": "Vytvor si osobné prístupové tokeny na pripojenie Claude, Cursor, Antigravity alebo iných MCP klientov k tvojim zoznamom.",
+            "counter": "{{count}} / {{max}} aktívnych",
+            "setup_guide_button": "Návod na nastavenie",
+            "created_title": "Token bol vytvorený – skopíruj si ho teraz",
+            "created_warning": "Tento token sa už znova nezobrazí. Bezpečne si ho ulož alebo ho hneď vlož do svojho MCP klienta.",
+            "copy": "Kopírovať",
+            "copied": "Skopírované!",
+            "copy_failed": "Nepodarilo sa skopírovať automaticky. Skopíruj ho prosím ručne.",
+            "open_guide_with_token": "Návod na nastavenie",
+            "create_title": "Vytvoriť nový token",
+            "name_label": "Názov tokenu",
+            "name_placeholder": "napr. Claude Desktop",
+            "tier_label": "Oprávnenia",
+            "tiers": {
+                "read": "Len na čítanie",
+                "write": "Čítanie + zápis",
+                "delete": "Plný prístup"
+            },
+            "expiry_label": "Platnosť",
+            "expiry_options": {
+                "days_30": "30 dní",
+                "days_90": "90 dní",
+                "year_1": "1 rok",
+                "never": "Nikdy neexpiruje"
+            },
+            "limit_reached": "Dosiahol si maximum {{max}} aktívnych tokenov. Zruš niektorý existujúci token, aby si mohol vytvoriť nový.",
+            "rate_limit_hint": "Limity: 30 požiadaviek/min a 300 požiadaviek/hod na token.",
+            "create_button": "Vytvoriť token",
+            "creating": "Vytváram...",
+            "empty": "Zatiaľ nemáš žiadne aktívne MCP tokeny.",
+            "expires_label": "Expiruje",
+            "last_used_label": "Naposledy použitý",
+            "never": "Nikdy",
+            "never_used": "Zatiaľ nepoužitý",
+            "revoke": "Zrušiť",
+            "revoke_confirm_title": "Zrušiť prístupový token",
+            "revoke_confirm_msg": "Naozaj chceš zrušiť token „{{name}}“? Každý AI klient používajúci tento token okamžite stratí prístup.",
+            "errors": {
+                "load_failed": "Nepodarilo sa načítať prístupové tokeny",
+                "create_failed": "Nepodarilo sa vytvoriť prístupový token",
+                "revoke_failed": "Nepodarilo sa zrušiť prístupový token"
+            },
+            "guide": {
+                "title": "Návod na nastavenie MCP",
+                "intro": "Pripoj svoj obľúbený AI klient k efli cez Streamable HTTP pomocou svojho osobného prístupového tokenu.",
+                "token_prefilled": "Tvoj novo vytvorený token je predvyplnený v ukážkach nižšie.",
+                "endpoint_label": "URL MCP servera",
+                "tabs": {
+                    "claude": "Claude Desktop / Code",
+                    "cursor": "Cursor",
+                    "antigravity": "Antigravity",
+                    "generic": "Všeobecný HTTP JSON"
+                },
+                "claude_desc": "Spusti CLI príkaz v Claude Code alebo pridaj JSON blok do svojej konfigurácie Claude.",
+                "claude_cli_label": "Claude Code CLI",
+                "claude_json_label": "Claude Desktop / .mcp.json",
+                "cursor_desc": "Pridaj tento záznam servera do ~/.cursor/mcp.json (globálne) alebo .cursor/mcp.json (projekt).",
+                "antigravity_desc": "Pridaj tento záznam servera do svojho súboru mcp_config.json v Antigravity.",
+                "generic_desc": "Použi tieto nastavenia pripojenia Streamable HTTP v ľubovoľnom MCP klientovi.",
+                "generic_json_label": "Streamable HTTP JSON",
+                "tiers_title": "Úrovne oprávnení",
+                "tier_read_note": "Prezeranie zoznamov, položiek, rezervácií a profilu.",
+                "tier_write_note": "Vytváranie a úprava zoznamov a položiek (vrátane hromadných), rezervácie a správa spolupracovníkov.",
+                "tier_delete_note": "Zahŕňa všetky zápisové akcie plus mazanie zoznamov, položiek a odoberanie spolupracovníkov.",
+                "limits_title": "Limity požiadaviek",
+                "limits_note": "Každý token je obmedzený na 30 požiadaviek za minútu a 300 požiadaviek za hodinu. Pri pridávaní alebo úprave viacerých položiek používaj hromadné operácie."
+            }
+        }
     },
     "modals": {
         "add_item": {

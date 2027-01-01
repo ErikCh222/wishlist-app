@@ -19,6 +19,24 @@
                 "description": "Pošli seznam přátelům, oni si rezervují položky, takže nedostaneš to samé."
             }
         },
+        "mcp": {
+            "badge": "AI agenti · MCP",
+            "title": "Ovládej seznamy pomocí AI agentů (MCP)",
+            "description": "Připoj Claude, Cursor, Antigravity nebo jakéhokoli MCP asistenta přímo ke svým seznamům v efli pomocí osobního přístupového tokenu.",
+            "highlight1": {
+                "title": "Seznamy přirozeným jazykem",
+                "description": "Požádej AI asistenta o přehled seznamů, hromadné přidání nápadů na dárky nebo kontrolu rezervací."
+            },
+            "highlight2": {
+                "title": "Přesná oprávnění",
+                "description": "Vyber přístup Jen pro čtení, Čtení + zápis nebo Plný přístup pro každý token a kdykoli jej zruš."
+            },
+            "highlight3": {
+                "title": "Okamžité nastavení",
+                "description": "Hostovaný Streamable HTTP endpoint – zkopíruj jednu konfiguraci a začni během pár sekund."
+            },
+            "cta": "Nastavit AI přístup"
+        },
         "instagram": {
             "title": "Přidej se k naší komunitě na Instagramu",
             "description": "Podívej se, jak ostatní používají efli pro organizaci dárků. Tipy, triky a inspirace na tebe čekají.",
@@ -109,7 +127,77 @@
         "delete_account": "Smazat účet",
         "delete_account_warning": "Po smazání se už účet nedá obnovit. Potvrď, že chceš pokračovat v tomto kroku.",
         "delete_account_confirm_msg": "Tato akce je nenávratná. Všechny tvé seznamy a údaje budou trvale smazány.",
-        "logout": "Odhlásit se"
+        "logout": "Odhlásit se",
+        "mcp": {
+            "title": "AI agenti a MCP přístup",
+            "description": "Vytvoř si osobní přístupové tokeny pro připojení Claude, Cursor, Antigravity nebo jiných MCP klientů ke svým seznamům.",
+            "counter": "{{count}} / {{max}} aktivních",
+            "setup_guide_button": "Návod k nastavení",
+            "created_title": "Token byl vytvořen – zkopíruj si ho teď",
+            "created_warning": "Tento token se už znovu nezobrazí. Bezpečně si ho ulož nebo jej rovnou vlož do svého MCP klienta.",
+            "copy": "Kopírovat",
+            "copied": "Zkopírováno!",
+            "copy_failed": "Nepodařilo se zkopírovat automaticky. Zkopíruj ho prosím ručně.",
+            "open_guide_with_token": "Návod k nastavení",
+            "create_title": "Vytvořit nový token",
+            "name_label": "Název tokenu",
+            "name_placeholder": "např. Claude Desktop",
+            "tier_label": "Oprávnění",
+            "tiers": {
+                "read": "Jen pro čtení",
+                "write": "Čtení + zápis",
+                "delete": "Plný přístup"
+            },
+            "expiry_label": "Platnost",
+            "expiry_options": {
+                "days_30": "30 dní",
+                "days_90": "90 dní",
+                "year_1": "1 rok",
+                "never": "Nikdy nevyprší"
+            },
+            "limit_reached": "Dosáhl jsi maxima {{max}} aktivních tokenů. Zruš některý stávající token, abys mohl vytvořit nový.",
+            "rate_limit_hint": "Limity: 30 požadavků/min a 300 požadavků/hod na token.",
+            "create_button": "Vytvořit token",
+            "creating": "Vytvářím...",
+            "empty": "Zatím nemáš žádné aktivní MCP tokeny.",
+            "expires_label": "Vyprší",
+            "last_used_label": "Naposledy použit",
+            "never": "Nikdy",
+            "never_used": "Zatím nepoužit",
+            "revoke": "Zrušit",
+            "revoke_confirm_title": "Zrušit přístupový token",
+            "revoke_confirm_msg": "Opravdu chceš zrušit token „{{name}}“? Každý AI klient používající tento token okamžitě ztratí přístup.",
+            "errors": {
+                "load_failed": "Nepodařilo se načíst přístupové tokeny",
+                "create_failed": "Nepodařilo se vytvořit přístupový token",
+                "revoke_failed": "Nepodařilo se zrušit přístupový token"
+            },
+            "guide": {
+                "title": "Návod k nastavení MCP",
+                "intro": "Připoj svůj oblíbený AI klient k efli přes Streamable HTTP pomocí osobního přístupového tokenu.",
+                "token_prefilled": "Tvůj nově vytvořený token je předvyplněný v ukázkách níže.",
+                "endpoint_label": "URL MCP serveru",
+                "tabs": {
+                    "claude": "Claude Desktop / Code",
+                    "cursor": "Cursor",
+                    "antigravity": "Antigravity",
+                    "generic": "Obecný HTTP JSON"
+                },
+                "claude_desc": "Spusť CLI příkaz v Claude Code nebo přidej JSON blok do své konfigurace Claude.",
+                "claude_cli_label": "Claude Code CLI",
+                "claude_json_label": "Claude Desktop / .mcp.json",
+                "cursor_desc": "Přidej tento záznam serveru do ~/.cursor/mcp.json (globálně) nebo .cursor/mcp.json (projekt).",
+                "antigravity_desc": "Přidej tento záznam serveru do svého souboru mcp_config.json v Antigravity.",
+                "generic_desc": "Použij tato nastavení připojení Streamable HTTP v libovolném MCP klientovi.",
+                "generic_json_label": "Streamable HTTP JSON",
+                "tiers_title": "Úrovně oprávnění",
+                "tier_read_note": "Prohlížení seznamů, položek, rezervací a profilu.",
+                "tier_write_note": "Vytváření a úprava seznamů a položek (včetně hromadných), rezervace a správa spolupracovníků.",
+                "tier_delete_note": "Zahrnuje všechny akce zápisu plus mazání seznamů, položek a odebírání spolupracovníků.",
+                "limits_title": "Limity požadavků",
+                "limits_note": "Každý token je omezen na 30 požadavků za minutu a 300 požadavků za hodinu. Při přidávání nebo úpravě více položek používej hromadné operace."
+            }
+        }
     },
     "modals": {
         "add_item": {

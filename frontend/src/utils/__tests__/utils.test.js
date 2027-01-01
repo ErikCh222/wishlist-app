@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
+import { readFileSync } from 'node:fs';
 import { getErrorMessage } from '../errorUtils.js';
+import { DEFAULT_MCP_URL, deriveMcpUrl } from '../mcpUtils.js';
 import {
     base64UrlEncode,
     buildGoogleAuthUrl,
@@ -181,5 +183,44 @@ describe('OAuth2 state + PKCE helpers', () => {
         assert.equal(sanitizeReturnTo('/\\evil.example.com'), null);
         assert.equal(sanitizeReturnTo('/auth/google/callback'), null);
         assert.equal(sanitizeReturnTo('/dashboard'), '/dashboard');
+    });
+});
+
+const collectLeafKeys = (obj, prefix = '') => {
+    const keys = [];
+    for (const [key, value] of Object.entries(obj)) {
+        const path = prefix ? `${prefix}.${key}` : key;
+        if (value && typeof value === 'object' && !Array.isArray(value)) {
+            keys.push(...collectLeafKeys(value, path));
+        } else {
+            keys.push(path);
+        }
+    }
+    return keys.sort();
+};
+
+describe('mcpUtils', () => {
+    it('derives the MCP endpoint URL from VITE_API_URL origin and falls back safely', () => {
+        assert.equal(deriveMcpUrl('https://api.efli.sk/api'), 'https://api.efli.sk/mcp');
+        assert.equal(deriveMcpUrl('http://localhost:8000/api/'), 'http://localhost:8000/mcp');
+        assert.equal(deriveMcpUrl('https://staging.efli.sk:8443/api/v1'), 'https://staging.efli.sk:8443/mcp');
+        assert.equal(deriveMcpUrl(''), DEFAULT_MCP_URL);
+        assert.equal(deriveMcpUrl(undefined), DEFAULT_MCP_URL);
+        assert.equal(deriveMcpUrl('not-a-url'), DEFAULT_MCP_URL);
+        assert.equal(deriveMcpUrl('javascript:alert(1)'), DEFAULT_MCP_URL);
+    });
+});
+
+describe('locales parity', () => {
+    it('keeps identical translation keys across en, sk, and cs', () => {
+        const loadLocale = (lang) =>
+            JSON.parse(readFileSync(new URL(`../../locales/${lang}.json`, import.meta.url), 'utf8'));
+
+        const enKeys = collectLeafKeys(loadLocale('en'));
+        const skKeys = collectLeafKeys(loadLocale('sk'));
+        const csKeys = collectLeafKeys(loadLocale('cs'));
+
+        assert.deepEqual(skKeys, enKeys);
+        assert.deepEqual(csKeys, enKeys);
     });
 });

@@ -137,6 +137,22 @@ export const coreAPI = {
     },
 };
 
+export const mcpTokensAPI = {
+    list: async ({ signal } = {}) => {
+        const response = await api.get('/users/me/api-keys/', { signal });
+        return response.data;
+    },
+
+    create: async (payload) => {
+        const response = await api.post('/users/me/api-keys/', payload);
+        return response.data;
+    },
+
+    revoke: async (id) => {
+        await api.delete(`/users/me/api-keys/${id}/`);
+    },
+};
+
 export const listsAPI = {
     getLists: async ({ signal, scope } = {}) => {
         const response = await api.get('/lists/', {
