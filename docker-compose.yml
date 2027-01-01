@@ -36,7 +36,7 @@ services:
       DEBUG: ${DEBUG:-True}
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-only-insecure-secret-key-change-me}
       DJANGO_LOG_LEVEL: ${DJANGO_LOG_LEVEL:-INFO}
-      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:5174}
       CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:5173,http://localhost:8000}
       DB_HOST: ${DB_HOST:-db}
@@ -46,6 +46,9 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-wishlist_dev_password}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      MCP_INTERNAL_SECRET: ${MCP_INTERNAL_SECRET:-dev-only-mcp-internal-secret-change-me}
+      MCP_PAT_THROTTLE_MINUTE: ${MCP_PAT_THROTTLE_MINUTE:-30/min}
+      MCP_PAT_THROTTLE_HOUR: ${MCP_PAT_THROTTLE_HOUR:-300/hour}
     volumes:
       - ./backend:/app
     command: >
@@ -53,6 +56,33 @@ services:
              python manage.py runserver 0.0.0.0:8000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health/', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  mcp:
+    build:
+      context: ./mcp_server
+      dockerfile: Dockerfile
+    image: wishlist-app-mcp:local
+    container_name: efli-mcp-dev
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8001:8001"
+    environment:
+      EFLI_API_BASE_URL: ${EFLI_API_BASE_URL:-http://backend:8000/api}
+      EFLI_INTERNAL_HOST_HEADER: ${EFLI_INTERNAL_HOST_HEADER:-backend}
+      MCP_INTERNAL_SECRET: ${MCP_INTERNAL_SECRET:-dev-only-mcp-internal-secret-change-me}
+      MCP_RATE_LIMIT_PER_MIN: ${MCP_RATE_LIMIT_PER_MIN:-30}
+      MCP_RATE_LIMIT_PER_HOUR: ${MCP_RATE_LIMIT_PER_HOUR:-300}
+      MCP_INVALID_IP_RATE_LIMIT_PER_MIN: ${MCP_INVALID_IP_RATE_LIMIT_PER_MIN:-15}
+      MCP_CORS_ALLOWED_ORIGINS: ${MCP_CORS_ALLOWED_ORIGINS:-*}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=4)"]
       interval: 30s
       timeout: 5s
       retries: 3
