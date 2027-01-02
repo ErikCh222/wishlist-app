@@ -4,7 +4,7 @@ from dj_rest_auth.registration.serializers import RegisterSerializer
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
-from users.models import Follow, User
+from users.models import Follow, PersonalAccessToken, User
 
 
 class PublicUserSerializer(serializers.ModelSerializer):
@@ -118,3 +118,50 @@ class FollowSerializer(serializers.ModelSerializer):
         model = Follow
         fields = ('id', 'following_user', 'followed_user', 'created_at')
         read_only_fields = ('id', 'created_at')
+
+
+class PersonalAccessTokenSerializer(serializers.ModelSerializer):
+    """Safe representation of a PersonalAccessToken (never exposes token_hash)."""
+
+    class Meta:
+        model = PersonalAccessToken
+        fields = (
+            'id',
+            'name',
+            'prefix',
+            'tier',
+            'expires_at',
+            'last_used_at',
+            'created_at',
+        )
+        read_only_fields = fields
+
+
+class PersonalAccessTokenCreateSerializer(serializers.Serializer):
+    """Validated payload for creating a new PersonalAccessToken."""
+
+    ALLOWED_EXPIRY_DAYS = (30, 90, 365)
+
+    name = serializers.CharField(max_length=100)
+    tier = serializers.ChoiceField(
+        choices=PersonalAccessToken.TIER_CHOICES,
+        default=PersonalAccessToken.TIER_READ,
+    )
+    expiry_days = serializers.IntegerField(
+        required=False,
+        allow_null=True,
+        default=90,
+    )
+
+    def validate_name(self, value: str) -> str:
+        trimmed = value.strip()
+        if not trimmed:
+            raise serializers.ValidationError('Token name cannot be blank.')
+        return trimmed
+
+    def validate_expiry_days(self, value):
+        if value is not None and value not in self.ALLOWED_EXPIRY_DAYS:
+            raise serializers.ValidationError(
+                'Expiry must be 30, 90, 365 days, or null (never).'
+            )
+        return value

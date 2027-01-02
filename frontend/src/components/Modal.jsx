@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-const Modal = ({ isOpen, onClose, title, children }) => {
+const Modal = ({ isOpen, onClose, title, maxWidthClass = 'max-w-md', children }) => {
     const { t } = useTranslation();
     const titleId = useId();
     const dialogRef = useRef(null);
@@ -62,7 +62,7 @@ const Modal = ({ isOpen, onClose, title, children }) => {
                     aria-modal="true"
                     aria-labelledby={title ? titleId : undefined}
                     tabIndex={-1}
-                    className="relative bg-neutral-100 dark:bg-neutral-800 rounded-xl shadow-xl max-w-md w-full p-6 z-50 focus:outline-none"
+                    className={`relative bg-neutral-100 dark:bg-neutral-800 rounded-xl shadow-xl ${maxWidthClass} w-full p-6 z-50 focus:outline-none`}
                 >
                     <div className="flex justify-between items-center mb-4">
                         <h3

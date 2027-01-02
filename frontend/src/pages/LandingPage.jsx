@@ -4,10 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../components/ui';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import DarkModeToggle from '../components/DarkModeToggle';
+import { useAuth } from '../context/AuthContext';
 
 const LandingPage = () => {
     const navigate = useNavigate();
     const { t } = useTranslation();
+    const { user } = useAuth();
 
     return (
         <>
@@ -109,6 +111,55 @@ const LandingPage = () => {
                                         </div>
                                     </div>
                                 ))}
+                            </div>
+                        </div>
+
+                        {/* AI Agents / MCP Section */}
+                        <div className="mb-10 md:mb-12 relative overflow-hidden rounded-3xl bg-gradient-to-br from-neutral-100 to-white dark:from-neutral-800 dark:to-neutral-900 shadow-2xl border border-neutral-200 dark:border-neutral-700 p-6 md:p-8 md:px-10 text-center max-w-4xl mx-auto">
+                            <div className="absolute top-0 right-0 w-36 h-36 bg-primary-500/20 blur-3xl rounded-full -mr-10 -mt-10"></div>
+                            <div className="absolute bottom-0 left-0 w-36 h-36 bg-info-500/20 blur-3xl rounded-full -ml-10 -mb-10"></div>
+
+                            <div className="relative z-10 flex flex-col items-center justify-center">
+                                <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-700/60 mb-4">
+                                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                    </svg>
+                                    {t('landing.mcp.badge')}
+                                </span>
+
+                                <h3 className="text-2xl md:text-3xl font-bold mb-3 text-neutral-900 dark:text-white">
+                                    {t('landing.mcp.title')}
+                                </h3>
+                                <p className="text-neutral-600 dark:text-neutral-300 max-w-xl mx-auto mb-6 text-base md:text-lg">
+                                    {t('landing.mcp.description')}
+                                </p>
+
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 w-full max-w-3xl mb-7 text-left">
+                                    {['highlight1', 'highlight2', 'highlight3'].map((key) => (
+                                        <div
+                                            key={key}
+                                            className="p-4 rounded-2xl bg-neutral-100/80 dark:bg-neutral-800/80 border border-neutral-200/80 dark:border-neutral-700/80"
+                                        >
+                                            <div className="font-semibold text-sm text-neutral-900 dark:text-neutral-50 mb-1">
+                                                {t(`landing.mcp.${key}.title`)}
+                                            </div>
+                                            <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                                                {t(`landing.mcp.${key}.description`)}
+                                            </p>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <Button
+                                    variant="primary"
+                                    onClick={() => navigate(user ? '/profile' : '/dashboard')}
+                                    className="px-8 py-3 rounded-full font-bold shadow-lg shadow-primary-500/20 hover:shadow-xl hover:shadow-primary-500/30 transform hover:-translate-y-0.5 transition-all"
+                                >
+                                    <span>{t('landing.mcp.cta')}</span>
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                    </svg>
+                                </Button>
                             </div>
                         </div>
 

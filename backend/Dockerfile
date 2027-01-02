@@ -24,6 +24,7 @@ USER appuser
 
 # Collect static assets at build time using transient placeholder env vars (never baked into image ENV)
 RUN DJANGO_SECRET_KEY="build-placeholder-not-for-runtime" \
+    MCP_INTERNAL_SECRET="build-placeholder-not-for-runtime" \
     DB_HOST="localhost" \
     DB_PORT="5432" \
     DB_NAME="build_placeholder" \
